@@ -57,3 +57,9 @@
 
 - [x] 10.1 Add ICO to the Output format dropdown with the size constraints
 - [x] 10.2 Write multi-resolution ICO files on Accept
+
+## [11 Current OpenAI image models](issues/11-current-openai-image-models.md)
+
+- [ ] 11.1 Compute the generation size for gpt-image-2.6 Sunburst and Flare from their size rules
+- [ ] 11.2 Drop the shut-down models and move the tests and the Model placeholder to the current models
+- [ ] 11.3 Offer the current models as Model presets with their use in parentheses
