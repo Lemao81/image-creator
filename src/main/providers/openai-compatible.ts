@@ -1,5 +1,6 @@
 import type { DecryptedProviderSettings, ImageProvider } from '#/types'
-import { endpoint, generationSize } from '#/utils/helpers'
+import { generationSize } from '#/utils/generation-size-helpers'
+import { endpoint } from '#/utils/helpers'
 import type { OutputSize } from '~/types'
 
 type ImagesResponse = {

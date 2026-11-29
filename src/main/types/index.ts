@@ -25,6 +25,14 @@ export type GenerationSize = {
   height: number
 }
 
+export type CustomSizeRules = {
+  step: number
+  maxAspectRatio: number
+  maxEdge: number
+  minPixelCount: number
+  maxPixelCount: number
+}
+
 export type ImageProvider = {
   generate: (
     prompt: string,

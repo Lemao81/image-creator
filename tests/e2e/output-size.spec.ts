@@ -100,6 +100,15 @@ for (const [model, width, height, size] of [
   ['dall-e-2', '300', '200', '512x512'],
   ['dall-e-2', '2048', '2048', '1024x1024'],
   ['my-image-model', '512', '256', '1024x1024'],
+  ['gpt-image-2.6-flare', '1024', '1024', '1024x1024'],
+  ['gpt-image-2.6-sunburst', '1920', '1080', '1936x1088'],
+  ['gpt-image-2.6-flare', '256', '512', '576x1152'],
+  ['gpt-image-2.6-sunburst', '16', '16', '816x816'],
+  ['gpt-image-2.6-flare', '64', '16', '1440x480'],
+  ['gpt-image-2.6-sunburst', '4096', '4096', '2880x2880'],
+  ['gpt-image-2.6-flare', '4096', '2048', '3840x1920'],
+  ['gpt-image-2.6-sunburst', '3000', '100', '3024x1008'],
+  ['gpt-image-2.6-flare', '100', '4096', '1280x3840'],
 ]) {
   test(`generation size for ${model} at ${width}x${height}`, async ({ window, fakeImageApi }) => {
     await openMainView(window, fakeImageApi, model)
