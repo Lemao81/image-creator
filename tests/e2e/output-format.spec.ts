@@ -2,7 +2,7 @@ import path from 'node:path'
 import type { Locator, Page } from '@playwright/test'
 import { expect, test } from './fixtures'
 import { generate, openMainView } from './generation-helpers'
-import { imageInfo, pixelAt } from './image-helpers'
+import { icoEntries, imageInfo, pixelAt } from './image-helpers'
 import { heightField, widthField } from './output-size-helpers'
 import { saveDialogOptions, stubSaveDialog } from './save-dialog-helpers'
 import { storedSetting } from './settings-helpers'
@@ -142,6 +142,32 @@ test('ico size limit', async ({ window, fakeImageApi }) => {
   await expect(window.getByRole('alert')).toBeHidden()
   await expect(window.getByRole('button', { name: 'Accept' })).toBeEnabled()
 })
+
+for (const [width, sizes] of [
+  ['256', [16, 32, 48, 256]],
+  ['100', [16, 32, 48, 100]],
+  ['16', [16]],
+] as const) {
+  test(`accept writes ICO at ${width}`, async ({ app, window, fakeImageApi, userDataDir }) => {
+    const filePath = path.join(userDataDir, 'accepted.ico')
+    await stubSaveDialog(app, filePath)
+    await openMainView(window, fakeImageApi, 'gpt-image-1')
+    await generate(window, prompt)
+    await chooseFormat(window, 'ICO')
+    await widthField(window).fill(width)
+
+    await window.getByRole('button', { name: 'Accept' }).click()
+
+    await expect
+      .poll(() => icoEntries(filePath))
+      .toEqual(sizes.map((s) => ({ size: s, format: 'png', width: s, height: s })))
+
+    expect(await saveDialogOptions(app)).toMatchObject({
+      defaultPath: `${slug}.ico`,
+      filters: [{ extensions: ['ico'] }],
+    })
+  })
+}
 
 test('output format restored', async ({ window, fakeImageApi, userDataDir, relaunch }) => {
   await openMainView(window, fakeImageApi, 'gpt-image-1')

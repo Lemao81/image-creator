@@ -4,10 +4,18 @@ import { type BrowserWindow, dialog, type SaveDialogOptions } from 'electron'
 import sharp, { type Sharp } from 'sharp'
 import { outputFormatFiles } from '#/constants'
 import { filenameSlug } from '#/utils/helpers'
+import { icoFile, icoSizes } from '#/utils/ico-helpers'
 import type { Candidate, OutputFormat, OutputSize } from '~/types'
 import { loadSaveFolder, storeSaveFolder } from './settings-store'
 
-function encode(image: Sharp, outputFormat: OutputFormat): Sharp {
+function resized(candidate: Candidate, outputSize: OutputSize): Sharp {
+  return sharp(candidate.image).resize(outputSize.width, outputSize.height, {
+    fit: 'cover',
+    position: 'centre',
+  })
+}
+
+function encode(image: Sharp, outputFormat: Exclude<OutputFormat, 'ico'>): Sharp {
   switch (outputFormat) {
     case 'png':
       return image.png()
@@ -15,9 +23,18 @@ function encode(image: Sharp, outputFormat: OutputFormat): Sharp {
       return image.flatten({ background: '#ffffff' }).jpeg()
     case 'webp':
       return image.webp()
-    case 'ico':
-      throw new Error('ICO output is not available yet')
   }
+}
+
+async function icoImage(candidate: Candidate, outputSize: number): Promise<Buffer> {
+  const images = await Promise.all(
+    icoSizes(outputSize).map(async (size) => ({
+      size,
+      png: await resized(candidate, { width: size, height: size }).png().toBuffer(),
+    })),
+  )
+
+  return icoFile(images)
 }
 
 function outputImage(
@@ -25,12 +42,11 @@ function outputImage(
   outputSize: OutputSize,
   outputFormat: OutputFormat,
 ): Promise<Buffer> {
-  const resized = sharp(candidate.image).resize(outputSize.width, outputSize.height, {
-    fit: 'cover',
-    position: 'centre',
-  })
+  if (outputFormat === 'ico') {
+    return icoImage(candidate, outputSize.width)
+  }
 
-  return encode(resized, outputFormat).toBuffer()
+  return encode(resized(candidate, outputSize), outputFormat).toBuffer()
 }
 
 export async function accept(

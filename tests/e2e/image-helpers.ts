@@ -7,6 +7,8 @@ export type ImageInfo = {
   height: number | undefined
 }
 
+type IcoEntry = Partial<ImageInfo> & { size: number }
+
 export function imagePixels(filePath: string): Promise<Buffer | null> {
   return readFile(filePath)
     .then((f) => sharp(f).raw().toBuffer())
@@ -35,4 +37,26 @@ export async function pixelAt(filePath: string, x: number, y: number): Promise<n
     .toBuffer()
 
   return [...pixel]
+}
+
+async function icoFileEntries(file: Buffer): Promise<IcoEntry[]> {
+  if (file.readUInt32LE(0) !== 0x10000) {
+    throw new Error('Not an ICO file')
+  }
+
+  return Promise.all(
+    Array.from({ length: file.readUInt16LE(4) }, async (_, index) => {
+      const entry = 6 + 16 * index
+      const offset = file.readUInt32LE(entry + 12)
+      const info = await bufferInfo(file.subarray(offset, offset + file.readUInt32LE(entry + 8)))
+
+      return { size: file.readUInt8(entry) || 256, ...info }
+    }),
+  )
+}
+
+export function icoEntries(filePath: string): Promise<IcoEntry[] | null> {
+  return readFile(filePath)
+    .then(icoFileEntries)
+    .catch(() => null)
 }

@@ -26,6 +26,8 @@ export const modelGenerationSizes: Record<string, GenerationSize[]> = {
 
 export const defaultGenerationSize: GenerationSize = { width: 1024, height: 1024 }
 
+export const icoStandardSizes = [16, 32, 48, 256]
+
 export const outputFormatFiles: Record<OutputFormat, OutputFormatFile> = {
   png: { extension: 'png', filterName: 'PNG image' },
   jpeg: { extension: 'jpg', filterName: 'JPEG image' },
