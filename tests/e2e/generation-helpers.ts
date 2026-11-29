@@ -1,12 +1,12 @@
 import type { Page } from '@playwright/test'
-import { type FakeImageApi, fakeApiKey } from './fake-image-api'
+import { type FakeImageApi, fakeApiKey, fakeModel } from './fake-image-api'
 import { expect } from './fixtures'
 import { saveSettings } from './settings-helpers'
 
 export async function openMainView(
   window: Page,
   fakeImageApi: FakeImageApi,
-  model: string,
+  model = fakeModel,
 ): Promise<void> {
   await saveSettings(window, { baseUrl: fakeImageApi.baseUrl, apiKey: fakeApiKey, model })
   await window.getByRole('button', { name: 'Back' }).click()

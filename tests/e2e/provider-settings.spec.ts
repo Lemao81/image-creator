@@ -1,12 +1,13 @@
 import { readFile } from 'node:fs/promises'
 import path from 'node:path'
+import { fakeModel } from './fake-image-api'
 import { expect, test } from './fixtures'
 import { openSettings, type SettingsInput, saveSettings } from './settings-helpers'
 
 const settings: SettingsInput = {
   baseUrl: 'https://images.example.test/v1',
   apiKey: 'sk-test-secret',
-  model: 'gpt-image-1',
+  model: fakeModel,
 }
 
 test('first run opens settings', async ({ window }) => {
@@ -43,10 +44,10 @@ test('encrypted api key', async ({ window, userDataDir }) => {
 
 test('empty api key kept', async ({ window, relaunch }) => {
   await saveSettings(window, settings)
-  await saveSettings(window, { ...settings, apiKey: '', model: 'dall-e-3' })
+  await saveSettings(window, { ...settings, apiKey: '', model: 'gpt-image-2.6-sunburst' })
 
   const { window: relaunched } = await relaunch()
   await openSettings(relaunched)
-  await expect(relaunched.getByLabel('Model')).toHaveValue('dall-e-3')
+  await expect(relaunched.getByLabel('Model')).toHaveValue('gpt-image-2.6-sunburst')
   await expect(relaunched.getByText('An API key is set')).toBeVisible()
 })

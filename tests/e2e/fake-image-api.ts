@@ -16,6 +16,7 @@ export type FakeImageApi = {
   holdGenerations: () => () => void
   failNextGeneration: (status: number, message: string) => void
   serveTransparentImages: () => void
+  serveUrlImages: () => void
   stop: () => Promise<void>
 }
 
@@ -30,6 +31,8 @@ export const fixtureImagePaths = fixtureImageNames.map((n) =>
 )
 
 export const fakeApiKey = 'sk-test'
+
+export const fakeModel = 'gpt-image-2.6-flare'
 
 export async function unreachableBaseUrl(): Promise<string> {
   const server = createNetServer()
@@ -51,6 +54,7 @@ export async function startFakeImageApi(): Promise<FakeImageApi> {
   let heldGenerations: Promise<void> | null = null
   let nextGenerationFailure: { status: number; message: string } | null = null
   let transparentImages = false
+  let urlImages = false
 
   async function handle(request: IncomingMessage, response: ServerResponse): Promise<void> {
     if (request.method === 'POST' && request.url === '/images/generations') {
@@ -81,7 +85,7 @@ export async function startFakeImageApi(): Promise<FakeImageApi> {
         return
       }
 
-      const image = String(body.model).startsWith('dall-e')
+      const image = urlImages
         ? { url: `${baseUrl}/files/${imageName}` }
         : { b64_json: fixtureImages[fixtureIndex].toString('base64') }
 
@@ -97,7 +101,7 @@ export async function startFakeImageApi(): Promise<FakeImageApi> {
         return
       }
 
-      sendJson(response, { object: 'list', data: [{ id: 'gpt-image-1', object: 'model' }] })
+      sendJson(response, { object: 'list', data: [{ id: fakeModel, object: 'model' }] })
 
       return
     }
@@ -144,6 +148,9 @@ export async function startFakeImageApi(): Promise<FakeImageApi> {
     },
     serveTransparentImages: () => {
       transparentImages = true
+    },
+    serveUrlImages: () => {
+      urlImages = true
     },
     stop: () =>
       new Promise((resolve, reject) => {

@@ -21,7 +21,7 @@ async function chooseFormat(window: Page, label: string): Promise<void> {
 }
 
 test('output format options', async ({ window, fakeImageApi }) => {
-  await openMainView(window, fakeImageApi, 'gpt-image-1')
+  await openMainView(window, fakeImageApi)
   await expect(formatField(window)).toContainText('PNG')
 
   await formatField(window).click()
@@ -37,7 +37,7 @@ for (const [label, format, extension] of [
   test(`accept writes ${label}`, async ({ app, window, fakeImageApi, userDataDir }) => {
     const filePath = path.join(userDataDir, `accepted.${extension}`)
     await stubSaveDialog(app, filePath)
-    await openMainView(window, fakeImageApi, 'gpt-image-1')
+    await openMainView(window, fakeImageApi)
     await generate(window, prompt)
     await chooseFormat(window, label)
 
@@ -55,7 +55,7 @@ test('jpeg flattens transparency', async ({ app, window, fakeImageApi, userDataD
   const filePath = path.join(userDataDir, 'accepted.jpg')
   await stubSaveDialog(app, filePath)
   fakeImageApi.serveTransparentImages()
-  await openMainView(window, fakeImageApi, 'gpt-image-1')
+  await openMainView(window, fakeImageApi)
   await generate(window, prompt)
   await chooseFormat(window, 'JPEG')
 
@@ -70,7 +70,7 @@ test('jpeg flattens transparency', async ({ app, window, fakeImageApi, userDataD
 
 test('jpeg transparency hint', async ({ window, fakeImageApi }) => {
   const hint = window.getByText('JPEG has no transparency')
-  await openMainView(window, fakeImageApi, 'gpt-image-1')
+  await openMainView(window, fakeImageApi)
   await generate(window, prompt)
   await chooseFormat(window, 'JPEG')
   await expect(hint).toBeHidden()
@@ -89,7 +89,7 @@ test('jpeg transparency hint', async ({ window, fakeImageApi }) => {
 })
 
 test('ico clamps the output size', async ({ window, fakeImageApi, userDataDir }) => {
-  await openMainView(window, fakeImageApi, 'gpt-image-1')
+  await openMainView(window, fakeImageApi)
   await widthField(window).fill('1024')
   await heightField(window).fill('512')
 
@@ -103,7 +103,7 @@ test('ico clamps the output size', async ({ window, fakeImageApi, userDataDir })
 })
 
 test('ico keeps a small width', async ({ window, fakeImageApi }) => {
-  await openMainView(window, fakeImageApi, 'gpt-image-1')
+  await openMainView(window, fakeImageApi)
   await widthField(window).fill('128')
   await heightField(window).fill('64')
 
@@ -114,7 +114,7 @@ test('ico keeps a small width', async ({ window, fakeImageApi }) => {
 })
 
 test('ico locks the height', async ({ window, fakeImageApi }) => {
-  await openMainView(window, fakeImageApi, 'gpt-image-1')
+  await openMainView(window, fakeImageApi)
   await chooseFormat(window, 'ICO')
   await expect(heightField(window)).toBeDisabled()
   await expect(window.getByRole('button', { name: 'Height presets' })).toBeDisabled()
@@ -127,7 +127,7 @@ test('ico locks the height', async ({ window, fakeImageApi }) => {
 })
 
 test('ico size limit', async ({ window, fakeImageApi }) => {
-  await openMainView(window, fakeImageApi, 'gpt-image-1')
+  await openMainView(window, fakeImageApi)
   await generate(window, prompt)
   await chooseFormat(window, 'ICO')
 
@@ -151,7 +151,7 @@ for (const [width, sizes] of [
   test(`accept writes ICO at ${width}`, async ({ app, window, fakeImageApi, userDataDir }) => {
     const filePath = path.join(userDataDir, 'accepted.ico')
     await stubSaveDialog(app, filePath)
-    await openMainView(window, fakeImageApi, 'gpt-image-1')
+    await openMainView(window, fakeImageApi)
     await generate(window, prompt)
     await chooseFormat(window, 'ICO')
     await widthField(window).fill(width)
@@ -170,7 +170,7 @@ for (const [width, sizes] of [
 }
 
 test('output format restored', async ({ window, fakeImageApi, userDataDir, relaunch }) => {
-  await openMainView(window, fakeImageApi, 'gpt-image-1')
+  await openMainView(window, fakeImageApi)
   await chooseFormat(window, 'WebP')
   await expect.poll(() => storedSetting(userDataDir, 'outputFormat')).toBe('webp')
 

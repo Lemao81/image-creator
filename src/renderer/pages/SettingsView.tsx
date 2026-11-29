@@ -118,7 +118,7 @@ export function SettingsView({ onBack }: SettingsViewProps): JSX.Element {
                   id="model"
                   type="text"
                   value={model}
-                  placeholder="gpt-image-1"
+                  placeholder="gpt-image-2.6-flare"
                   onChange={(e) => edit(setModel, e.target.value)}
                 />
               </Field>

@@ -4,6 +4,7 @@ import type { Page } from '@playwright/test'
 import {
   type FakeImageApi,
   fakeApiKey,
+  fakeModel,
   fixtureImagePaths,
   unreachableBaseUrl,
 } from './fake-image-api'
@@ -19,13 +20,13 @@ const otherPrompt = 'A pencil sketch of a lighthouse at dusk'
 async function generateCandidate(
   window: Page,
   fakeImageApi: FakeImageApi,
-  model: string,
+  model = fakeModel,
 ): Promise<void> {
   await openMainView(window, fakeImageApi, model)
   await generate(window, prompt)
 }
 
-for (const model of ['gpt-image-1', 'dall-e-3']) {
+for (const model of ['gpt-image-2.6-flare', 'gpt-image-2.6-sunburst']) {
   test(`generation with ${model}`, async ({ window, fakeImageApi }) => {
     await generateCandidate(window, fakeImageApi, model)
 
@@ -37,6 +38,15 @@ for (const model of ['gpt-image-1', 'dall-e-3']) {
     ])
   })
 }
+
+test('generation returned as url', async ({ window, fakeImageApi }) => {
+  fakeImageApi.serveUrlImages()
+  await generateCandidate(window, fakeImageApi)
+
+  const preview = window.getByRole('img', { name: prompt })
+  await expect(preview).toHaveJSProperty('naturalWidth', 1024)
+  await expect(preview).toHaveJSProperty('naturalHeight', 1024)
+})
 
 test('generate needs a prompt', async ({ window }) => {
   await window.getByRole('button', { name: 'Back' }).click()
@@ -53,7 +63,7 @@ test('generate needs a prompt', async ({ window }) => {
 test('accept writes the candidate', async ({ app, window, fakeImageApi, userDataDir }) => {
   const filePath = path.join(userDataDir, 'accepted.png')
   await stubSaveDialog(app, filePath)
-  await generateCandidate(window, fakeImageApi, 'gpt-image-1')
+  await generateCandidate(window, fakeImageApi)
 
   await window.getByRole('button', { name: 'Accept' }).click()
 
@@ -63,7 +73,7 @@ test('accept writes the candidate', async ({ app, window, fakeImageApi, userData
 
 test('accept cancelled', async ({ app, window, fakeImageApi, userDataDir }) => {
   await stubSaveDialog(app, undefined)
-  await generateCandidate(window, fakeImageApi, 'gpt-image-1')
+  await generateCandidate(window, fakeImageApi)
 
   await window.getByRole('button', { name: 'Accept' }).click()
 
@@ -82,7 +92,7 @@ for (const [name, candidatePrompt, defaultPath] of [
 ]) {
   test(`accept prefills the ${name} as filename`, async ({ app, window, fakeImageApi }) => {
     await stubSaveDialog(app, undefined)
-    await openMainView(window, fakeImageApi, 'gpt-image-1')
+    await openMainView(window, fakeImageApi)
     await generate(window, candidatePrompt)
 
     await window.getByRole('button', { name: 'Accept' }).click()
@@ -94,7 +104,7 @@ for (const [name, candidatePrompt, defaultPath] of [
 test('accept opens in the last save folder', async ({ app, window, fakeImageApi, userDataDir }) => {
   const saveFolder = await mkdtemp(path.join(userDataDir, 'outputs-'))
   await stubSaveDialog(app, path.join(saveFolder, 'first.png'))
-  await openMainView(window, fakeImageApi, 'gpt-image-1')
+  await openMainView(window, fakeImageApi)
   await generate(window, prompt)
   await window.getByRole('button', { name: 'Accept' }).click()
   await expect.poll(() => readdir(saveFolder)).toEqual(['first.png'])
@@ -112,7 +122,7 @@ test('accept opens in the last save folder', async ({ app, window, fakeImageApi,
 test('save folder restored', async ({ app, window, fakeImageApi, userDataDir, relaunch }) => {
   const saveFolder = await mkdtemp(path.join(userDataDir, 'outputs-'))
   await stubSaveDialog(app, path.join(saveFolder, 'first.png'))
-  await openMainView(window, fakeImageApi, 'gpt-image-1')
+  await openMainView(window, fakeImageApi)
   await generate(window, prompt)
   await window.getByRole('button', { name: 'Accept' }).click()
   await expect.poll(() => readdir(saveFolder)).toEqual(['first.png'])
@@ -130,7 +140,7 @@ test('save folder restored', async ({ app, window, fakeImageApi, userDataDir, re
 })
 
 test('running generation shows progress', async ({ window, fakeImageApi }) => {
-  await openMainView(window, fakeImageApi, 'gpt-image-1')
+  await openMainView(window, fakeImageApi)
   const release = fakeImageApi.holdGenerations()
 
   await window.getByLabel('Prompt').fill(prompt)
@@ -152,7 +162,7 @@ test('running generation shows progress', async ({ window, fakeImageApi }) => {
 })
 
 test('ctrl+enter starts a generation', async ({ window, fakeImageApi }) => {
-  await openMainView(window, fakeImageApi, 'gpt-image-1')
+  await openMainView(window, fakeImageApi)
   const promptInput = window.getByLabel('Prompt')
 
   await promptInput.press('Control+Enter')
@@ -173,7 +183,7 @@ test('ctrl+enter starts a generation', async ({ window, fakeImageApi }) => {
 })
 
 test('cancel keeps the preview', async ({ window, fakeImageApi }) => {
-  await generateCandidate(window, fakeImageApi, 'gpt-image-1')
+  await generateCandidate(window, fakeImageApi)
   const release = fakeImageApi.holdGenerations()
 
   await window.getByLabel('Prompt').fill(otherPrompt)
@@ -194,7 +204,7 @@ test('cancel keeps the preview', async ({ window, fakeImageApi }) => {
 })
 
 test('api error shows the banner until the next generation', async ({ window, fakeImageApi }) => {
-  await generateCandidate(window, fakeImageApi, 'gpt-image-1')
+  await generateCandidate(window, fakeImageApi)
   fakeImageApi.failNextGeneration(400, 'Your request was rejected by the safety system')
 
   await window.getByLabel('Prompt').fill(otherPrompt)
@@ -223,7 +233,7 @@ test('network error shows the banner', async ({ window }) => {
   await saveSettings(window, {
     baseUrl: await unreachableBaseUrl(),
     apiKey: fakeApiKey,
-    model: 'gpt-image-1',
+    model: fakeModel,
   })
 
   await window.getByRole('button', { name: 'Back' }).click()

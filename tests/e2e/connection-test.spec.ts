@@ -1,18 +1,26 @@
-import { fakeApiKey, unreachableBaseUrl } from './fake-image-api'
+import { fakeApiKey, fakeModel, unreachableBaseUrl } from './fake-image-api'
 import { expect, test } from './fixtures'
 import { fillSettings, saveSettings } from './settings-helpers'
 
-const model = 'gpt-image-1'
-
 test('test connection without saving', async ({ window, fakeImageApi }) => {
-  await fillSettings(window, { baseUrl: fakeImageApi.baseUrl, apiKey: fakeApiKey, model })
+  await fillSettings(window, {
+    baseUrl: fakeImageApi.baseUrl,
+    apiKey: fakeApiKey,
+    model: fakeModel,
+  })
+
   await window.getByRole('button', { name: 'Test connection' }).click()
 
   await expect(window.getByRole('alert')).toHaveText('Connection works')
 })
 
 test('test connection with the stored key', async ({ window, fakeImageApi }) => {
-  await saveSettings(window, { baseUrl: fakeImageApi.baseUrl, apiKey: fakeApiKey, model })
+  await saveSettings(window, {
+    baseUrl: fakeImageApi.baseUrl,
+    apiKey: fakeApiKey,
+    model: fakeModel,
+  })
+
   await expect(window.getByLabel('API key')).toHaveValue('')
   await window.getByRole('button', { name: 'Test connection' }).click()
 
@@ -20,7 +28,12 @@ test('test connection with the stored key', async ({ window, fakeImageApi }) => 
 })
 
 test('test connection with a wrong key', async ({ window, fakeImageApi }) => {
-  await fillSettings(window, { baseUrl: fakeImageApi.baseUrl, apiKey: 'sk-wrong', model })
+  await fillSettings(window, {
+    baseUrl: fakeImageApi.baseUrl,
+    apiKey: 'sk-wrong',
+    model: fakeModel,
+  })
+
   await window.getByRole('button', { name: 'Test connection' }).click()
 
   const alert = window.getByRole('alert')
@@ -30,7 +43,12 @@ test('test connection with a wrong key', async ({ window, fakeImageApi }) => {
 })
 
 test('test connection with an unreachable url', async ({ window }) => {
-  await fillSettings(window, { baseUrl: await unreachableBaseUrl(), apiKey: fakeApiKey, model })
+  await fillSettings(window, {
+    baseUrl: await unreachableBaseUrl(),
+    apiKey: fakeApiKey,
+    model: fakeModel,
+  })
+
   await window.getByRole('button', { name: 'Test connection' }).click()
 
   const alert = window.getByRole('alert')

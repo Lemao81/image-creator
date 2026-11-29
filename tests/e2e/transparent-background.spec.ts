@@ -10,7 +10,7 @@ function transparentBackground(window: Page): Locator {
 }
 
 test('background option sent', async ({ window, fakeImageApi }) => {
-  await openMainView(window, fakeImageApi, 'gpt-image-1')
+  await openMainView(window, fakeImageApi)
   await expect(transparentBackground(window)).not.toBeChecked()
   await generate(window, prompt)
 
@@ -23,7 +23,7 @@ test('background option sent', async ({ window, fakeImageApi }) => {
 })
 
 test('transparent background restored', async ({ window, fakeImageApi, userDataDir, relaunch }) => {
-  await openMainView(window, fakeImageApi, 'gpt-image-1')
+  await openMainView(window, fakeImageApi)
   await transparentBackground(window).check()
   await expect.poll(() => storedSetting(userDataDir, 'transparentBackground')).toBe(true)
 

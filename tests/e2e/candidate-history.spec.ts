@@ -10,7 +10,7 @@ const firstPrompt = 'A watercolour fox in a snowy forest'
 const secondPrompt = 'A pencil sketch of a lighthouse at dusk'
 
 async function generateTwoCandidates(window: Page, fakeImageApi: FakeImageApi): Promise<void> {
-  await openMainView(window, fakeImageApi, 'gpt-image-1')
+  await openMainView(window, fakeImageApi)
   await generate(window, firstPrompt)
   await generate(window, secondPrompt)
 }
@@ -20,7 +20,7 @@ function caption(window: Page, prompt: string): Locator {
 }
 
 test('new candidates are appended and shown', async ({ window, fakeImageApi }) => {
-  await openMainView(window, fakeImageApi, 'gpt-image-1')
+  await openMainView(window, fakeImageApi)
   const previous = window.getByRole('button', { name: 'Previous Candidate' })
   const next = window.getByRole('button', { name: 'Next Candidate' })
 

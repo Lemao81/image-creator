@@ -17,14 +17,14 @@ async function previewAspectRatio(window: Page): Promise<number | null> {
 }
 
 test('default output size', async ({ window, fakeImageApi }) => {
-  await openMainView(window, fakeImageApi, 'gpt-image-1')
+  await openMainView(window, fakeImageApi)
 
   await expect(widthField(window)).toHaveValue('1024')
   await expect(heightField(window)).toHaveValue('1024')
 })
 
 test('output size presets ignore the typed value', async ({ window, fakeImageApi }) => {
-  await openMainView(window, fakeImageApi, 'gpt-image-1')
+  await openMainView(window, fakeImageApi)
   await widthField(window).fill('51')
 
   await window.getByRole('button', { name: 'Width presets' }).click()
@@ -45,7 +45,7 @@ test('output size presets ignore the typed value', async ({ window, fakeImageApi
 })
 
 test('output size preset chosen', async ({ window, fakeImageApi }) => {
-  await openMainView(window, fakeImageApi, 'gpt-image-1')
+  await openMainView(window, fakeImageApi)
 
   await window.getByRole('button', { name: 'Width presets' }).click()
   await expect(window.getByRole('menuitemradio', { name: '1024' })).toBeChecked()
@@ -61,7 +61,7 @@ test('output size preset chosen', async ({ window, fakeImageApi }) => {
 })
 
 test('width sets height', async ({ window, fakeImageApi }) => {
-  await openMainView(window, fakeImageApi, 'gpt-image-1')
+  await openMainView(window, fakeImageApi)
 
   await widthField(window).fill('512')
   await expect(heightField(window)).toHaveValue('512')
@@ -76,7 +76,7 @@ test('width sets height', async ({ window, fakeImageApi }) => {
 
 for (const value of ['0', '4097', '12.5', 'abc', '']) {
   test(`invalid output size "${value}" blocks accept`, async ({ window, fakeImageApi }) => {
-    await openMainView(window, fakeImageApi, 'gpt-image-1')
+    await openMainView(window, fakeImageApi)
     await generate(window, prompt)
 
     await heightField(window).fill(value)
@@ -91,15 +91,8 @@ for (const value of ['0', '4097', '12.5', 'abc', '']) {
 }
 
 for (const [model, width, height, size] of [
-  ['gpt-image-1', '1024', '1024', '1024x1024'],
-  ['gpt-image-1', '512', '256', '1536x1024'],
-  ['gpt-image-1-mini', '256', '512', '1024x1536'],
-  ['dall-e-3', '1920', '1080', '1792x1024'],
-  ['dall-e-3', '300', '400', '1024x1792'],
-  ['dall-e-2', '128', '128', '256x256'],
-  ['dall-e-2', '300', '200', '512x512'],
-  ['dall-e-2', '2048', '2048', '1024x1024'],
   ['my-image-model', '512', '256', '1024x1024'],
+  ['gpt-image-1', '512', '256', '1024x1024'],
   ['gpt-image-2.6-flare', '1024', '1024', '1024x1024'],
   ['gpt-image-2.6-sunburst', '1920', '1080', '1936x1088'],
   ['gpt-image-2.6-flare', '256', '512', '576x1152'],
@@ -136,7 +129,7 @@ for (const [width, height] of [
   }) => {
     const filePath = path.join(userDataDir, 'accepted.png')
     await stubSaveDialog(app, filePath)
-    await openMainView(window, fakeImageApi, 'gpt-image-1')
+    await openMainView(window, fakeImageApi)
     await generate(window, prompt)
     await widthField(window).fill(width)
     await heightField(window).fill(height)
@@ -150,7 +143,7 @@ for (const [width, height] of [
 }
 
 test('preview cropped to output size', async ({ window, fakeImageApi }) => {
-  await openMainView(window, fakeImageApi, 'gpt-image-1')
+  await openMainView(window, fakeImageApi)
   await generate(window, prompt)
   await expect.poll(() => previewAspectRatio(window)).toBeCloseTo(1)
 
@@ -164,7 +157,7 @@ test('preview cropped to output size', async ({ window, fakeImageApi }) => {
 
 test('upscaling warning', async ({ window, fakeImageApi }) => {
   const warning = window.getByText('Output will be upscaled')
-  await openMainView(window, fakeImageApi, 'gpt-image-1')
+  await openMainView(window, fakeImageApi)
   await generate(window, prompt)
   await expect(warning).toBeHidden()
 
@@ -179,7 +172,7 @@ test('upscaling warning', async ({ window, fakeImageApi }) => {
 })
 
 test('invalid output size blocks generate', async ({ window, fakeImageApi }) => {
-  await openMainView(window, fakeImageApi, 'gpt-image-1')
+  await openMainView(window, fakeImageApi)
   await window.getByLabel('Prompt').fill(prompt)
 
   await widthField(window).fill('0')
@@ -190,7 +183,7 @@ test('invalid output size blocks generate', async ({ window, fakeImageApi }) => 
 })
 
 test('output size restored', async ({ window, fakeImageApi, userDataDir, relaunch }) => {
-  await openMainView(window, fakeImageApi, 'gpt-image-1')
+  await openMainView(window, fakeImageApi)
   await widthField(window).fill('512')
   await heightField(window).fill('256')
   await expect
