@@ -4,7 +4,7 @@
 
 **Blocked by:** 08 Output size.
 
-**Status:** ready-for-agent
+**Status:** resolved
 
 - [ ] For `gpt-image-2.6-sunburst` and `gpt-image-2.6-flare`, the generation size follows the Output size's aspect ratio within the models' size rules.
 - [ ] Output sizes outside those rules are brought within them: the aspect ratio is clamped to 1:3–3:1, the pixel count to 655,360–8,294,400, and neither edge exceeds 3840; the preview crop and Accept still produce exactly the Output size.

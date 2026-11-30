@@ -62,4 +62,4 @@
 
 - [x] 11.1 Compute the generation size for gpt-image-2.6 Sunburst and Flare from their size rules
 - [x] 11.2 Drop the shut-down models and move the tests and the Model placeholder to the current models
-- [ ] 11.3 Offer the current models as Model presets with their use in parentheses
+- [x] 11.3 Offer the current models as Model presets with their use in parentheses

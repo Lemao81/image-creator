@@ -32,3 +32,8 @@ export const outputFormatLabels: Record<OutputFormat, string> = {
 }
 
 export const defaultOutputFormat: OutputFormat = 'png'
+
+export const modelPresets = [
+  { model: 'gpt-image-2.6-flare', use: 'fast iteration' },
+  { model: 'gpt-image-2.6-sunburst', use: 'detailed work' },
+]

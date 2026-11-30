@@ -1,5 +1,6 @@
 import { ArrowLeftIcon, CircleAlertIcon, CircleCheckIcon } from 'lucide-react'
 import { type JSX, type SubmitEvent, useEffect, useState } from 'react'
+import { ModelField } from '@/components/ModelField'
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
 import { Field, FieldDescription, FieldGroup, FieldLabel } from '@/components/ui/field'
@@ -112,16 +113,7 @@ export function SettingsView({ onBack }: SettingsViewProps): JSX.Element {
                   {hasApiKey ? 'An API key is set' : 'No API key set'}
                 </FieldDescription>
               </Field>
-              <Field>
-                <FieldLabel htmlFor="model">Model</FieldLabel>
-                <Input
-                  id="model"
-                  type="text"
-                  value={model}
-                  placeholder="gpt-image-2.6-flare"
-                  onChange={(e) => edit(setModel, e.target.value)}
-                />
-              </Field>
+              <ModelField value={model} onValueChange={(m) => edit(setModel, m)} />
               <Field orientation="horizontal">
                 <Button type="submit">Save</Button>
                 <Button

@@ -1,12 +1,16 @@
 import { readFile } from 'node:fs/promises'
 import path from 'node:path'
-import type { Page } from '@playwright/test'
+import type { Locator, Page } from '@playwright/test'
 import { expect } from './fixtures'
 
 export type SettingsInput = {
   baseUrl: string
   apiKey: string
   model: string
+}
+
+export function modelField(window: Page): Locator {
+  return window.getByLabel('Model', { exact: true })
 }
 
 export async function openSettings(window: Page): Promise<void> {
@@ -19,7 +23,7 @@ export async function fillSettings(
 ): Promise<void> {
   await window.getByLabel('Base URL').fill(baseUrl)
   await window.getByLabel('API key').fill(apiKey)
-  await window.getByLabel('Model').fill(model)
+  await modelField(window).fill(model)
 }
 
 export async function saveSettings(window: Page, settings: SettingsInput): Promise<void> {
