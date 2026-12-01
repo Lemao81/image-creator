@@ -101,13 +101,13 @@ A desktop app where the user describes an image in a Prompt, picks the Output si
 
 ## Testing Decisions
 
-- **One seam: the running app.** Tests are end-to-end, driving the real Electron app with Playwright's Electron support. Only the app's external boundaries are faked:
+- **Main seam: the running app.** Behaviour is tested end to end, driving the real Electron app with Playwright's Electron support. Only the app's external boundaries are faked:
   - The image API is a local fake OpenAI-compatible HTTP server started by the tests. It serves fixture images for image generation, answers the models endpoint, can be set to fail or respond slowly, and records received requests.
   - The native Save dialog is stubbed from inside the test to return a path in a temp folder.
   - The user-data folder is a fresh temp folder per test, so first-run behaviour and persistence across restarts are tested by relaunching the app against it.
-- **A good test checks only observable behaviour**: what the UI shows (preview, history position, captions, warnings, error banner, settings view), what the fake API received (Prompt, model, generation size, background option), and the Output file on disk (existence, dimensions, format, ICO contained sizes). Tests never reach into component state, IPC messages or internal modules.
+- **A good end-to-end test checks only observable behaviour**: what the UI shows (preview, history position, captions, warnings, error banner, settings view), what the fake API received (Prompt, model, generation size, background option), and the Output file on disk (existence, dimensions, format, ICO contained sizes). Tests never reach into component state, IPC messages or internal modules.
 - **Covered through this seam**: Provider settings persistence and first-run behaviour, Test connection success and failure, Generation with generation size selection, Cancel and error banner, the width-to-height coupling and ICO constraints, Candidate history navigation and "use this prompt", Accept with cropping, format conversion, JPEG flattening, multi-resolution ICO, filename prefill and remembered Save folder.
-- **No unit-test seam in v1.** A second seam at the output pipeline (Candidate plus Output size and Output format in, file bytes out) may be added later if a rule proves hard to reach through the UI.
+- **Second seam: pure main-process helpers.** Functions with plain input and output and no Electron or UI, such as the generation size and the ICO file layout, also get Vitest unit tests in a `*.test.ts` file next to them. They run in the pre-commit hook and in the agent's sandbox, where the end-to-end tests can't run; behaviour the user sees stays covered end to end.
 - **Prior art**: none yet; the repo has no tests. The first end-to-end test and the fake image API server become the prior art for all following ones.
 
 ## Out of Scope
