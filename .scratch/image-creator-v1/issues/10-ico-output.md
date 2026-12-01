@@ -6,10 +6,10 @@
 
 **Status:** resolved
 
-- [ ] ICO is offered in the Output format dropdown.
-- [ ] With ICO, the size is at most 256 and the height stays locked to the width.
-- [ ] Accept writes an `.ico` containing the standard sizes up to the Output size plus the Output size.
-- [ ] End-to-end tests cover the size constraints and parse the written `.ico` to check the contained sizes.
+- [x] ICO is offered in the Output format dropdown.
+- [x] With ICO, the size is at most 256 and the height stays locked to the width.
+- [x] Accept writes an `.ico` containing the standard sizes up to the Output size plus the Output size.
+- [x] End-to-end tests cover the size constraints and parse the written `.ico` to check the contained sizes.
 
 ## Steps
 

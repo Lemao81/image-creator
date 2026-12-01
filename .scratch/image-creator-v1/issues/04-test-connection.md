@@ -6,9 +6,9 @@
 
 **Status:** resolved
 
-- [ ] Test connection calls the models endpoint under the entered base URL with the entered (or stored) API key, without requiring Save first.
-- [ ] Success and failure are shown in the settings view; failures include the API's message or the network error.
-- [ ] End-to-end tests cover success, an authentication error and an unreachable URL, using the fake server's models endpoint.
+- [x] Test connection calls the models endpoint under the entered base URL with the entered (or stored) API key, without requiring Save first.
+- [x] Success and failure are shown in the settings view; failures include the API's message or the network error.
+- [x] End-to-end tests cover success, an authentication error and an unreachable URL, using the fake server's models endpoint.
 
 ## Steps
 

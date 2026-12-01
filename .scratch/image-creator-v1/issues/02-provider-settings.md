@@ -6,12 +6,12 @@
 
 **Status:** resolved
 
-- [ ] A settings icon button opens the settings view; a back arrow returns to the main view.
-- [ ] Base URL, API key and model are persisted by an explicit Save and restored after relaunch.
-- [ ] The API key is stored encrypted with `safeStorage`; the settings file does not contain it in plain text.
-- [ ] The settings view shows whether an API key is set without revealing it; leaving the key field empty on Save keeps the stored key.
-- [ ] Starting with an empty user-data folder opens the settings view directly.
-- [ ] End-to-end tests cover saving, restoring after relaunch, the encrypted key and the first-run behaviour.
+- [x] A settings icon button opens the settings view; a back arrow returns to the main view.
+- [x] Base URL, API key and model are persisted by an explicit Save and restored after relaunch.
+- [x] The API key is stored encrypted with `safeStorage`; the settings file does not contain it in plain text.
+- [x] The settings view shows whether an API key is set without revealing it; leaving the key field empty on Save keeps the stored key.
+- [x] Starting with an empty user-data folder opens the settings view directly.
+- [x] End-to-end tests cover saving, restoring after relaunch, the encrypted key and the first-run behaviour.
 
 ## Steps
 

@@ -6,12 +6,12 @@
 
 **Status:** resolved
 
-- [ ] A running Generation shows a spinner and the elapsed time.
-- [ ] Cancel aborts the request; no Candidate is added and the preview is unchanged.
-- [ ] Generate is disabled while a Generation runs; the Prompt remains editable.
-- [ ] Ctrl+Enter in the Prompt starts a Generation.
-- [ ] API and network errors show in an inline error banner with the API's message; the banner clears when the next Generation starts.
-- [ ] End-to-end tests use a slow and a failing fake API response to cover progress, Cancel and the error banner.
+- [x] A running Generation shows a spinner and the elapsed time.
+- [x] Cancel aborts the request; no Candidate is added and the preview is unchanged.
+- [x] Generate is disabled while a Generation runs; the Prompt remains editable.
+- [x] Ctrl+Enter in the Prompt starts a Generation.
+- [x] API and network errors show in an inline error banner with the API's message; the banner clears when the next Generation starts.
+- [x] End-to-end tests use a slow and a failing fake API response to cover progress, Cancel and the error banner.
 
 ## Steps
 

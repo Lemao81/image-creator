@@ -6,12 +6,12 @@
 
 **Status:** resolved
 
-- [ ] For `gpt-image-2.6-sunburst` and `gpt-image-2.6-flare`, the generation size follows the Output size's aspect ratio within the models' size rules.
-- [ ] Output sizes outside those rules are brought within them: the aspect ratio is clamped to 1:3–3:1, the pixel count to 655,360–8,294,400, and neither edge exceeds 3840; the preview crop and Accept still produce exactly the Output size.
-- [ ] The shut-down models are gone from the size table; unknown models still fall back to 1024×1024.
-- [ ] The Model field's placeholder names `gpt-image-2.6-flare`.
-- [ ] The Model field still accepts any typed model name and offers `gpt-image-2.6-flare (fast iteration)` and `gpt-image-2.6-sunburst (detailed work)` as presets; choosing one fills in the model name alone.
-- [ ] End-to-end tests check the generation size the fake API receives for both models across square, landscape, portrait, tiny, huge and extreme-ratio Output sizes, keep covering an image returned as `url`, and check the Model presets and that choosing one saves the bare model name.
+- [x] For `gpt-image-2.6-sunburst` and `gpt-image-2.6-flare`, the generation size follows the Output size's aspect ratio within the models' size rules.
+- [x] Output sizes outside those rules are brought within them: the aspect ratio is clamped to 1:3–3:1, the pixel count to 655,360–8,294,400, and neither edge exceeds 3840; the preview crop and Accept still produce exactly the Output size.
+- [x] The shut-down models are gone from the size table; unknown models still fall back to 1024×1024.
+- [x] The Model field's placeholder names `gpt-image-2.6-flare`.
+- [x] The Model field still accepts any typed model name and offers `gpt-image-2.6-flare (fast iteration)` and `gpt-image-2.6-sunburst (detailed work)` as presets; choosing one fills in the model name alone.
+- [x] End-to-end tests check the generation size the fake API receives for both models across square, landscape, portrait, tiny, huge and extreme-ratio Output sizes, keep covering an image returned as `url`, and check the Model presets and that choosing one saves the bare model name.
 
 ## Steps
 

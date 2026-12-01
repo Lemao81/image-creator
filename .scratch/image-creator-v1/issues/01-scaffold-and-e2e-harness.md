@@ -6,12 +6,12 @@
 
 **Status:** resolved
 
-- [ ] The app starts in dev mode and shows one window with a React-rendered, empty main view.
-- [ ] The renderer runs with context isolation, without node integration, and reaches the main process only through a typed preload bridge.
-- [ ] A Windows installer can be built.
-- [ ] `pnpm bm:check` runs Biome lint and format with single quotes.
-- [ ] `pnpm test:e2e` launches the app with Playwright against a fresh temp user-data folder and asserts that the main view is shown.
-- [ ] A fake OpenAI-compatible HTTP server can be started and stopped by tests (no endpoints yet).
+- [x] The app starts in dev mode and shows one window with a React-rendered, empty main view.
+- [x] The renderer runs with context isolation, without node integration, and reaches the main process only through a typed preload bridge.
+- [x] A Windows installer can be built.
+- [x] `pnpm bm:check` runs Biome lint and format with single quotes. Later split into `bm:check:dev` and `bm:check:ci`.
+- [x] `pnpm test:e2e` launches the app with Playwright against a fresh temp user-data folder and asserts that the main view is shown.
+- [x] A fake OpenAI-compatible HTTP server can be started and stopped by tests (no endpoints yet).
 
 ## Steps
 

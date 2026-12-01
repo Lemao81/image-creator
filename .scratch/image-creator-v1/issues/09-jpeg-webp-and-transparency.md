@@ -6,12 +6,12 @@
 
 **Status:** resolved
 
-- [ ] An Output format dropdown offers PNG, JPEG and WebP; Accept writes that format with the matching extension.
-- [ ] JPEG Output files have transparent areas flattened onto white.
-- [ ] A transparent-background checkbox is sent with the Generation.
-- [ ] A hint is shown when JPEG is chosen and the shown Candidate has transparency.
-- [ ] The last Output format and transparent-background setting are restored after relaunch.
-- [ ] End-to-end tests check the written file's format, the flattened pixels of a JPEG from a transparent fixture, the background option received by the fake API, the hint and the restored settings.
+- [x] An Output format dropdown offers PNG, JPEG and WebP; Accept writes that format with the matching extension.
+- [x] JPEG Output files have transparent areas flattened onto white.
+- [x] A transparent-background checkbox is sent with the Generation.
+- [x] A hint is shown when JPEG is chosen and the shown Candidate has transparency.
+- [x] The last Output format and transparent-background setting are restored after relaunch.
+- [x] End-to-end tests check the written file's format, the flattened pixels of a JPEG from a transparent fixture, the background option received by the fake API, the hint and the restored settings.
 
 ## Steps
 

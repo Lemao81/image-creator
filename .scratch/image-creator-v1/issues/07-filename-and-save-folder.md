@@ -6,9 +6,9 @@
 
 **Status:** resolved
 
-- [ ] The default filename is the Prompt as lower-case words joined by hyphens, stripped of characters invalid in filenames, plus the extension.
-- [ ] The Save dialog opens in the last Save folder; the folder is persisted and restored after relaunch.
-- [ ] End-to-end tests inspect the options passed to the stubbed Save dialog, including after a relaunch.
+- [x] The default filename is the Prompt as lower-case words joined by hyphens, stripped of characters invalid in filenames, plus the extension.
+- [x] The Save dialog opens in the last Save folder; the folder is persisted and restored after relaunch.
+- [x] End-to-end tests inspect the options passed to the stubbed Save dialog, including after a relaunch.
 
 ## Steps
 

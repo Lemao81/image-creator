@@ -6,12 +6,12 @@
 
 **Status:** resolved
 
-- [ ] Generation goes through a provider interface with one OpenAI-compatible implementation (ADR 0001), running in the main process with the stored Provider settings.
-- [ ] The request carries the Prompt and the configured model without `response_format`; the image is read from `b64_json`, or downloaded from `url` when the API returns one.
-- [ ] The resulting Candidate (image plus its Prompt) is shown in the preview.
-- [ ] Generate is disabled while the Prompt is empty or only whitespace.
-- [ ] Accept opens a native Save dialog; confirming writes the Candidate as a PNG, cancelling writes nothing.
-- [ ] End-to-end tests: the fake API receives Prompt and model and returns a fixture image; the preview shows it; Accept with a stubbed Save dialog writes a PNG identical to the fixture.
+- [x] Generation goes through a provider interface with one OpenAI-compatible implementation (ADR 0001), running in the main process with the stored Provider settings.
+- [x] The request carries the Prompt and the configured model without `response_format`; the image is read from `b64_json`, or downloaded from `url` when the API returns one.
+- [x] The resulting Candidate (image plus its Prompt) is shown in the preview.
+- [x] Generate is disabled while the Prompt is empty or only whitespace.
+- [x] Accept opens a native Save dialog; confirming writes the Candidate as a PNG, cancelling writes nothing.
+- [x] End-to-end tests: the fake API receives Prompt and model and returns a fixture image; the preview shows it; Accept with a stubbed Save dialog writes a PNG identical to the fixture.
 
 ## Steps
 

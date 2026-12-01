@@ -6,12 +6,12 @@
 
 **Status:** resolved
 
-- [ ] A new Candidate is appended to the Candidate history and shown.
-- [ ] Previous and next navigate the Candidates; the position is shown (e.g. 3 / 7).
-- [ ] The shown Candidate's Prompt appears as a caption with a "use this prompt" button.
-- [ ] Browsing does not change the Prompt input; "use this prompt" replaces it.
-- [ ] Accept writes the shown Candidate; the history is unchanged afterwards.
-- [ ] End-to-end tests with distinct fixture images per Generation cover navigation, captions, "use this prompt" and Accepting an earlier Candidate.
+- [x] A new Candidate is appended to the Candidate history and shown.
+- [x] Previous and next navigate the Candidates; the position is shown (e.g. 3 / 7).
+- [x] The shown Candidate's Prompt appears as a caption with a "use this prompt" button.
+- [x] Browsing does not change the Prompt input; "use this prompt" replaces it.
+- [x] Accept writes the shown Candidate; the history is unchanged afterwards.
+- [x] End-to-end tests with distinct fixture images per Generation cover navigation, captions, "use this prompt" and Accepting an earlier Candidate.
 
 ## Steps
 

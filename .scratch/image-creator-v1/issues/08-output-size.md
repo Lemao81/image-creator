@@ -6,14 +6,14 @@
 
 **Status:** resolved
 
-- [ ] Width and height offer presets 16, 32, 48, 64, 128, 256, 512, 768, 1024, 1536, 2048 and accept typed integers 1–4096; invalid input is flagged and blocks Accept.
-- [ ] Changing the width always sets the height to the same value.
-- [ ] The generation size is the configured model's supported size with the closest aspect ratio; unknown models use 1024×1024.
-- [ ] The preview shows the shown Candidate centre-cropped to the Output size's aspect ratio and updates live when the size changes.
-- [ ] A warning is shown when the Output size exceeds the Candidate's pixel size.
-- [ ] Accept writes a PNG with exactly the Output size, centre-cropped and resized.
-- [ ] The last Output size is restored after relaunch.
-- [ ] End-to-end tests cover the width-to-height coupling, validation, the generation size received by the fake API for known and unknown models, the Output file's dimensions, the upscaling warning and the restored size.
+- [x] Width and height offer presets 16, 32, 48, 64, 128, 256, 512, 768, 1024, 1536, 2048 and accept typed integers 1–4096; invalid input is flagged and blocks Accept.
+- [x] Changing the width always sets the height to the same value.
+- [x] The generation size is the configured model's supported size with the closest aspect ratio; unknown models use 1024×1024. Replaced in issue 11: the size table is gone, and gpt-image-2.6 models get the smallest size within their size rules that covers the Output size.
+- [x] The preview shows the shown Candidate centre-cropped to the Output size's aspect ratio and updates live when the size changes.
+- [x] A warning is shown when the Output size exceeds the Candidate's pixel size.
+- [x] Accept writes a PNG with exactly the Output size, centre-cropped and resized.
+- [x] The last Output size is restored after relaunch.
+- [x] End-to-end tests cover the width-to-height coupling, validation, the generation size received by the fake API for known and unknown models, the Output file's dimensions, the upscaling warning and the restored size.
 
 ## Steps
 
