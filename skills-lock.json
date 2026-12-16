@@ -121,12 +121,6 @@
       "source": "mattpocock/skills",
       "sourceType": "github"
     },
-    "wayfinder": {
-      "computedHash": "",
-      "skillPath": "skills/engineering/wayfinder/SKILL.md",
-      "source": "mattpocock/skills",
-      "sourceType": "github"
-    },
     "writing-for-agents": {
       "commit": "0cf239c83ccd814b53e8d526dd7bef0e9a49aca3",
       "computedHash": "e79a2476b2417b228922453478d9505a6b9af19f3a412e560728ce62ed3555ca",
