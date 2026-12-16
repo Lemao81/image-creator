@@ -19,9 +19,11 @@
     "bm:check:ci": "biome ci",
     "bm:check:dev": "biome check",
     "bm:fix": "biome check --write",
-    "_empty:ci-results": "node -e \"require('node:fs').rmSync('test-results/ci', { recursive: true, force: true })\"",
+    "_empty:ci-results": "node -e \"require('node:fs').rmSync('test-results/ci', { recursive: true, force: true }); require('node:fs').mkdirSync('test-results/ci', { recursive: true })\"",
     "_gh:ci-run-id": "gh run list -w ci.yml -s failure -L 1 --json databaseId -q '.[0].databaseId'",
-    "gh:ci-pw-results": "pnpm _empty:ci-results && gh run download $(pnpm -s _gh:ci-run-id) -n playwright-traces -D test-results/ci"
+    "_gh:ci-pw-results": "gh run download $(pnpm -s _gh:ci-run-id) -n playwright-traces -D test-results/ci",
+    "_gh:ci-log": "gh run view $(pnpm -s _gh:ci-run-id) --log-failed > test-results/ci/ci-failed.log",
+    "gh:ci-results": "pnpm _empty:ci-results && pnpm _gh:ci-log && pnpm _gh:ci-pw-results"
   },
   "keywords": [],
   "author": "lemao81",
