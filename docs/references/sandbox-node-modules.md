@@ -31,7 +31,7 @@ The tool versions come from `devEngines` in `package.json`: `runtime.version` fo
 
    Done when `node --version` prints the pinned version.
 
-2. **pnpm.** `npm install -g pnpm@<packageManager.version>`. Done when `pnpm --version` prints the pinned version.
+2. **pnpm.** `npm install -g pnpm@<packageManager.version>`. Then append `export PNPM_CONFIG_VERIFY_DEPS_BEFORE_RUN=warn` to `/etc/sandbox-persistent.sh`: when `package.json` is ahead of `node_modules`, `pnpm run` and `pnpm exec` then warn and run instead of installing, since that install would rewrite `pnpm-lock.yaml`, which belongs to the host. Done when `pnpm --version` prints the pinned version and `pnpm config get verifyDepsBeforeRun` prints `warn`.
 
 3. **Mount script.** The image may ship without `mount`; when `command -v mount` fails, run `sudo apt-get install -y mount`. Then create `~/bin/mount-sandbox-node-modules.sh`. It mounts only once a finished install is waiting (pnpm writes `.modules.yaml` last), so the worst case is the slow shared `node_modules`, never an empty one:
 

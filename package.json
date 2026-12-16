@@ -18,7 +18,10 @@
     "es:fix": "eslint . --fix",
     "bm:check:ci": "biome ci",
     "bm:check:dev": "biome check",
-    "bm:fix": "biome check --write"
+    "bm:fix": "biome check --write",
+    "empty:ci-results": "node -e \"require('node:fs').rmSync('test-results/ci', { recursive: true, force: true })\"",
+    "gh:ci-run-id": "gh run list -w ci.yml -s failure -L 1 --json databaseId -q '.[0].databaseId'",
+    "gh:ci-results": "pnpm empty:ci-results && gh run download $(pnpm -s gh:ci-run-id) -n playwright-traces -D test-results/ci"
   },
   "keywords": [],
   "author": "lemao81",
