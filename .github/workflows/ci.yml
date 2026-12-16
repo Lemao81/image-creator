@@ -58,6 +58,9 @@ jobs:
       - name: Set up the toolchain and dependencies
         uses: ./.github/actions/setup
 
+      - name: Download the Electron binary
+        run: pnpm exec install-electron
+
       - name: End-to-end tests
         run: pnpm test:e2e
 
