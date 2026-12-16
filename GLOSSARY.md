@@ -22,6 +22,10 @@ _Avoid_: Draft, preview, result
 The ordered Candidates of the current app session, browsable one at a time; held in memory only and lost when the app closes.
 _Avoid_: Gallery, history, slider
 
+**Cost estimate**:
+The approximate US-dollar cost of one Generation, worked out from the token usage the image API reports and the Model prices; shown with the Candidate it produced.
+_Avoid_: Price, cost, bill, charge
+
 ### Saving images
 
 **Accept**:
@@ -45,6 +49,18 @@ _Avoid_: Image type, extension
 **Provider settings**:
 The persisted connection details for the image API: base URL, API key and model.
 _Avoid_: API config, credentials, connection
+
+**Model list**:
+The user's own list of model names, each with an optional note, that the model choice offers; kept apart from the Provider settings and never changes which model is chosen.
+_Avoid_: Presets, model catalogue, model options
+
+**Latest model**:
+An image model the image API currently offers that is not a dated snapshot, has no announced shutdown, and belongs to the newest version on offer; only Latest models are added when fetching into the Model list.
+_Avoid_: Current model, recommended model, newest model
+
+**Model prices**:
+The per-token prices of a model built into the app, with the date they were last checked, for text input, image input and image output.
+_Avoid_: Pricing, rates, price list
 
 **Fake Provider**:
 A stand-in for the image API, switched on at app start for manual testing: every Generation succeeds with a stock image, whatever the Prompt and Provider settings.
