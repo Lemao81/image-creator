@@ -4,7 +4,7 @@ The user runs scripts on the Windows host, without a terminal, through pnpm's sh
 
 ## Naming
 
-Prefix script names with a short tag for the tool it runs, followed by a colon (`bm:check`, `db:migrate`, `docker:up`). Scripts for the core build toolchain and for tests keep plain names (`start`, `typecheck`, `test:e2e`).
+Prefix script names with a short tag for the tool it runs, followed by a colon (`bm:check`, `db:migrate`, `docker:up`). Scripts for the core build toolchain and for tests keep plain names (`start`, `typecheck`, `test:e2e`). Prefix a script that only other scripts call with `_` (`_gh:ci-run-id`).
 
 ## Shell syntax
 
