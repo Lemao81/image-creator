@@ -30,6 +30,10 @@ export async function addModelListEntry(window: Page, name: string, note = ''): 
   await window.getByRole('button', { name: 'Add' }).click()
 }
 
+export async function openModelMenu(window: Page): Promise<void> {
+  await window.getByRole('button', { name: 'Choose model' }).click()
+}
+
 export async function openSettings(window: Page): Promise<void> {
   await window.getByRole('button', { name: 'Settings' }).click()
 }

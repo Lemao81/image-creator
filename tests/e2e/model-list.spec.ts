@@ -6,6 +6,7 @@ import {
   fillSettings,
   modelField,
   modelListEntries,
+  openModelMenu,
   openSettings,
   sampleSettings,
   saveSettings,
@@ -35,7 +36,7 @@ test('starting entries after upgrade', async ({ window, relaunch }) => {
 test('model field offers entries', async ({ window }) => {
   await modelField(window).fill('my-image-model')
 
-  await window.getByRole('button', { name: 'Choose model' }).click()
+  await openModelMenu(window)
 
   await expect(window.getByRole('menuitemradio')).toHaveText(startingEntries)
   await expect(window.getByRole('menuitemradio', { checked: true })).toHaveCount(0)
@@ -47,7 +48,7 @@ test('model field offers entries', async ({ window }) => {
 test('chosen entry saved', async ({ window, relaunch }) => {
   await fillSettings(window, sampleSettings)
 
-  await window.getByRole('button', { name: 'Choose model' }).click()
+  await openModelMenu(window)
   await expect(window.getByRole('menuitemradio', { name: /flare/ })).toBeChecked()
   await window.getByRole('menuitemradio', { name: /sunburst/ }).click()
   await expect(window.getByRole('menu')).toBeHidden()
@@ -101,7 +102,7 @@ test('added entry offered and restored', async ({ window, relaunch }) => {
   const entries = [...startingEntries, 'my-image-model (my note)']
   await expect(modelListEntries(window)).toHaveText(entries)
 
-  await window.getByRole('button', { name: 'Choose model' }).click()
+  await openModelMenu(window)
   await expect(window.getByRole('menuitemradio')).toHaveText(entries)
 
   const { window: relaunched } = await relaunch()
@@ -116,7 +117,7 @@ test('remove keeps chosen model', async ({ window, relaunch }) => {
   const remainingEntries = ['gpt-image-2.6-sunburst (detailed work)']
   await expect(modelListEntries(window)).toHaveText(remainingEntries)
   await expect(modelField(window)).toHaveValue(fakeModel)
-  await window.getByRole('button', { name: 'Choose model' }).click()
+  await openModelMenu(window)
   await expect(window.getByRole('menuitemradio')).toHaveText(remainingEntries)
 
   const { window: relaunched } = await relaunch()
