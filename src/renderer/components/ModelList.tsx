@@ -1,4 +1,4 @@
-import type { JSX } from 'react'
+import { type JSX, useId } from 'react'
 import { ModelListAddForm } from '@/components/ModelListAddForm'
 import { ModelListEntries } from '@/components/ModelListEntries'
 import { FieldLegend, FieldSet } from '@/components/ui/field'
@@ -11,6 +11,8 @@ type ModelListProps = {
 }
 
 export function ModelList({ entries, onEntriesChange, onError }: ModelListProps): JSX.Element {
+  const legendId = useId()
+
   async function handleRemove(name: string): Promise<void> {
     try {
       onEntriesChange(await window.bridge.removeModelListEntry(name))
@@ -21,8 +23,12 @@ export function ModelList({ entries, onEntriesChange, onError }: ModelListProps)
 
   return (
     <FieldSet>
-      <FieldLegend id="model-list">Model list</FieldLegend>
-      <ModelListEntries entries={entries} onRemove={(n) => void handleRemove(n)} />
+      <FieldLegend id={legendId}>Model list</FieldLegend>
+      <ModelListEntries
+        labelId={legendId}
+        entries={entries}
+        onRemove={(n) => void handleRemove(n)}
+      />
       <ModelListAddForm onAdded={onEntriesChange} onError={onError} />
     </FieldSet>
   )

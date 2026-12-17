@@ -5,13 +5,18 @@ import { Button } from '@/components/ui/button'
 import type { ModelListEntry } from '~/types'
 
 type ModelListEntriesProps = {
+  labelId: string
   entries: ModelListEntry[]
   onRemove: (name: string) => void
 }
 
-export function ModelListEntries({ entries, onRemove }: ModelListEntriesProps): JSX.Element {
+export function ModelListEntries({
+  labelId,
+  entries,
+  onRemove,
+}: ModelListEntriesProps): JSX.Element {
   return (
-    <ul aria-labelledby="model-list" className="flex flex-col gap-1 text-sm">
+    <ul aria-labelledby={labelId} className="flex flex-col gap-1 text-sm">
       {entries.map((entry) => (
         <li key={entry.name} className="flex items-center justify-between gap-2">
           <ModelListEntryLabel entry={entry} />
