@@ -1,11 +1,12 @@
 import { ArrowLeftIcon, CircleAlertIcon, CircleCheckIcon } from 'lucide-react'
 import { type JSX, type SubmitEvent, useEffect, useState } from 'react'
 import { ModelField } from '@/components/ModelField'
+import { ModelList } from '@/components/ModelList'
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
 import { Field, FieldDescription, FieldGroup, FieldLabel } from '@/components/ui/field'
 import { Input } from '@/components/ui/input'
-import type { ConnectionTestResult } from '~/types'
+import type { ConnectionTestResult, ModelListEntry } from '~/types'
 
 type SettingsViewProps = {
   onBack: () => void
@@ -20,6 +21,7 @@ export function SettingsView({ onBack }: SettingsViewProps): JSX.Element {
   const [baseUrl, setBaseUrl] = useState('')
   const [apiKey, setApiKey] = useState('')
   const [model, setModel] = useState('')
+  const [modelList, setModelList] = useState<ModelListEntry[]>([])
   const [hasApiKey, setHasApiKey] = useState(false)
   const [saved, setSaved] = useState(false)
   const [error, setError] = useState<string | null>(null)
@@ -29,7 +31,12 @@ export function SettingsView({ onBack }: SettingsViewProps): JSX.Element {
   useEffect(() => {
     async function load(): Promise<void> {
       try {
-        const settings = await window.bridge.loadProviderSettings()
+        const [settings, storedModelList] = await Promise.all([
+          window.bridge.loadProviderSettings(),
+          window.bridge.loadModelList(),
+        ])
+
+        setModelList(storedModelList)
         if (settings) {
           setBaseUrl(settings.baseUrl)
           setModel(settings.model)
@@ -113,7 +120,11 @@ export function SettingsView({ onBack }: SettingsViewProps): JSX.Element {
                   {hasApiKey ? 'An API key is set' : 'No API key set'}
                 </FieldDescription>
               </Field>
-              <ModelField value={model} onValueChange={(m) => edit(setModel, m)} />
+              <ModelField
+                value={model}
+                modelList={modelList}
+                onValueChange={(m) => edit(setModel, m)}
+              />
               <Field orientation="horizontal">
                 <Button type="submit">Save</Button>
                 <Button
@@ -152,6 +163,7 @@ export function SettingsView({ onBack }: SettingsViewProps): JSX.Element {
             <AlertTitle>{error}</AlertTitle>
           </Alert>
         )}
+        {loaded && <ModelList entries={modelList} />}
       </div>
     </main>
   )

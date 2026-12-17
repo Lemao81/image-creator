@@ -1,5 +1,6 @@
 import { ChevronDownIcon } from 'lucide-react'
 import { type JSX, useRef } from 'react'
+import { ModelListEntryLabel } from '@/components/ModelListEntryLabel'
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -14,14 +15,15 @@ import {
   InputGroupButton,
   InputGroupInput,
 } from '@/components/ui/input-group'
-import { modelPresets } from '~/constants'
+import type { ModelListEntry } from '~/types'
 
 type ModelFieldProps = {
   value: string
+  modelList: ModelListEntry[]
   onValueChange: (value: string) => void
 }
 
-export function ModelField({ value, onValueChange }: ModelFieldProps): JSX.Element {
+export function ModelField({ value, modelList, onValueChange }: ModelFieldProps): JSX.Element {
   const fieldRef = useRef<HTMLDivElement>(null)
 
   return (
@@ -38,15 +40,15 @@ export function ModelField({ value, onValueChange }: ModelFieldProps): JSX.Eleme
         <InputGroupAddon align="inline-end">
           <DropdownMenu>
             <DropdownMenuTrigger
-              render={<InputGroupButton size="icon-xs" aria-label="Model presets" />}
+              render={<InputGroupButton size="icon-xs" aria-label="Choose model" />}
             >
               <ChevronDownIcon />
             </DropdownMenuTrigger>
             <DropdownMenuContent anchor={fieldRef} align="end">
               <DropdownMenuRadioGroup value={value} onValueChange={(v) => onValueChange(String(v))}>
-                {modelPresets.map((p) => (
-                  <DropdownMenuRadioItem key={p.model} value={p.model} closeOnClick>
-                    {p.model} <span className="text-muted-foreground">({p.use})</span>
+                {modelList.map((e) => (
+                  <DropdownMenuRadioItem key={e.name} value={e.name} closeOnClick>
+                    <ModelListEntryLabel entry={e} />
                   </DropdownMenuRadioItem>
                 ))}
               </DropdownMenuRadioGroup>

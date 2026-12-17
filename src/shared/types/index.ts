@@ -10,6 +10,11 @@ export type ProviderSettingsUpdate = {
   apiKey: string
 }
 
+export type ModelListEntry = {
+  name: string
+  note?: string
+}
+
 export type ConnectionTestResult = { ok: true } | { ok: false; message: string }
 
 export type Candidate = {

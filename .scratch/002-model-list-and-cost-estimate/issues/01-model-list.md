@@ -6,8 +6,8 @@
 
 **Status:** ready-for-agent
 
-- [ ] A fresh install, and an install whose settings file has no Model list, shows the two starting entries with their notes, Flare first.
-- [ ] The Model field offers the Model list's entries as "name (note)", or the name alone without a note; choosing one fills in and saves the bare name; typed names not in the list still work.
+- [x] A fresh install, and an install whose settings file has no Model list, shows the two starting entries with their notes, Flare first.
+- [x] The Model field offers the Model list's entries as "name (note)", or the name alone without a note; choosing one fills in and saves the bare name; typed names not in the list still work.
 - [ ] Adding a trimmed name with an optional trimmed note appends it to the end of the list; an empty note is left out.
 - [ ] Adding a name already in the list is refused with a hint and changes nothing.
 - [ ] Removing an entry takes it out of the list and the Model field, and leaves the model in the Model field and the saved Provider settings unchanged.

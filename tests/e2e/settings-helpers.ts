@@ -13,6 +13,10 @@ export function modelField(window: Page): Locator {
   return window.getByLabel('Model', { exact: true })
 }
 
+export function modelListEntries(window: Page): Locator {
+  return window.getByRole('list', { name: 'Model list' }).getByRole('listitem')
+}
+
 export async function openSettings(window: Page): Promise<void> {
   await window.getByRole('button', { name: 'Settings' }).click()
 }

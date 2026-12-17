@@ -2,7 +2,7 @@
 
 ## [01 Model list](issues/01-model-list.md)
 
-- [ ] 1.1 Store the Model list with its starting entries and offer it in the Model field and the settings view, with end-to-end tests
+- [x] 1.1 Store the Model list with its starting entries and offer it in the Model field and the settings view, with end-to-end tests
 - [ ] 1.2 Add and remove Model list entries in the settings view, saved right away, with end-to-end tests
 
 ## [02 Fetch Latest models](issues/02-fetch-latest-models.md)

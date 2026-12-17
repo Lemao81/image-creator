@@ -1,8 +1,15 @@
 import { readFile, rename, writeFile } from 'node:fs/promises'
 import path from 'node:path'
 import { app, safeStorage } from 'electron'
+import { startingModelList } from '#/constants'
 import type { DecryptedProviderSettings, StoredProviderSettings, StoredSettings } from '#/types'
-import type { OutputFormat, OutputSize, ProviderSettings, ProviderSettingsUpdate } from '~/types'
+import type {
+  ModelListEntry,
+  OutputFormat,
+  OutputSize,
+  ProviderSettings,
+  ProviderSettingsUpdate,
+} from '~/types'
 
 function settingsFilePath(): string {
   return path.join(app.getPath('userData'), 'settings.json')
@@ -100,6 +107,12 @@ export async function saveProviderSettings(
   }))
 
   return toProviderSettings(provider)
+}
+
+export async function loadModelList(): Promise<ModelListEntry[]> {
+  const { modelList } = await readSettings()
+
+  return modelList ?? startingModelList
 }
 
 export async function loadSaveFolder(): Promise<string | undefined> {

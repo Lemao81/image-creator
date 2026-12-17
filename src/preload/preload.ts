@@ -6,6 +6,7 @@ const bridge: Bridge = {
   loadProviderSettings: () => ipcRenderer.invoke(IpcChannel.loadProviderSettings),
   saveProviderSettings: (u) => ipcRenderer.invoke(IpcChannel.saveProviderSettings, u),
   testConnection: (u) => ipcRenderer.invoke(IpcChannel.testConnection, u),
+  loadModelList: () => ipcRenderer.invoke(IpcChannel.loadModelList),
   generate: (p, s, t) => ipcRenderer.invoke(IpcChannel.generate, p, s, t),
   cancelGeneration: () => ipcRenderer.invoke(IpcChannel.cancelGeneration),
   accept: (c, s, f) => ipcRenderer.invoke(IpcChannel.accept, c, s, f),

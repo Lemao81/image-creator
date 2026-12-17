@@ -5,6 +5,7 @@ import { accept } from './ipc-handlers/acceptance'
 import { testConnection } from './ipc-handlers/connection-test'
 import { cancelGeneration, generate } from './ipc-handlers/generation'
 import {
+  loadModelList,
   loadOutputFormat,
   loadOutputSize,
   loadProviderSettings,
@@ -24,6 +25,8 @@ export function registerIpcHandlers(fakeProvider: boolean): void {
   ipcMain.handle(IpcChannel.testConnection, (_event, update: ProviderSettingsUpdate) =>
     testConnection(update, fakeProvider),
   )
+
+  ipcMain.handle(IpcChannel.loadModelList, () => loadModelList())
 
   ipcMain.handle(
     IpcChannel.generate,

@@ -1,5 +1,5 @@
 import type { CustomSizeRules, GenerationSize, OutputFormatFile } from '#/types'
-import type { OutputFormat } from '~/types'
+import type { ModelListEntry, OutputFormat } from '~/types'
 
 export const customSizeModels = ['gpt-image-2.6-sunburst', 'gpt-image-2.6-flare']
 
@@ -10,6 +10,11 @@ export const customSizeRules: CustomSizeRules = {
   minPixelCount: 655_360,
   maxPixelCount: 8_294_400,
 }
+
+export const startingModelList: ModelListEntry[] = [
+  { name: 'gpt-image-2.6-flare', note: 'fast iteration' },
+  { name: 'gpt-image-2.6-sunburst', note: 'detailed work' },
+]
 
 export const defaultGenerationSize: GenerationSize = { width: 1024, height: 1024 }
 

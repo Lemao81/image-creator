@@ -1,4 +1,4 @@
-import type { OutputFormat, OutputSize } from '~/types'
+import type { ModelListEntry, OutputFormat, OutputSize } from '~/types'
 
 export type StoredProviderSettings = {
   baseUrl: string
@@ -8,6 +8,7 @@ export type StoredProviderSettings = {
 
 export type StoredSettings = {
   provider?: StoredProviderSettings
+  modelList?: ModelListEntry[]
   saveFolder?: string
   outputSize?: OutputSize
   outputFormat?: OutputFormat
