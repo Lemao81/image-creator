@@ -4,6 +4,7 @@ import { app, safeStorage } from 'electron'
 import { startingModelList } from '#/constants'
 import type { DecryptedProviderSettings, StoredProviderSettings, StoredSettings } from '#/types'
 import type {
+  ModelListAddResult,
   ModelListEntry,
   OutputFormat,
   OutputSize,
@@ -113,6 +114,33 @@ export async function loadModelList(): Promise<ModelListEntry[]> {
   const { modelList } = await readSettings()
 
   return modelList ?? startingModelList
+}
+
+export async function addModelListEntry(entry: ModelListEntry): Promise<ModelListAddResult> {
+  const name = entry.name.trim()
+  const note = entry.note?.trim()
+  const added: ModelListEntry = note ? { name, note } : { name }
+  const { modelList } = await updateSettings((s) => {
+    const current = s.modelList ?? startingModelList
+
+    return {
+      ...s,
+      modelList: current.some((e) => e.name === name) ? current : [...current, added],
+    }
+  })
+
+  return modelList.includes(added)
+    ? { ok: true, modelList }
+    : { ok: false, message: `${name} is already in the Model list` }
+}
+
+export async function removeModelListEntry(name: string): Promise<ModelListEntry[]> {
+  const { modelList } = await updateSettings((s) => ({
+    ...s,
+    modelList: (s.modelList ?? startingModelList).filter((e) => e.name !== name),
+  }))
+
+  return modelList
 }
 
 export async function loadSaveFolder(): Promise<string | undefined> {

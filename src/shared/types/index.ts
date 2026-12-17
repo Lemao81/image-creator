@@ -15,6 +15,10 @@ export type ModelListEntry = {
   note?: string
 }
 
+export type ModelListAddResult =
+  | { ok: true; modelList: ModelListEntry[] }
+  | { ok: false; message: string }
+
 export type ConnectionTestResult = { ok: true } | { ok: false; message: string }
 
 export type Candidate = {

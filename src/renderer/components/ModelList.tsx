@@ -1,23 +1,29 @@
 import type { JSX } from 'react'
-import { ModelListEntryLabel } from '@/components/ModelListEntryLabel'
+import { ModelListAddForm } from '@/components/ModelListAddForm'
+import { ModelListEntries } from '@/components/ModelListEntries'
 import { FieldLegend, FieldSet } from '@/components/ui/field'
 import type { ModelListEntry } from '~/types'
 
 type ModelListProps = {
   entries: ModelListEntry[]
+  onEntriesChange: (entries: ModelListEntry[]) => void
+  onError: (error: unknown) => void
 }
 
-export function ModelList({ entries }: ModelListProps): JSX.Element {
+export function ModelList({ entries, onEntriesChange, onError }: ModelListProps): JSX.Element {
+  async function handleRemove(name: string): Promise<void> {
+    try {
+      onEntriesChange(await window.bridge.removeModelListEntry(name))
+    } catch (e) {
+      onError(e)
+    }
+  }
+
   return (
     <FieldSet>
       <FieldLegend id="model-list">Model list</FieldLegend>
-      <ul aria-labelledby="model-list" className="flex flex-col gap-1 text-sm">
-        {entries.map((e) => (
-          <li key={e.name}>
-            <ModelListEntryLabel entry={e} />
-          </li>
-        ))}
-      </ul>
+      <ModelListEntries entries={entries} onRemove={(n) => void handleRemove(n)} />
+      <ModelListAddForm onAdded={onEntriesChange} onError={onError} />
     </FieldSet>
   )
 }

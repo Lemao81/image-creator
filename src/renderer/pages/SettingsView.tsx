@@ -163,7 +163,13 @@ export function SettingsView({ onBack }: SettingsViewProps): JSX.Element {
             <AlertTitle>{error}</AlertTitle>
           </Alert>
         )}
-        {loaded && <ModelList entries={modelList} />}
+        {loaded && (
+          <ModelList
+            entries={modelList}
+            onEntriesChange={setModelList}
+            onError={(e) => setError(errorMessage(e))}
+          />
+        )}
       </div>
     </main>
   )

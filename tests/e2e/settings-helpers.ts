@@ -17,6 +17,12 @@ export function modelListEntries(window: Page): Locator {
   return window.getByRole('list', { name: 'Model list' }).getByRole('listitem')
 }
 
+export async function addModelListEntry(window: Page, name: string, note = ''): Promise<void> {
+  await window.getByLabel('Model name').fill(name)
+  await window.getByLabel('Note (optional)').fill(note)
+  await window.getByRole('button', { name: 'Add' }).click()
+}
+
 export async function openSettings(window: Page): Promise<void> {
   await window.getByRole('button', { name: 'Settings' }).click()
 }

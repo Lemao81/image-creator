@@ -4,15 +4,15 @@
 
 **Blocked by:** None (can start immediately)
 
-**Status:** ready-for-agent
+**Status:** resolved
 
 - [x] A fresh install, and an install whose settings file has no Model list, shows the two starting entries with their notes, Flare first.
 - [x] The Model field offers the Model list's entries as "name (note)", or the name alone without a note; choosing one fills in and saves the bare name; typed names not in the list still work.
-- [ ] Adding a trimmed name with an optional trimmed note appends it to the end of the list; an empty note is left out.
-- [ ] Adding a name already in the list is refused with a hint and changes nothing.
-- [ ] Removing an entry takes it out of the list and the Model field, and leaves the model in the Model field and the saved Provider settings unchanged.
-- [ ] Every add and remove is saved immediately and the list, including an emptied one, is restored after a relaunch; removed starting entries stay removed.
-- [ ] End-to-end tests cover the starting entries, add with and without a note, duplicate rejection, remove, the Model field offering the entries, and persistence across a relaunch.
+- [x] Adding a trimmed name with an optional trimmed note appends it to the end of the list; an empty note is left out.
+- [x] Adding a name already in the list is refused with a hint and changes nothing.
+- [x] Removing an entry takes it out of the list and the Model field, and leaves the model in the Model field and the saved Provider settings unchanged.
+- [x] Every add and remove is saved immediately and the list, including an emptied one, is restored after a relaunch; removed starting entries stay removed.
+- [x] End-to-end tests cover the starting entries, add with and without a note, duplicate rejection, remove, the Model field offering the entries, and persistence across a relaunch.
 
 ## Steps
 

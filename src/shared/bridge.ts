@@ -2,6 +2,7 @@ import type {
   Candidate,
   ConnectionTestResult,
   GenerationResult,
+  ModelListAddResult,
   ModelListEntry,
   OutputFormat,
   OutputSize,
@@ -14,6 +15,8 @@ export type Bridge = {
   saveProviderSettings: (update: ProviderSettingsUpdate) => Promise<ProviderSettings>
   testConnection: (update: ProviderSettingsUpdate) => Promise<ConnectionTestResult>
   loadModelList: () => Promise<ModelListEntry[]>
+  addModelListEntry: (entry: ModelListEntry) => Promise<ModelListAddResult>
+  removeModelListEntry: (name: string) => Promise<ModelListEntry[]>
   generate: (
     prompt: string,
     outputSize: OutputSize,

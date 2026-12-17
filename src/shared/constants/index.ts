@@ -5,6 +5,8 @@ export const IpcChannel = {
   saveProviderSettings: 'provider-settings:save',
   testConnection: 'provider-settings:test-connection',
   loadModelList: 'model-list:load',
+  addModelListEntry: 'model-list:add',
+  removeModelListEntry: 'model-list:remove',
   generate: 'generation:start',
   cancelGeneration: 'generation:cancel',
   accept: 'candidate:accept',

@@ -1,15 +1,23 @@
 import { BrowserWindow, ipcMain } from 'electron'
 import { IpcChannel } from '~/constants'
-import type { Candidate, OutputFormat, OutputSize, ProviderSettingsUpdate } from '~/types'
+import type {
+  Candidate,
+  ModelListEntry,
+  OutputFormat,
+  OutputSize,
+  ProviderSettingsUpdate,
+} from '~/types'
 import { accept } from './ipc-handlers/acceptance'
 import { testConnection } from './ipc-handlers/connection-test'
 import { cancelGeneration, generate } from './ipc-handlers/generation'
 import {
+  addModelListEntry,
   loadModelList,
   loadOutputFormat,
   loadOutputSize,
   loadProviderSettings,
   loadTransparentBackground,
+  removeModelListEntry,
   saveProviderSettings,
   storeOutputFormat,
   storeOutputSize,
@@ -27,6 +35,13 @@ export function registerIpcHandlers(fakeProvider: boolean): void {
   )
 
   ipcMain.handle(IpcChannel.loadModelList, () => loadModelList())
+  ipcMain.handle(IpcChannel.addModelListEntry, (_event, entry: ModelListEntry) =>
+    addModelListEntry(entry),
+  )
+
+  ipcMain.handle(IpcChannel.removeModelListEntry, (_event, name: string) =>
+    removeModelListEntry(name),
+  )
 
   ipcMain.handle(
     IpcChannel.generate,
