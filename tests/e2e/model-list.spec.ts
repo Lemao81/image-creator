@@ -7,15 +7,9 @@ import {
   modelField,
   modelListEntries,
   openSettings,
-  type SettingsInput,
+  sampleSettings,
   saveSettings,
 } from './settings-helpers'
-
-const settings: SettingsInput = {
-  baseUrl: 'https://images.example.test/v1',
-  apiKey: 'sk-test-secret',
-  model: fakeModel,
-}
 
 const startingEntries = [
   'gpt-image-2.6-flare (fast iteration)',
@@ -31,7 +25,7 @@ test('starting entries', async ({ window }) => {
 })
 
 test('starting entries after upgrade', async ({ window, relaunch }) => {
-  await saveSettings(window, settings)
+  await saveSettings(window, sampleSettings)
 
   const { window: relaunched } = await relaunch()
   await openSettings(relaunched)
@@ -45,13 +39,13 @@ test('model field offers entries', async ({ window }) => {
 
   await expect(window.getByRole('menuitemradio')).toHaveText(startingEntries)
   await expect(window.getByRole('menuitemradio', { checked: true })).toHaveCount(0)
-  await expect
-    .poll(() => width(window.getByRole('menu')))
-    .toBeCloseTo(await width(modelField(window).locator('..')), 0)
+  const menu = window.getByRole('menu')
+  const modelInputGroup = modelField(window).locator('..')
+  await expect.poll(() => width(menu)).toBeCloseTo(await width(modelInputGroup), 0)
 })
 
 test('chosen entry saved', async ({ window, relaunch }) => {
-  await fillSettings(window, settings)
+  await fillSettings(window, sampleSettings)
 
   await window.getByRole('button', { name: 'Choose model' }).click()
   await expect(window.getByRole('menuitemradio', { name: /flare/ })).toBeChecked()
@@ -67,7 +61,7 @@ test('chosen entry saved', async ({ window, relaunch }) => {
 })
 
 test('typed model saved', async ({ window, relaunch }) => {
-  await saveSettings(window, { ...settings, model: 'my-image-model' })
+  await saveSettings(window, { ...sampleSettings, model: 'my-image-model' })
 
   const { window: relaunched } = await relaunch()
   await openSettings(relaunched)
@@ -115,7 +109,7 @@ test('added entry offered and restored', async ({ window, relaunch }) => {
 })
 
 test('remove keeps chosen model', async ({ window, relaunch }) => {
-  await saveSettings(window, settings)
+  await saveSettings(window, sampleSettings)
 
   await window.getByRole('button', { name: `Remove ${fakeModel}` }).click()
 

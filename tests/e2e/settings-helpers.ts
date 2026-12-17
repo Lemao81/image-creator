@@ -1,12 +1,19 @@
 import { readFile } from 'node:fs/promises'
 import path from 'node:path'
 import type { Locator, Page } from '@playwright/test'
+import { fakeApiKey, fakeModel } from './fake-image-api'
 import { expect } from './fixtures'
 
 export type SettingsInput = {
   baseUrl: string
   apiKey: string
   model: string
+}
+
+export const sampleSettings: SettingsInput = {
+  baseUrl: 'https://images.example.test/v1',
+  apiKey: fakeApiKey,
+  model: fakeModel,
 }
 
 export function modelField(window: Page): Locator {

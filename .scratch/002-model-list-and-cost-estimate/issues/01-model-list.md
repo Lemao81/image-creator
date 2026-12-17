@@ -18,3 +18,4 @@
 
 1. Store the Model list with its starting entries and offer it in the Model field and the settings view, with end-to-end tests.
 2. Add and remove Model list entries in the settings view, saved right away, with end-to-end tests.
+3. Name the locators the Model list end-to-end tests hand to a helper, and take their incidental settings from a shared constant.
