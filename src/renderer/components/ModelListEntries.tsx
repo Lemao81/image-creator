@@ -12,14 +12,14 @@ type ModelListEntriesProps = {
 export function ModelListEntries({ entries, onRemove }: ModelListEntriesProps): JSX.Element {
   return (
     <ul aria-labelledby="model-list" className="flex flex-col gap-1 text-sm">
-      {entries.map((e) => (
-        <li key={e.name} className="flex items-center justify-between gap-2">
-          <ModelListEntryLabel entry={e} />
+      {entries.map((entry) => (
+        <li key={entry.name} className="flex items-center justify-between gap-2">
+          <ModelListEntryLabel entry={entry} />
           <Button
             variant="ghost"
             size="icon-xs"
-            aria-label={`Remove ${e.name}`}
-            onClick={() => onRemove(e.name)}
+            aria-label={`Remove ${entry.name}`}
+            onClick={() => onRemove(entry.name)}
           >
             <XIcon />
           </Button>

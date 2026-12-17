@@ -120,11 +120,11 @@ export async function addModelListEntry(entry: ModelListEntry): Promise<ModelLis
   const name = entry.name.trim()
   const note = entry.note?.trim()
   const added: ModelListEntry = note ? { name, note } : { name }
-  const { modelList } = await updateSettings((s) => {
-    const current = s.modelList ?? startingModelList
+  const { modelList } = await updateSettings((settings) => {
+    const current = settings.modelList ?? startingModelList
 
     return {
-      ...s,
+      ...settings,
       modelList: current.some((e) => e.name === name) ? current : [...current, added],
     }
   })
@@ -135,9 +135,9 @@ export async function addModelListEntry(entry: ModelListEntry): Promise<ModelLis
 }
 
 export async function removeModelListEntry(name: string): Promise<ModelListEntry[]> {
-  const { modelList } = await updateSettings((s) => ({
-    ...s,
-    modelList: (s.modelList ?? startingModelList).filter((e) => e.name !== name),
+  const { modelList } = await updateSettings((settings) => ({
+    ...settings,
+    modelList: (settings.modelList ?? startingModelList).filter((e) => e.name !== name),
   }))
 
   return modelList

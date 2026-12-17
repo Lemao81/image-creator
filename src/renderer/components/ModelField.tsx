@@ -46,9 +46,9 @@ export function ModelField({ value, modelList, onValueChange }: ModelFieldProps)
             </DropdownMenuTrigger>
             <DropdownMenuContent anchor={fieldRef} align="end">
               <DropdownMenuRadioGroup value={value} onValueChange={(v) => onValueChange(String(v))}>
-                {modelList.map((e) => (
-                  <DropdownMenuRadioItem key={e.name} value={e.name} closeOnClick>
-                    <ModelListEntryLabel entry={e} />
+                {modelList.map((entry) => (
+                  <DropdownMenuRadioItem key={entry.name} value={entry.name} closeOnClick>
+                    <ModelListEntryLabel entry={entry} />
                   </DropdownMenuRadioItem>
                 ))}
               </DropdownMenuRadioGroup>

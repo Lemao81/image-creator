@@ -42,8 +42,8 @@ export function ModelListAddForm({ onAdded, onError }: ModelListAddFormProps): J
             type="text"
             value={name}
             aria-invalid={hint !== null}
-            onChange={(e) => {
-              setName(e.target.value)
+            onChange={(event) => {
+              setName(event.target.value)
               setHint(null)
             }}
           />
