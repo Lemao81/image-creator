@@ -120,18 +120,17 @@ export async function addModelListEntry(entry: ModelListEntry): Promise<ModelLis
   const name = entry.name.trim()
   const note = entry.note?.trim()
   const added: ModelListEntry = note ? { name, note } : { name }
+  let duplicate = false
   const { modelList } = await updateSettings((settings) => {
     const current = settings.modelList ?? startingModelList
+    duplicate = current.some((e) => e.name === name)
 
-    return {
-      ...settings,
-      modelList: current.some((e) => e.name === name) ? current : [...current, added],
-    }
+    return { ...settings, modelList: duplicate ? current : [...current, added] }
   })
 
-  return modelList.includes(added)
-    ? { ok: true, modelList }
-    : { ok: false, message: `${name} is already in the Model list` }
+  return duplicate
+    ? { ok: false, message: `${name} is already in the Model list` }
+    : { ok: true, modelList }
 }
 
 export async function removeModelListEntry(name: string): Promise<ModelListEntry[]> {
