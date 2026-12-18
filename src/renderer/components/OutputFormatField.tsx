@@ -33,9 +33,9 @@ export function OutputFormatField({ format, onFormatChange }: OutputFormatFieldP
           <SelectValue />
         </SelectTrigger>
         <SelectContent>
-          {outputFormatItems.map((i) => (
-            <SelectItem key={i.value} value={i.value}>
-              {i.label}
+          {outputFormatItems.map((item) => (
+            <SelectItem key={item.value} value={item.value}>
+              {item.label}
             </SelectItem>
           ))}
         </SelectContent>

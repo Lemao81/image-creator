@@ -68,9 +68,9 @@ function SizeField({
               <DropdownMenuRadioGroup value={value} onValueChange={(v) => onValueChange(String(v))}>
                 {outputSizePresets
                   .filter((p) => p <= limit)
-                  .map((p) => (
-                    <DropdownMenuRadioItem key={p} value={String(p)} closeOnClick>
-                      {p}
+                  .map((preset) => (
+                    <DropdownMenuRadioItem key={preset} value={String(preset)} closeOnClick>
+                      {preset}
                     </DropdownMenuRadioItem>
                   ))}
               </DropdownMenuRadioGroup>

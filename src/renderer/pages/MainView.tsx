@@ -85,9 +85,9 @@ export function MainView({ onOpenSettings }: MainViewProps): JSX.Element {
 
       if (result.ok) {
         const { candidate: generated } = result
-        setHistory((h) => ({
-          candidates: [...h.candidates, generated],
-          shown: h.candidates.length,
+        setHistory((current) => ({
+          candidates: [...current.candidates, generated],
+          shown: current.candidates.length,
         }))
       } else {
         setError(result.message)

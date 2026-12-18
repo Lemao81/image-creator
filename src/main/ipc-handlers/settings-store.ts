@@ -98,12 +98,12 @@ export async function saveProviderSettings(
   update: ProviderSettingsUpdate,
 ): Promise<ProviderSettings> {
   const encryptedApiKey = update.apiKey ? encryptApiKey(update.apiKey) : undefined
-  const { provider } = await updateSettings((s) => ({
-    ...s,
+  const { provider } = await updateSettings((settings) => ({
+    ...settings,
     provider: {
       baseUrl: update.baseUrl,
       model: update.model,
-      encryptedApiKey: encryptedApiKey ?? s.provider?.encryptedApiKey,
+      encryptedApiKey: encryptedApiKey ?? settings.provider?.encryptedApiKey,
     },
   }))
 
