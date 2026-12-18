@@ -18,7 +18,7 @@ function withinRules({ width, height }: GenerationSize): boolean {
   )
 }
 
-test.each(['my-image-model', 'gpt-image-1'])('default generation size for %s', (model) => {
+test.each(['my-image-model', 'gpt-image-1'])('%s gets the default generation size', (model) => {
   expect(generationSize(model, { width: 512, height: 256 })).toEqual(defaultGenerationSize)
 })
 
@@ -32,7 +32,7 @@ test.each([
   [4096, 2048, 3840, 1920],
   [3000, 100, 3024, 1008],
   [100, 4096, 1280, 3840],
-])('custom generation size for %ix%i', (width, height, expectedWidth, expectedHeight) => {
+])('custom size models turn %ix%i into %ix%i', (width, height, expectedWidth, expectedHeight) => {
   for (const model of customSizeModels) {
     expect(generationSize(model, { width, height })).toEqual({
       width: expectedWidth,
@@ -41,7 +41,7 @@ test.each([
   }
 })
 
-test('custom generation sizes within the size rules', () => {
+test('custom size models keep every size within the rules', () => {
   for (const width of sweepValues) {
     for (const height of sweepValues) {
       const size = generationSize(customSizeModels[0], { width, height })

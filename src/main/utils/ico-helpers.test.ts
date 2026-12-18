@@ -11,11 +11,11 @@ test.each([
   [48, [16, 32, 48]],
   [100, [16, 32, 48, 100]],
   [256, [16, 32, 48, 256]],
-])('ico sizes for %i', (outputSize, sizes) => {
+])('ico at %i contains sizes %j', (outputSize, sizes) => {
   expect(icoSizes(outputSize)).toEqual(sizes)
 })
 
-test('ico header', () => {
+test('build ico writes the header', () => {
   const file = icoFile([16, 32].map((s) => ({ size: s, png: fakePng(s) })))
 
   expect(file.readUInt16LE(0)).toBe(0)
@@ -23,7 +23,7 @@ test('ico header', () => {
   expect(file.readUInt16LE(4)).toBe(2)
 })
 
-test('ico directory entries', () => {
+test('build ico writes the directory entries', () => {
   const sizes = [16, 48, 100, 256]
   const file = icoFile(sizes.map((s) => ({ size: s, png: fakePng(s) })))
 

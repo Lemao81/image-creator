@@ -16,14 +16,14 @@ async function previewAspectRatio(window: Page): Promise<number | null> {
   return box && box.width / box.height
 }
 
-test('default output size', async ({ window, fakeImageApi }) => {
+test('open main view shows the default output size', async ({ window, fakeImageApi }) => {
   await openMainView(window, fakeImageApi)
 
   await expect(widthField(window)).toHaveValue('1024')
   await expect(heightField(window)).toHaveValue('1024')
 })
 
-test('output size presets ignore the typed value', async ({ window, fakeImageApi }) => {
+test('open width presets ignores the typed value', async ({ window, fakeImageApi }) => {
   await openMainView(window, fakeImageApi)
   await widthField(window).fill('51')
 
@@ -44,7 +44,7 @@ test('output size presets ignore the typed value', async ({ window, fakeImageApi
   ])
 })
 
-test('output size preset chosen', async ({ window, fakeImageApi }) => {
+test('choose preset sets the output size', async ({ window, fakeImageApi }) => {
   await openMainView(window, fakeImageApi)
 
   await window.getByRole('button', { name: 'Width presets' }).click()
@@ -60,7 +60,7 @@ test('output size preset chosen', async ({ window, fakeImageApi }) => {
   await expect(heightField(window)).toHaveValue('128')
 })
 
-test('width sets height', async ({ window, fakeImageApi }) => {
+test('enter width sets height', async ({ window, fakeImageApi }) => {
   await openMainView(window, fakeImageApi)
 
   await widthField(window).fill('512')
@@ -103,7 +103,10 @@ for (const [model, width, height, size] of [
   ['gpt-image-2.6-sunburst', '3000', '100', '3024x1008'],
   ['gpt-image-2.6-flare', '100', '4096', '1280x3840'],
 ]) {
-  test(`generation size for ${model} at ${width}x${height}`, async ({ window, fakeImageApi }) => {
+  test(`generate with ${model} at ${width}x${height} requests ${size}`, async ({
+    window,
+    fakeImageApi,
+  }) => {
     await openMainView(window, fakeImageApi, model)
     await widthField(window).fill(width)
     await heightField(window).fill(height)
@@ -142,7 +145,7 @@ for (const [width, height] of [
   })
 }
 
-test('preview cropped to output size', async ({ window, fakeImageApi }) => {
+test('change output size crops the preview', async ({ window, fakeImageApi }) => {
   await openMainView(window, fakeImageApi)
   await generate(window, prompt)
   await expect.poll(() => previewAspectRatio(window)).toBeCloseTo(1)
@@ -155,7 +158,7 @@ test('preview cropped to output size', async ({ window, fakeImageApi }) => {
   await expect.poll(() => previewAspectRatio(window)).toBeCloseTo(0.5)
 })
 
-test('upscaling warning', async ({ window, fakeImageApi }) => {
+test('enlarge output size shows the upscaling warning', async ({ window, fakeImageApi }) => {
   const warning = window.getByText('Output will be upscaled')
   await openMainView(window, fakeImageApi)
   await generate(window, prompt)
@@ -182,7 +185,12 @@ test('invalid output size blocks generate', async ({ window, fakeImageApi }) => 
   await expect(window.getByRole('button', { name: 'Generate' })).toBeEnabled()
 })
 
-test('output size restored', async ({ window, fakeImageApi, userDataDir, relaunch }) => {
+test('relaunch restores the output size', async ({
+  window,
+  fakeImageApi,
+  userDataDir,
+  relaunch,
+}) => {
   await openMainView(window, fakeImageApi)
   await widthField(window).fill('512')
   await heightField(window).fill('256')

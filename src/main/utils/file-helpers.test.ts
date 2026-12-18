@@ -14,7 +14,7 @@ beforeEach(() => {
   vi.mocked(rename).mockReset()
 })
 
-test.each(['EPERM', 'EACCES', 'EBUSY'])('replace retried after %s', async (code) => {
+test.each(['EPERM', 'EACCES', 'EBUSY'])('replace retries after %s', async (code) => {
   vi.mocked(rename).mockRejectedValueOnce(fileError(code)).mockResolvedValueOnce()
 
   await replaceFile('settings.json.tmp', 'settings.json')
@@ -31,7 +31,7 @@ test('replace gives up on a locked file', async () => {
   expect(rename).toHaveBeenCalledTimes(replaceRetryDelaysMs.length + 1)
 })
 
-test('other errors not retried', async () => {
+test('replace throws other errors without a retry', async () => {
   vi.mocked(rename).mockRejectedValue(fileError('ENOENT'))
 
   await expect(replaceFile('settings.json.tmp', 'settings.json')).rejects.toThrow('ENOENT')

@@ -27,7 +27,7 @@ async function generateCandidate(
 }
 
 for (const model of ['gpt-image-2.6-flare', 'gpt-image-2.6-sunburst']) {
-  test(`generation with ${model}`, async ({ window, fakeImageApi }) => {
+  test(`generate with ${model} shows the preview`, async ({ window, fakeImageApi }) => {
     await generateCandidate(window, fakeImageApi, model)
 
     const preview = window.getByRole('img', { name: prompt })
@@ -39,7 +39,7 @@ for (const model of ['gpt-image-2.6-flare', 'gpt-image-2.6-sunburst']) {
   })
 }
 
-test('generation returned as url', async ({ window, fakeImageApi }) => {
+test('generate with a url response shows the preview', async ({ window, fakeImageApi }) => {
   fakeImageApi.serveUrlImages()
   await generateCandidate(window, fakeImageApi)
 
@@ -48,7 +48,7 @@ test('generation returned as url', async ({ window, fakeImageApi }) => {
   await expect(preview).toHaveJSProperty('naturalHeight', 1024)
 })
 
-test('generate needs a prompt', async ({ window }) => {
+test('enter prompt enables generate', async ({ window }) => {
   await window.getByRole('button', { name: 'Back' }).click()
   const generate = window.getByRole('button', { name: 'Generate' })
   await expect(generate).toBeDisabled()
@@ -71,7 +71,7 @@ test('accept writes the candidate', async ({ app, window, fakeImageApi, userData
   await expect.poll(() => imagePixels(filePath)).toEqual(fixturePixels)
 })
 
-test('accept cancelled', async ({ app, window, fakeImageApi, userDataDir }) => {
+test('cancel save dialog writes no file', async ({ app, window, fakeImageApi, userDataDir }) => {
   await stubSaveDialog(app, undefined)
   await generateCandidate(window, fakeImageApi)
 
@@ -119,7 +119,13 @@ test('accept opens in the last save folder', async ({ app, window, fakeImageApi,
     })
 })
 
-test('save folder restored', async ({ app, window, fakeImageApi, userDataDir, relaunch }) => {
+test('relaunch restores the save folder', async ({
+  app,
+  window,
+  fakeImageApi,
+  userDataDir,
+  relaunch,
+}) => {
   const saveFolder = await mkdtemp(path.join(userDataDir, 'outputs-'))
   await stubSaveDialog(app, path.join(saveFolder, 'first.png'))
   await openMainView(window, fakeImageApi)

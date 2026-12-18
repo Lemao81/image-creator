@@ -20,7 +20,7 @@ async function chooseFormat(window: Page, label: string): Promise<void> {
   await expect(formatField(window)).toContainText(label)
 }
 
-test('output format options', async ({ window, fakeImageApi }) => {
+test('open output format lists the formats', async ({ window, fakeImageApi }) => {
   await openMainView(window, fakeImageApi)
   await expect(formatField(window)).toContainText('PNG')
 
@@ -51,7 +51,7 @@ for (const [label, format, extension] of [
   })
 }
 
-test('jpeg flattens transparency', async ({ app, window, fakeImageApi, userDataDir }) => {
+test('accept as jpeg flattens transparency', async ({ app, window, fakeImageApi, userDataDir }) => {
   const filePath = path.join(userDataDir, 'accepted.jpg')
   await stubSaveDialog(app, filePath)
   fakeImageApi.serveTransparentImages()
@@ -68,7 +68,7 @@ test('jpeg flattens transparency', async ({ app, window, fakeImageApi, userDataD
   expect(blue).toBeGreaterThan(160)
 })
 
-test('jpeg transparency hint', async ({ window, fakeImageApi }) => {
+test('choose jpeg for a transparent candidate shows the hint', async ({ window, fakeImageApi }) => {
   const hint = window.getByText('JPEG has no transparency')
   await openMainView(window, fakeImageApi)
   await generate(window, prompt)
@@ -88,7 +88,7 @@ test('jpeg transparency hint', async ({ window, fakeImageApi }) => {
   await expect(hint).toBeHidden()
 })
 
-test('ico clamps the output size', async ({ window, fakeImageApi, userDataDir }) => {
+test('choose ico clamps the output size', async ({ window, fakeImageApi, userDataDir }) => {
   await openMainView(window, fakeImageApi)
   await widthField(window).fill('1024')
   await heightField(window).fill('512')
@@ -102,7 +102,7 @@ test('ico clamps the output size', async ({ window, fakeImageApi, userDataDir })
     .toEqual({ width: 256, height: 256 })
 })
 
-test('ico keeps a small width', async ({ window, fakeImageApi }) => {
+test('choose ico keeps a small width', async ({ window, fakeImageApi }) => {
   await openMainView(window, fakeImageApi)
   await widthField(window).fill('128')
   await heightField(window).fill('64')
@@ -113,7 +113,7 @@ test('ico keeps a small width', async ({ window, fakeImageApi }) => {
   await expect(heightField(window)).toHaveValue('128')
 })
 
-test('ico locks the height', async ({ window, fakeImageApi }) => {
+test('choose ico locks the height', async ({ window, fakeImageApi }) => {
   await openMainView(window, fakeImageApi)
   await chooseFormat(window, 'ICO')
   await expect(heightField(window)).toBeDisabled()
@@ -126,7 +126,7 @@ test('ico locks the height', async ({ window, fakeImageApi }) => {
   await expect(heightField(window)).toBeEnabled()
 })
 
-test('ico size limit', async ({ window, fakeImageApi }) => {
+test('enter width above the ico limit blocks accept', async ({ window, fakeImageApi }) => {
   await openMainView(window, fakeImageApi)
   await generate(window, prompt)
   await chooseFormat(window, 'ICO')
@@ -169,7 +169,12 @@ for (const [width, sizes] of [
   })
 }
 
-test('output format restored', async ({ window, fakeImageApi, userDataDir, relaunch }) => {
+test('relaunch restores the output format', async ({
+  window,
+  fakeImageApi,
+  userDataDir,
+  relaunch,
+}) => {
   await openMainView(window, fakeImageApi)
   await chooseFormat(window, 'WebP')
   await expect.poll(() => storedSetting(userDataDir, 'outputFormat')).toBe('webp')

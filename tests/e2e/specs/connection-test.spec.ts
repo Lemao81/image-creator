@@ -2,7 +2,7 @@ import { fakeApiKey, fakeModel, unreachableBaseUrl } from '../fake-image-api'
 import { expect, test } from '../fixtures'
 import { fillSettings, saveSettings } from '../helpers/settings-helpers'
 
-test('test connection without saving', async ({ window, fakeImageApi }) => {
+test('test connection with unsaved settings succeeds', async ({ window, fakeImageApi }) => {
   await fillSettings(window, {
     baseUrl: fakeImageApi.baseUrl,
     apiKey: fakeApiKey,
@@ -14,7 +14,7 @@ test('test connection without saving', async ({ window, fakeImageApi }) => {
   await expect(window.getByRole('alert')).toHaveText('Connection works')
 })
 
-test('test connection with the stored key', async ({ window, fakeImageApi }) => {
+test('test connection with the stored key succeeds', async ({ window, fakeImageApi }) => {
   await saveSettings(window, {
     baseUrl: fakeImageApi.baseUrl,
     apiKey: fakeApiKey,
@@ -27,7 +27,7 @@ test('test connection with the stored key', async ({ window, fakeImageApi }) => 
   await expect(window.getByRole('alert')).toHaveText('Connection works')
 })
 
-test('test connection with a wrong key', async ({ window, fakeImageApi }) => {
+test('test connection with a wrong key shows the error', async ({ window, fakeImageApi }) => {
   await fillSettings(window, {
     baseUrl: fakeImageApi.baseUrl,
     apiKey: 'sk-wrong',
@@ -42,7 +42,7 @@ test('test connection with a wrong key', async ({ window, fakeImageApi }) => {
   await expect(alert).toContainText('Incorrect API key provided')
 })
 
-test('test connection with an unreachable url', async ({ window }) => {
+test('test connection with an unreachable url shows the error', async ({ window }) => {
   await fillSettings(window, {
     baseUrl: await unreachableBaseUrl(),
     apiKey: fakeApiKey,

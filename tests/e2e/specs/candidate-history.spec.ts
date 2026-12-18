@@ -19,7 +19,7 @@ function caption(window: Page, prompt: string): Locator {
   return window.getByRole('paragraph').filter({ hasText: prompt })
 }
 
-test('new candidates are appended and shown', async ({ window, fakeImageApi }) => {
+test('generate appends and shows the candidate', async ({ window, fakeImageApi }) => {
   await openMainView(window, fakeImageApi)
   const previous = window.getByRole('button', { name: 'Previous Candidate' })
   const next = window.getByRole('button', { name: 'Next Candidate' })
@@ -72,7 +72,7 @@ test('arrow keys navigate outside text fields', async ({ window, fakeImageApi })
   await expect(window.getByText('2 / 2')).toBeVisible()
 })
 
-test('a new candidate is shown while browsing', async ({ window, fakeImageApi }) => {
+test('generate while browsing shows the new candidate', async ({ window, fakeImageApi }) => {
   await generateTwoCandidates(window, fakeImageApi)
   await window.getByRole('button', { name: 'Previous Candidate' }).click()
 
@@ -82,7 +82,7 @@ test('a new candidate is shown while browsing', async ({ window, fakeImageApi })
   await expect(window.getByText('3 / 3')).toBeVisible()
 })
 
-test('the shown candidate has its prompt as caption', async ({ window, fakeImageApi }) => {
+test('browsing updates the prompt caption', async ({ window, fakeImageApi }) => {
   await generateTwoCandidates(window, fakeImageApi)
   await expect(caption(window, secondPrompt)).toBeVisible()
 

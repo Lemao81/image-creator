@@ -20,7 +20,7 @@ test('first run opens settings', async ({ window }) => {
   await expect(window.getByText('No API key set')).toBeVisible()
 })
 
-test('settings navigation', async ({ window }) => {
+test('back and settings buttons switch the view', async ({ window }) => {
   await window.getByRole('button', { name: 'Back' }).click()
   await expect(window.getByRole('button', { name: 'Settings' })).toBeVisible()
 
@@ -28,7 +28,7 @@ test('settings navigation', async ({ window }) => {
   await expect(window.getByRole('heading', { name: 'Settings' })).toBeVisible()
 })
 
-test('settings restored', async ({ window, relaunch }) => {
+test('relaunch restores the settings', async ({ window, relaunch }) => {
   await saveSettings(window, settings)
 
   const { window: relaunched } = await relaunch()
@@ -39,7 +39,7 @@ test('settings restored', async ({ window, relaunch }) => {
   await expect(relaunched.getByText('An API key is set')).toBeVisible()
 })
 
-test('encrypted api key', async ({ window, userDataDir }) => {
+test('save encrypts the api key', async ({ window, userDataDir }) => {
   await saveSettings(window, settings)
 
   const file = await readFile(path.join(userDataDir, 'settings.json'), 'utf8')
@@ -47,7 +47,7 @@ test('encrypted api key', async ({ window, userDataDir }) => {
   expect(file).not.toContain(settings.apiKey)
 })
 
-test('empty api key kept', async ({ window, relaunch }) => {
+test('save with empty api key keeps the stored key', async ({ window, relaunch }) => {
   await saveSettings(window, settings)
   await saveSettings(window, { ...settings, apiKey: '', model: 'gpt-image-2.6-sunburst' })
 

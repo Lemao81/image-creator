@@ -9,7 +9,7 @@ function transparentBackground(window: Page): Locator {
   return window.getByRole('checkbox', { name: 'Transparent background' })
 }
 
-test('background option sent', async ({ window, fakeImageApi }) => {
+test('check transparent background sends the option', async ({ window, fakeImageApi }) => {
   await openMainView(window, fakeImageApi)
   await expect(transparentBackground(window)).not.toBeChecked()
   await generate(window, prompt)
@@ -22,7 +22,12 @@ test('background option sent', async ({ window, fakeImageApi }) => {
   expect(transparentRequest.body).toMatchObject({ background: 'transparent' })
 })
 
-test('transparent background restored', async ({ window, fakeImageApi, userDataDir, relaunch }) => {
+test('relaunch restores transparent background', async ({
+  window,
+  fakeImageApi,
+  userDataDir,
+  relaunch,
+}) => {
   await openMainView(window, fakeImageApi)
   await transparentBackground(window).check()
   await expect.poll(() => storedSetting(userDataDir, 'transparentBackground')).toBe(true)
