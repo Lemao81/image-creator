@@ -26,3 +26,7 @@ export const outputFormatFiles: Record<OutputFormat, OutputFormatFile> = {
   webp: { extension: 'webp', filterName: 'WebP image' },
   ico: { extension: 'ico', filterName: 'ICO icon' },
 }
+
+export const lockedFileErrorCodes = ['EPERM', 'EACCES', 'EBUSY']
+
+export const replaceRetryDelaysMs = [10, 20, 40, 80, 160, 200]

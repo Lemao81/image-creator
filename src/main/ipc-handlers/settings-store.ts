@@ -1,8 +1,9 @@
-import { readFile, rename, writeFile } from 'node:fs/promises'
+import { readFile, writeFile } from 'node:fs/promises'
 import path from 'node:path'
 import { app, safeStorage } from 'electron'
 import { startingModelList } from '#/constants'
 import type { DecryptedProviderSettings, StoredProviderSettings, StoredSettings } from '#/types'
+import { replaceFile } from '#/utils/file-helpers'
 import type {
   ModelListAddResult,
   ModelListEntry,
@@ -35,7 +36,7 @@ async function writeSettings(settings: StoredSettings): Promise<void> {
   const temporaryPath = `${filePath}.tmp`
 
   await writeFile(temporaryPath, JSON.stringify(settings, null, 2))
-  await rename(temporaryPath, filePath)
+  await replaceFile(temporaryPath, filePath)
 }
 
 function updateSettings<Updated extends StoredSettings>(
