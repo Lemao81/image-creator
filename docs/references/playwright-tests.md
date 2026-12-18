@@ -1,6 +1,6 @@
 # Playwright Tests
 
-- Put specs in `tests/e2e/specs/`, one file per app area named after it (`checkout.spec.ts`); the suite's global setup and its test fixtures in `tests/e2e/fixtures.ts` sit one level up. Test code outside `src/` lives under `tests/`, one folder per suite.
+- Put specs in `tests/e2e/specs/`, one file per app area named after it (`checkout.spec.ts`), and helper modules (`checkout-helpers.ts`) in `tests/e2e/helpers/`. The suite's global setup, its test fixtures (`fixtures.ts`) and its fakes of outside services sit directly in `tests/e2e/`. Test code outside `src/` lives under `tests/`, one folder per suite.
 - Give the suite an environment of its own: global setup starts the services the app needs and a dev server on a dedicated port, teardown removes them. A run leaves the developer's dev data and dev server untouched.
 - When the suite extends `test`, every spec imports it from the fixtures file, so auto fixtures and overrides like `page` apply.
 - For a server-rendered app, the `page` fixture waits for hydration after every `goto` and `reload`, through route chunks that load after the root (`waitForLoadState('networkidle')`). A click that changes nothing, its trigger `[active]` in the error context, is a hydration race: fix the fixture's wait and keep the spec.

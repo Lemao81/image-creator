@@ -9,10 +9,10 @@ import {
   unreachableBaseUrl,
 } from '../fake-image-api'
 import { expect, test } from '../fixtures'
-import { generate, openMainView } from '../generation-helpers'
-import { imagePixels } from '../image-helpers'
-import { saveDialogOptions, saveDialogShown, stubSaveDialog } from '../save-dialog-helpers'
-import { saveSettings } from '../settings-helpers'
+import { generate, openMainView } from '../helpers/generation-helpers'
+import { imagePixels } from '../helpers/image-helpers'
+import { saveDialogOptions, saveDialogShown, stubSaveDialog } from '../helpers/save-dialog-helpers'
+import { saveSettings } from '../helpers/settings-helpers'
 
 const prompt = 'A watercolour fox in a snowy forest'
 const otherPrompt = 'A pencil sketch of a lighthouse at dusk'

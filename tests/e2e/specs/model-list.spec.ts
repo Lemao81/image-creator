@@ -10,7 +10,7 @@ import {
   openSettings,
   sampleSettings,
   saveSettings,
-} from '../settings-helpers'
+} from '../helpers/settings-helpers'
 
 const startingEntries = [
   'gpt-image-2.6-flare (fast iteration)',

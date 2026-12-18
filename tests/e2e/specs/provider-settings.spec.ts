@@ -2,7 +2,12 @@ import { readFile } from 'node:fs/promises'
 import path from 'node:path'
 import { fakeModel } from '../fake-image-api'
 import { expect, test } from '../fixtures'
-import { modelField, openSettings, type SettingsInput, saveSettings } from '../settings-helpers'
+import {
+  modelField,
+  openSettings,
+  type SettingsInput,
+  saveSettings,
+} from '../helpers/settings-helpers'
 
 const settings: SettingsInput = {
   baseUrl: 'https://images.example.test/v1',

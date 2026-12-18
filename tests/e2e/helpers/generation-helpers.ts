@@ -1,6 +1,6 @@
 import type { Page } from '@playwright/test'
-import { type FakeImageApi, fakeApiKey, fakeModel } from './fake-image-api'
-import { expect } from './fixtures'
+import { type FakeImageApi, fakeApiKey, fakeModel } from '../fake-image-api'
+import { expect } from '../fixtures'
 import { saveSettings } from './settings-helpers'
 
 export async function openMainView(

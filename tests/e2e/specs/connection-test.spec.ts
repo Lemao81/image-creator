@@ -1,6 +1,6 @@
 import { fakeApiKey, fakeModel, unreachableBaseUrl } from '../fake-image-api'
 import { expect, test } from '../fixtures'
-import { fillSettings, saveSettings } from '../settings-helpers'
+import { fillSettings, saveSettings } from '../helpers/settings-helpers'
 
 test('test connection without saving', async ({ window, fakeImageApi }) => {
   await fillSettings(window, {
