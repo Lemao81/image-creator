@@ -11,3 +11,4 @@
 - Name a helpers module after its domain (`video-helpers.ts`), not after one operation in it. When you create it, move that domain's existing helpers out of a catch-all module such as `helpers.ts`.
 - Export a type only when another file uses it, and put every exported type in a shared types folder: the client-side one for every type client code uses, including those server code shares, and the server-side one, inside the server code's folder, for types only server code uses. Generated files keep their own types.
 - Put each property of an object literal with three or more on its own line, breaking right after the object's own `{`; Biome then keeps it expanded.
+- Title each Vitest `test()` as a short action→result sentence of a few words (`'shutdown date drops the model'`).
