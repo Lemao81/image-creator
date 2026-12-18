@@ -39,6 +39,7 @@ This file is shared across projects: a rule naming a technology applies only whe
 
 ## References
 
+- A reference rule outranks existing code: where the two differ, write new and changed code by the rule, and name the differing code in your report.
 - Writing or changing `package.json` scripts → read `docs/references/package-scripts.md` first.
 - Writing TypeScript → read `docs/references/typescript-code-style.md` first.
 - Writing C# → read `docs/references/csharp-code-style.md` first.

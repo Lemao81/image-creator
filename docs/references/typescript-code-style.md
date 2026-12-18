@@ -1,7 +1,7 @@
 # TypeScript Code Style
 
 - Name every folder in kebab-case (`api-client/`); folders that define routes under file-based routing follow the router's conventions (`(tabs)/`).
-- Join the parts of a file name with hyphens (`courses-functions.ts`). A dot marks only a suffix a tool reads: `.server` (TanStack Start), `.test`, `.db.test`, `.config`.
+- Name a React component's file in PascalCase (`UserAvatar.tsx`) and every other file in kebab-case (`courses-functions.ts`). A dot marks only a suffix a tool reads: `.server` (TanStack Start), `.test`, `.db.test`, `.config`.
 - Shorten an inline callback's parameter to the first letter of the last word in its name when the body is a single expression on one line. Keep the full name when the body spans multiple lines, when two parameters would collide on the same letter, when that letter is already bound in scope, or when the parameter is used as a JSX namespace.
 - When a returned promise is deliberately not awaited because it cannot reject, prefix the call with `void` (`void preloadCache()`) instead of leaving it bare or adding an empty `.catch`. A promise that can reject must be awaited or have its rejection handled.
 - Pass a value narrowed by a guard (`if (settings === null) return null`) into a nested function declaration as a parameter: declarations are hoisted, so TypeScript drops the narrowing inside them. Write `function toggle(current: Settings)` and call it as `() => toggle(settings)`.
