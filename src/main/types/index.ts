@@ -34,6 +34,11 @@ export type CustomSizeRules = {
   maxPixelCount: number
 }
 
+export type ListedModel = {
+  id: string
+  shutdownDate?: string
+}
+
 export type ImageProvider = {
   generate: (
     prompt: string,

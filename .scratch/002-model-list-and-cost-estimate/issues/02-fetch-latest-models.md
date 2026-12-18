@@ -7,12 +7,12 @@
 **Status:** ready-for-agent
 
 - [ ] The provider lists the models the image API offers, with each model's ID and its shutdown date when given, from the models endpoint.
-- [ ] The Latest model rule keeps IDs starting with `gpt-image-`, drops IDs ending in `-YYYY-MM-DD`, drops models with a shutdown date, and keeps only the highest version, compared numerically part by part.
+- [x] The Latest model rule keeps IDs starting with `gpt-image-`, drops IDs ending in `-YYYY-MM-DD`, drops models with a shutdown date, and keeps only the highest version, compared numerically part by part.
 - [ ] Latest models not in the Model list are appended in the API's order without a note; existing entries, their notes and order, and entries the fetch did not return stay unchanged.
 - [ ] The settings view shows "Added N models: name, name" or "No new models found", and an error alert with the API's message when the fetch fails.
 - [ ] The fetch uses the unsaved base URL and API key from the form, and the stored API key when the API key field is empty.
 - [ ] With the Fake Provider, the fetch returns a fixed listing that includes Latest and non-Latest models.
-- [ ] Vitest unit tests cover the Latest model rule: snapshots, shutdown dates, version comparison (2.6, 2.5, 2, 2.10), non-image IDs and an empty result.
+- [x] Vitest unit tests cover the Latest model rule: snapshots, shutdown dates, version comparison (2.6, 2.5, 2, 2.10), non-image IDs and an empty result.
 - [ ] End-to-end tests cover the added models and hint against a mixed listing from the fake image API, "No new models found", kept notes and entries, a failed fetch, unsaved form values, and the Fake Provider's fetch.
 
 ## Steps
