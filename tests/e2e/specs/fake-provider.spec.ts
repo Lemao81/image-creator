@@ -1,6 +1,6 @@
-import { unreachableBaseUrl } from './fake-image-api'
-import { expect, test } from './fixtures'
-import { saveSettings } from './settings-helpers'
+import { unreachableBaseUrl } from '../fake-image-api'
+import { expect, test } from '../fixtures'
+import { saveSettings } from '../settings-helpers'
 
 const prompt = 'A watercolour fox in a snowy forest'
 const otherPrompt = 'A pencil sketch of a lighthouse at dusk'

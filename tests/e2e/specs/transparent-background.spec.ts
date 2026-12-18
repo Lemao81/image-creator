@@ -1,7 +1,7 @@
 import type { Locator, Page } from '@playwright/test'
-import { expect, test } from './fixtures'
-import { generate, openMainView } from './generation-helpers'
-import { storedSetting } from './settings-helpers'
+import { expect, test } from '../fixtures'
+import { generate, openMainView } from '../generation-helpers'
+import { storedSetting } from '../settings-helpers'
 
 const prompt = 'A paper lantern floating at night'
 

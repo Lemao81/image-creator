@@ -1,6 +1,6 @@
 import type { Locator } from '@playwright/test'
-import { fakeModel } from './fake-image-api'
-import { expect, test } from './fixtures'
+import { fakeModel } from '../fake-image-api'
+import { expect, test } from '../fixtures'
 import {
   addModelListEntry,
   fillSettings,
@@ -10,7 +10,7 @@ import {
   openSettings,
   sampleSettings,
   saveSettings,
-} from './settings-helpers'
+} from '../settings-helpers'
 
 const startingEntries = [
   'gpt-image-2.6-flare (fast iteration)',

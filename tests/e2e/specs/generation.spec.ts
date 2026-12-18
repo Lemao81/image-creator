@@ -7,12 +7,12 @@ import {
   fakeModel,
   fixtureImagePaths,
   unreachableBaseUrl,
-} from './fake-image-api'
-import { expect, test } from './fixtures'
-import { generate, openMainView } from './generation-helpers'
-import { imagePixels } from './image-helpers'
-import { saveDialogOptions, saveDialogShown, stubSaveDialog } from './save-dialog-helpers'
-import { saveSettings } from './settings-helpers'
+} from '../fake-image-api'
+import { expect, test } from '../fixtures'
+import { generate, openMainView } from '../generation-helpers'
+import { imagePixels } from '../image-helpers'
+import { saveDialogOptions, saveDialogShown, stubSaveDialog } from '../save-dialog-helpers'
+import { saveSettings } from '../settings-helpers'
 
 const prompt = 'A watercolour fox in a snowy forest'
 const otherPrompt = 'A pencil sketch of a lighthouse at dusk'
