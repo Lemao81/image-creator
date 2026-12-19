@@ -4,13 +4,13 @@
 
 **Blocked by:** None (can start immediately)
 
-**Status:** ready-for-agent
+**Status:** resolved
 
-- [ ] Clicking the copy button puts the Prompt text, untrimmed, on the system clipboard.
-- [ ] After a copy, the button shows a check mark and "Copied" for about two seconds.
-- [ ] The button is disabled while the Prompt is empty.
-- [ ] The copy works in the packaged app; if the renderer's clipboard access fails there, it goes through the bridge to Electron's clipboard.
-- [ ] End-to-end tests read the clipboard from the app's main process after a copy and check the disabled state for an empty Prompt.
+- [x] Clicking the copy button puts the Prompt text, untrimmed, on the system clipboard.
+- [x] After a copy, the button shows a check mark and "Copied" for about two seconds.
+- [x] The button is disabled while the Prompt is empty.
+- [x] The copy works in the packaged app; if the renderer's clipboard access fails there, it goes through the bridge to Electron's clipboard.
+- [x] End-to-end tests read the clipboard from the app's main process after a copy and check the disabled state for an empty Prompt.
 
 ## Steps
 

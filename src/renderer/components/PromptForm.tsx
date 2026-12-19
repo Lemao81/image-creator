@@ -1,4 +1,5 @@
 import type { JSX, KeyboardEvent, SubmitEvent } from 'react'
+import { CopyPromptButton } from '@/components/CopyPromptButton'
 import { GenerationProgress } from '@/components/GenerationProgress'
 import { Button } from '@/components/ui/button'
 import { Field, FieldGroup, FieldLabel } from '@/components/ui/field'
@@ -43,7 +44,10 @@ export function PromptForm({
     <form onSubmit={handleSubmit}>
       <FieldGroup>
         <Field>
-          <FieldLabel htmlFor="prompt">Prompt</FieldLabel>
+          <div className="flex items-center justify-between">
+            <FieldLabel htmlFor="prompt">Prompt</FieldLabel>
+            <CopyPromptButton prompt={prompt} />
+          </div>
           <Textarea
             id="prompt"
             value={prompt}

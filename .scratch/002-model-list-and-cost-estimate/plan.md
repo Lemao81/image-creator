@@ -14,7 +14,7 @@
 
 ## [03 Copy Prompt](issues/03-copy-prompt.md)
 
-- [ ] 3.1 Copy the Prompt to the clipboard from a button in the Prompt field's label row, with end-to-end tests
+- [x] 3.1 Copy the Prompt to the clipboard from a button in the Prompt field's label row, with end-to-end tests
 
 ## [04 Cost estimate](issues/04-cost-estimate.md)
 
