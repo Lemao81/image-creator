@@ -23,7 +23,7 @@ This file is shared across projects: a rule naming a technology applies only whe
 - Before editing `CLAUDE.md`, `AGENTS.md`, `.*/skills/`, `docs/references/` or `docs/agents/`, load `writing-for-agents` and check each edit against it before proposing or making it. Before proposing a rule, cut every clause the agent would act the same without; put your explanation in the reply.
 - Write no comments; add a tool directive (e.g. a lint suppression) only on explicit instruction.
 - In Markdown, write each paragraph, bullet or table cell as one line, however long; break lines only between elements.
-- Whenever you have edited files Biome or ESLint check, run each tool's fixer on them (`biome check --write`, `eslint --fix`) before handing back to the user.
+- Whenever you have edited files Biome or ESLint check, run each tool's fixer on them (`eslint --fix`, then `biome check --write`) before handing back to the user.
 - Fix every finding a check reports, whether from your own run or a failed pre-commit hook, in the code. Ask first before a suppression comment, a linter config change, `--no-verify`, a fix that changes behaviour, or an edit to files outside the commit.
 - After creating a file that belongs in the repository, run `git add` on it right away so it is tracked rather than left untracked.
 - Keep `README.md` as it is through a change, except to correct a statement the change makes wrong.
