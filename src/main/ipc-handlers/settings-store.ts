@@ -26,7 +26,9 @@ function settingsFilePath(): string {
 
 async function readSettings(): Promise<StoredSettings> {
   try {
-    return JSON.parse(await readFile(settingsFilePath(), 'utf8')) as StoredSettings
+    const file = await readFile(settingsFilePath(), 'utf8')
+
+    return JSON.parse(file) as StoredSettings
   } catch (error) {
     if ((error as NodeJS.ErrnoException).code === 'ENOENT') {
       return {}
@@ -50,7 +52,8 @@ function updateSettings<Updated extends StoredSettings>(
   change: (settings: StoredSettings) => Updated,
 ): Promise<Updated> {
   const update = pendingUpdate.then(async () => {
-    const updated = change(await readSettings())
+    const settings = await readSettings()
+    const updated = change(settings)
     await writeSettings(updated)
 
     return updated

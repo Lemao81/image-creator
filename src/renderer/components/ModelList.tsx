@@ -26,7 +26,8 @@ export function ModelList({
 
   async function handleRemove(name: string): Promise<void> {
     try {
-      onEntriesChange(await window.bridge.removeModelListEntry(name))
+      const remaining = await window.bridge.removeModelListEntry(name)
+      onEntriesChange(remaining)
     } catch (e) {
       onError(e)
     }

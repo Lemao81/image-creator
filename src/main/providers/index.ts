@@ -6,5 +6,11 @@ export async function resolveProvider(
   fakeProvider: boolean,
   loadSettings: () => Promise<DecryptedProviderSettings>,
 ): Promise<ImageProvider> {
-  return fakeProvider ? createFakeProvider() : createOpenAiCompatibleProvider(await loadSettings())
+  if (fakeProvider) {
+    return createFakeProvider()
+  }
+
+  const settings = await loadSettings()
+
+  return createOpenAiCompatibleProvider(settings)
 }

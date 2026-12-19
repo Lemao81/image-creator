@@ -29,7 +29,9 @@ async function fetchImage(url: string, signal: AbortSignal): Promise<Uint8Array<
     throw new Error(`Image download failed with status ${response.status}`)
   }
 
-  return new Uint8Array(await response.arrayBuffer())
+  const image = await response.arrayBuffer()
+
+  return new Uint8Array(image)
 }
 
 export function createOpenAiCompatibleProvider({

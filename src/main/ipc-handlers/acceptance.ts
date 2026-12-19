@@ -72,5 +72,6 @@ export async function accept(
   }
 
   await storeSaveFolder(path.dirname(filePath))
-  await writeFile(filePath, await outputImage(candidate, outputSize, outputFormat))
+  const output = await outputImage(candidate, outputSize, outputFormat)
+  await writeFile(filePath, output)
 }
