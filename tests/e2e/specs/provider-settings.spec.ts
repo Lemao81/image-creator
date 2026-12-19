@@ -49,7 +49,11 @@ test('save encrypts the api key', async ({ window, userDataDir }) => {
 
 test('save with empty api key keeps the stored key', async ({ window, relaunch }) => {
   await saveSettings(window, settings)
-  await saveSettings(window, { ...settings, apiKey: '', model: 'gpt-image-2.6-sunburst' })
+  await saveSettings(window, {
+    ...settings,
+    apiKey: '',
+    model: 'gpt-image-2.6-sunburst',
+  })
 
   const { window: relaunched } = await relaunch()
   await openSettings(relaunched)

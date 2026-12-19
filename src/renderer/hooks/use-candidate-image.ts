@@ -17,7 +17,12 @@ export function useCandidateImage(candidate: Candidate): CandidateImage | null {
       const transparent = hasTransparency(bitmap)
       bitmap.close()
       if (active) {
-        setImage({ url, width, height, transparent })
+        setImage({
+          url,
+          width,
+          height,
+          transparent,
+        })
       }
     }
 

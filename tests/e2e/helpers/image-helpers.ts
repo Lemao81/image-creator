@@ -14,7 +14,13 @@ async function bufferInfo(image: Buffer): Promise<ImageInfo | null> {
     .metadata()
     .catch(() => null)
 
-  return metadata && { format: metadata.format, width: metadata.width, height: metadata.height }
+  return (
+    metadata && {
+      format: metadata.format,
+      width: metadata.width,
+      height: metadata.height,
+    }
+  )
 }
 
 async function icoFileEntries(file: Buffer): Promise<IcoEntry[]> {
@@ -48,7 +54,12 @@ export function imageInfo(filePath: string): Promise<ImageInfo | null> {
 export async function pixelAt(filePath: string, x: number, y: number): Promise<number[]> {
   const file = await readFile(filePath)
   const pixel = await sharp(file)
-    .extract({ left: x, top: y, width: 1, height: 1 })
+    .extract({
+      left: x,
+      top: y,
+      width: 1,
+      height: 1,
+    })
     .removeAlpha()
     .raw()
     .toBuffer()

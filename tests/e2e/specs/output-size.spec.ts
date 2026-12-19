@@ -141,7 +141,11 @@ for (const [width, height] of [
 
     await expect
       .poll(() => imageInfo(filePath))
-      .toEqual({ format: 'png', width: Number(width), height: Number(height) })
+      .toEqual({
+        format: 'png',
+        width: Number(width),
+        height: Number(height),
+      })
   })
 }
 

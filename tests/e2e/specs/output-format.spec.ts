@@ -43,7 +43,14 @@ for (const [label, format, extension] of [
 
     await window.getByRole('button', { name: 'Accept' }).click()
 
-    await expect.poll(() => imageInfo(filePath)).toEqual({ format, width: 1024, height: 1024 })
+    await expect
+      .poll(() => imageInfo(filePath))
+      .toEqual({
+        format,
+        width: 1024,
+        height: 1024,
+      })
+
     expect(await saveDialogOptions(app)).toMatchObject({
       defaultPath: `${slug}.${extension}`,
       filters: [{ extensions: [extension] }],
@@ -160,7 +167,14 @@ for (const [width, sizes] of [
 
     await expect
       .poll(() => icoEntries(filePath))
-      .toEqual(sizes.map((s) => ({ size: s, format: 'png', width: s, height: s })))
+      .toEqual(
+        sizes.map((size) => ({
+          size,
+          format: 'png',
+          width: size,
+          height: size,
+        })),
+      )
 
     expect(await saveDialogOptions(app)).toMatchObject({
       defaultPath: `${slug}.ico`,

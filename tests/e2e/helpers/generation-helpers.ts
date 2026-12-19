@@ -8,7 +8,12 @@ export async function openMainView(
   fakeImageApi: FakeImageApi,
   model = fakeModel,
 ): Promise<void> {
-  await saveSettings(window, { baseUrl: fakeImageApi.baseUrl, apiKey: fakeApiKey, model })
+  await saveSettings(window, {
+    baseUrl: fakeImageApi.baseUrl,
+    apiKey: fakeApiKey,
+    model,
+  })
+
   await window.getByRole('button', { name: 'Back' }).click()
   await expect(window.getByText('No Candidate yet')).toBeVisible()
 }

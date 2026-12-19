@@ -26,5 +26,9 @@ export function useOutputSize(format: OutputFormat | null): OutputSizeState {
     }
   }
 
-  return { input, size: input && parseOutputSize(input, limit), change }
+  return {
+    input,
+    size: input && parseOutputSize(input, limit),
+    change,
+  }
 }
