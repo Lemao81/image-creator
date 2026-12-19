@@ -7,6 +7,16 @@ import transparentCandidateImage from '../../../fixtures/images/transparent-cand
 
 const generationDelayMs = 1500
 
+const listedModels: ListedModel[] = [
+  { id: 'gpt-5.5' },
+  { id: 'gpt-image-2.5-flare' },
+  { id: 'gpt-image-2.6-flare' },
+  { id: 'gpt-image-2.6-flare-2026-11-20' },
+  { id: 'gpt-image-2.6-sunburst' },
+  { id: 'gpt-image-2.6-preview', shutdownDate: '2027-03-31' },
+  { id: 'gpt-image-2.6-fake' },
+]
+
 function decodeDataUrl(dataUrl: string): Buffer<ArrayBuffer> {
   return Buffer.from(dataUrl.slice(dataUrl.indexOf(',') + 1), 'base64')
 }
@@ -38,7 +48,7 @@ export function createFakeProvider(): ImageProvider {
   async function testConnection(): Promise<void> {}
 
   async function listModels(): Promise<ListedModel[]> {
-    return []
+    return listedModels
   }
 
   return { generate, testConnection, listModels }

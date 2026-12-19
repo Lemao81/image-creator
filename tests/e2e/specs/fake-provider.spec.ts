@@ -1,6 +1,11 @@
 import { unreachableBaseUrl } from '../fake-image-api'
 import { expect, test } from '../fixtures'
-import { saveSettings } from '../helpers/settings-helpers'
+import {
+  fetchLatestModels,
+  modelListEntries,
+  modelListFetchHint,
+  saveSettings,
+} from '../helpers/settings-helpers'
 
 const prompt = 'A watercolour fox in a snowy forest'
 const otherPrompt = 'A pencil sketch of a lighthouse at dusk'
@@ -26,4 +31,16 @@ test('test connection with the fake provider always works', async ({ window }) =
   await window.getByRole('button', { name: 'Test connection' }).click()
 
   await expect(window.getByRole('alert')).toHaveText('Connection works')
+})
+
+test('fetch with the fake provider adds its latest model', async ({ window }) => {
+  await window.getByLabel('Base URL').fill(await unreachableBaseUrl())
+  await fetchLatestModels(window)
+
+  await expect(modelListFetchHint(window)).toHaveText('Added 1 model: gpt-image-2.6-fake')
+  await expect(modelListEntries(window)).toHaveText([
+    'gpt-image-2.6-flare (fast iteration)',
+    'gpt-image-2.6-sunburst (detailed work)',
+    'gpt-image-2.6-fake',
+  ])
 })
