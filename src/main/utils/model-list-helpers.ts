@@ -17,16 +17,16 @@ function compareVersions(left: number[], right: number[]): number {
 }
 
 export function latestModels(models: ListedModel[]): ListedModel[] {
-  const current = models
+  const eligible = models
     .filter((m) => versionedImageModel.test(m.id))
     .filter((m) => !datedSnapshot.test(m.id))
     .filter((m) => !m.shutdownDate)
 
-  const [highestVersion] = current
+  const [highestVersion] = eligible
     .map((m) => versionParts(m.id))
     .sort((l, r) => compareVersions(r, l))
 
-  return current.filter((m) => compareVersions(versionParts(m.id), highestVersion) === 0)
+  return eligible.filter((m) => compareVersions(versionParts(m.id), highestVersion) === 0)
 }
 
 export function missingModelNames(models: ListedModel[], modelList: ModelListEntry[]): string[] {
