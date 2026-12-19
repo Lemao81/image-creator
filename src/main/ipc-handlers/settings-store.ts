@@ -80,6 +80,10 @@ function toProviderSettings(stored: StoredProviderSettings): ProviderSettings {
   }
 }
 
+function modelListFrom(settings: StoredSettings): ModelListEntry[] {
+  return settings.modelList ?? startingModelList
+}
+
 async function loadStoredApiKey(): Promise<string> {
   const { provider } = await readSettings()
 
@@ -128,9 +132,9 @@ export async function saveProviderSettings(
 }
 
 export async function loadModelList(): Promise<ModelListEntry[]> {
-  const { modelList } = await readSettings()
+  const settings = await readSettings()
 
-  return modelList ?? startingModelList
+  return modelListFrom(settings)
 }
 
 export async function addModelListEntry(entry: ModelListEntry): Promise<ModelListAddResult> {
@@ -139,7 +143,7 @@ export async function addModelListEntry(entry: ModelListEntry): Promise<ModelLis
   const added: ModelListEntry = note ? { name, note } : { name }
   let duplicate = false
   const { modelList } = await updateSettings((settings) => {
-    const current = settings.modelList ?? startingModelList
+    const current = modelListFrom(settings)
     duplicate = current.some((e) => e.name === name)
 
     return { ...settings, modelList: duplicate ? current : [...current, added] }
@@ -153,7 +157,7 @@ export async function addModelListEntry(entry: ModelListEntry): Promise<ModelLis
 export async function addLatestModels(latest: ListedModel[]): Promise<ModelListFetchResult> {
   let added: string[] = []
   const { modelList } = await updateSettings((settings) => {
-    const current = settings.modelList ?? startingModelList
+    const current = modelListFrom(settings)
     added = missingModelNames(latest, current)
 
     return { ...settings, modelList: [...current, ...added.map((n) => ({ name: n }))] }
@@ -169,7 +173,7 @@ export async function addLatestModels(latest: ListedModel[]): Promise<ModelListF
 export async function removeModelListEntry(name: string): Promise<ModelListEntry[]> {
   const { modelList } = await updateSettings((settings) => ({
     ...settings,
-    modelList: (settings.modelList ?? startingModelList).filter((e) => e.name !== name),
+    modelList: modelListFrom(settings).filter((e) => e.name !== name),
   }))
 
   return modelList
