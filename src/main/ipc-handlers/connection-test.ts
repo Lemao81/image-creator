@@ -1,17 +1,14 @@
 import { resolveProvider } from '#/providers'
 import { errorMessage } from '#/utils/helpers'
 import type { ConnectionTestResult, ProviderSettingsUpdate } from '~/types'
-import { loadStoredApiKey } from './settings-store'
+import { withStoredApiKey } from './settings-store'
 
 export async function testConnection(
   update: ProviderSettingsUpdate,
   fakeProvider: boolean,
 ): Promise<ConnectionTestResult> {
   try {
-    const provider = await resolveProvider(fakeProvider, async () => ({
-      ...update,
-      apiKey: update.apiKey || (await loadStoredApiKey()),
-    }))
+    const provider = await resolveProvider(fakeProvider, () => withStoredApiKey(update))
 
     await provider.testConnection()
 

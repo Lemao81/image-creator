@@ -1,10 +1,14 @@
-import type { DecryptedProviderSettings, ImageProvider } from '#/types'
+import type { DecryptedProviderSettings, ImageProvider, ListedModel } from '#/types'
 import { generationSize } from '#/utils/generation-size-helpers'
 import { endpoint } from '#/utils/helpers'
 import type { OutputSize } from '~/types'
 
 type ImagesResponse = {
   data: { b64_json?: string; url?: string }[]
+}
+
+type ModelsResponse = {
+  data: { id: string; shutdown_date?: string }[]
 }
 
 type ErrorResponse = {
@@ -69,7 +73,7 @@ export function createOpenAiCompatibleProvider({
     throw new Error('Image API returned no image')
   }
 
-  async function testConnection(): Promise<void> {
+  async function requestModels(): Promise<Response> {
     const response = await fetch(endpoint(baseUrl, '/models'), {
       headers: { Authorization: `Bearer ${apiKey}` },
     })
@@ -77,7 +81,20 @@ export function createOpenAiCompatibleProvider({
     if (!response.ok) {
       throw await apiError(response)
     }
+
+    return response
   }
 
-  return { generate, testConnection }
+  async function testConnection(): Promise<void> {
+    await requestModels()
+  }
+
+  async function listModels(): Promise<ListedModel[]> {
+    const response = await requestModels()
+    const { data } = (await response.json()) as ModelsResponse
+
+    return data.map((m) => ({ id: m.id, shutdownDate: m.shutdown_date }))
+  }
+
+  return { generate, testConnection, listModels }
 }

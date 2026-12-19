@@ -47,6 +47,7 @@ export type ImageProvider = {
     signal: AbortSignal,
   ) => Promise<Uint8Array<ArrayBuffer>>
   testConnection: () => Promise<void>
+  listModels: () => Promise<ListedModel[]>
 }
 
 export type OutputFormatFile = {

@@ -10,6 +10,7 @@ import type {
 import { accept } from './ipc-handlers/acceptance'
 import { testConnection } from './ipc-handlers/connection-test'
 import { cancelGeneration, generate } from './ipc-handlers/generation'
+import { fetchLatestModels } from './ipc-handlers/model-list-fetch'
 import {
   addModelListEntry,
   loadModelList,
@@ -41,6 +42,10 @@ export function registerIpcHandlers(fakeProvider: boolean): void {
 
   ipcMain.handle(IpcChannel.removeModelListEntry, (_event, name: string) =>
     removeModelListEntry(name),
+  )
+
+  ipcMain.handle(IpcChannel.fetchLatestModels, (_event, update: ProviderSettingsUpdate) =>
+    fetchLatestModels(update, fakeProvider),
   )
 
   ipcMain.handle(

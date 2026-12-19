@@ -6,7 +6,7 @@ import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
 import { Field, FieldDescription, FieldGroup, FieldLabel } from '@/components/ui/field'
 import { Input } from '@/components/ui/input'
-import type { ConnectionTestResult, ModelListEntry } from '~/types'
+import type { ConnectionTestResult, ModelListEntry, ModelListFetchResult } from '~/types'
 
 type SettingsViewProps = {
   onBack: () => void
@@ -27,6 +27,8 @@ export function SettingsView({ onBack }: SettingsViewProps): JSX.Element {
   const [error, setError] = useState<string | null>(null)
   const [testing, setTesting] = useState(false)
   const [connection, setConnection] = useState<ConnectionTestResult | null>(null)
+  const [fetching, setFetching] = useState(false)
+  const [fetchResult, setFetchResult] = useState<ModelListFetchResult | null>(null)
 
   useEffect(() => {
     async function load(): Promise<void> {
@@ -56,6 +58,7 @@ export function SettingsView({ onBack }: SettingsViewProps): JSX.Element {
     setValue(value)
     setSaved(false)
     setConnection(null)
+    setFetchResult(null)
   }
 
   async function handleTestConnection(): Promise<void> {
@@ -69,6 +72,23 @@ export function SettingsView({ onBack }: SettingsViewProps): JSX.Element {
       setError(errorMessage(e))
     } finally {
       setTesting(false)
+    }
+  }
+
+  async function handleFetchLatestModels(): Promise<void> {
+    setError(null)
+    setFetchResult(null)
+    setFetching(true)
+    try {
+      const result = await window.bridge.fetchLatestModels({ baseUrl, apiKey, model })
+      setFetchResult(result)
+      if (result.ok) {
+        setModelList(result.modelList)
+      }
+    } catch (e) {
+      setError(errorMessage(e))
+    } finally {
+      setFetching(false)
     }
   }
 
@@ -167,6 +187,9 @@ export function SettingsView({ onBack }: SettingsViewProps): JSX.Element {
         {loaded && (
           <ModelList
             entries={modelList}
+            fetching={fetching}
+            fetchResult={fetchResult}
+            onFetch={() => void handleFetchLatestModels()}
             onEntriesChange={setModelList}
             onError={(e) => setError(errorMessage(e))}
           />

@@ -1,11 +1,13 @@
 import type { Locator } from '@playwright/test'
-import { fakeModel } from '../fake-image-api'
+import { fakeApiKey, fakeModel, unreachableBaseUrl } from '../fake-image-api'
 import { expect, test } from '../fixtures'
 import {
   addModelListEntry,
+  fetchLatestModels,
   fillSettings,
   modelField,
   modelListEntries,
+  modelListFetchHint,
   openModelMenu,
   openSettings,
   sampleSettings,
@@ -134,4 +136,87 @@ test('relaunch keeps an emptied list empty', async ({ window, relaunch }) => {
   const { window: relaunched } = await relaunch()
   await expect(relaunched.getByLabel('Model name')).toBeVisible()
   await expect(modelListEntries(relaunched)).toHaveCount(0)
+})
+
+test('fetch adds only latest models', async ({ window, fakeImageApi, relaunch }) => {
+  await fillSettings(window, { ...sampleSettings, baseUrl: fakeImageApi.baseUrl })
+  await window.getByRole('button', { name: 'Remove gpt-image-2.6-flare' }).click()
+  await window.getByRole('button', { name: 'Remove gpt-image-2.6-sunburst' }).click()
+  await expect(modelListEntries(window)).toHaveCount(0)
+
+  await fetchLatestModels(window)
+
+  await expect(modelListFetchHint(window)).toHaveText(
+    'Added 2 models: gpt-image-2.6-sunburst, gpt-image-2.6-flare',
+  )
+
+  const latestEntries = ['gpt-image-2.6-sunburst', 'gpt-image-2.6-flare']
+  await expect(modelListEntries(window)).toHaveText(latestEntries)
+  await openModelMenu(window)
+  await expect(window.getByRole('menuitemradio')).toHaveText(latestEntries)
+
+  const { window: relaunched } = await relaunch()
+  await expect(modelListEntries(relaunched)).toHaveText(latestEntries)
+})
+
+test('fetch newer version keeps entries and notes', async ({ window, fakeImageApi }) => {
+  fakeImageApi.serveModels([{ id: fakeModel }, { id: 'gpt-image-3' }])
+  await fillSettings(window, { ...sampleSettings, baseUrl: fakeImageApi.baseUrl })
+  await addModelListEntry(window, 'my-image-model', 'my note')
+  const entries = [...startingEntries, 'my-image-model (my note)']
+  await expect(modelListEntries(window)).toHaveText(entries)
+
+  await fetchLatestModels(window)
+
+  await expect(modelListFetchHint(window)).toHaveText('Added 1 model: gpt-image-3')
+  await expect(modelListEntries(window)).toHaveText([...entries, 'gpt-image-3'])
+})
+
+test('fetch known models changes nothing', async ({ window, fakeImageApi }) => {
+  await fillSettings(window, { ...sampleSettings, baseUrl: fakeImageApi.baseUrl })
+
+  await fetchLatestModels(window)
+
+  await expect(modelListFetchHint(window)).toHaveText('No new models found')
+  await expect(modelListEntries(window)).toHaveText(startingEntries)
+})
+
+test('fetch prefers unsaved settings over saved ones', async ({ window, fakeImageApi }) => {
+  const savedBaseUrl = await unreachableBaseUrl()
+  await saveSettings(window, {
+    ...sampleSettings,
+    baseUrl: savedBaseUrl,
+    apiKey: 'sk-wrong',
+  })
+
+  await window.getByLabel('Base URL').fill(fakeImageApi.baseUrl)
+  await window.getByLabel('API key').fill(fakeApiKey)
+  await fetchLatestModels(window)
+
+  await expect(modelListFetchHint(window)).toHaveText('No new models found')
+})
+
+test('fetch with the stored key succeeds', async ({ window, fakeImageApi }) => {
+  await saveSettings(window, { ...sampleSettings, baseUrl: fakeImageApi.baseUrl })
+  await expect(window.getByLabel('API key')).toHaveValue('')
+
+  await fetchLatestModels(window)
+
+  await expect(modelListFetchHint(window)).toHaveText('No new models found')
+})
+
+test('fetch with a wrong key shows the error', async ({ window, fakeImageApi }) => {
+  await fillSettings(window, {
+    ...sampleSettings,
+    baseUrl: fakeImageApi.baseUrl,
+    apiKey: 'sk-wrong',
+  })
+
+  await fetchLatestModels(window)
+
+  const alert = window.getByRole('alert')
+  await expect(alert).toContainText('Fetching latest models failed')
+  await expect(alert).toContainText('401')
+  await expect(alert).toContainText('Incorrect API key provided')
+  await expect(modelListEntries(window)).toHaveText(startingEntries)
 })

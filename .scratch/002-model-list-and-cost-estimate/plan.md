@@ -9,7 +9,7 @@
 ## [02 Fetch Latest models](issues/02-fetch-latest-models.md)
 
 - [x] 2.1 Pick the Latest models from a model listing, with unit tests
-- [ ] 2.2 Fetch Latest models into the Model list from the settings view, with end-to-end tests
+- [x] 2.2 Fetch Latest models into the Model list from the settings view, with end-to-end tests
 - [ ] 2.3 Return a fixed model listing from the Fake Provider, with an end-to-end test
 
 ## [03 Copy Prompt](issues/03-copy-prompt.md)

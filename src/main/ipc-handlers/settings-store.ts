@@ -2,11 +2,18 @@ import { readFile, writeFile } from 'node:fs/promises'
 import path from 'node:path'
 import { app, safeStorage } from 'electron'
 import { startingModelList } from '#/constants'
-import type { DecryptedProviderSettings, StoredProviderSettings, StoredSettings } from '#/types'
+import type {
+  DecryptedProviderSettings,
+  ListedModel,
+  StoredProviderSettings,
+  StoredSettings,
+} from '#/types'
 import { replaceFile } from '#/utils/file-helpers'
+import { missingModelNames } from '#/utils/model-list-helpers'
 import type {
   ModelListAddResult,
   ModelListEntry,
+  ModelListFetchResult,
   OutputFormat,
   OutputSize,
   ProviderSettings,
@@ -70,6 +77,12 @@ function toProviderSettings(stored: StoredProviderSettings): ProviderSettings {
   }
 }
 
+async function loadStoredApiKey(): Promise<string> {
+  const { provider } = await readSettings()
+
+  return provider?.encryptedApiKey ? decryptApiKey(provider.encryptedApiKey) : ''
+}
+
 export async function loadProviderSettings(): Promise<ProviderSettings | null> {
   const { provider } = await readSettings()
 
@@ -89,10 +102,10 @@ export async function loadDecryptedProviderSettings(): Promise<DecryptedProvider
   }
 }
 
-export async function loadStoredApiKey(): Promise<string> {
-  const { provider } = await readSettings()
-
-  return provider?.encryptedApiKey ? decryptApiKey(provider.encryptedApiKey) : ''
+export async function withStoredApiKey(
+  update: ProviderSettingsUpdate,
+): Promise<DecryptedProviderSettings> {
+  return { ...update, apiKey: update.apiKey || (await loadStoredApiKey()) }
 }
 
 export async function saveProviderSettings(
@@ -132,6 +145,18 @@ export async function addModelListEntry(entry: ModelListEntry): Promise<ModelLis
   return duplicate
     ? { ok: false, message: `${name} is already in the Model list` }
     : { ok: true, modelList }
+}
+
+export async function addLatestModels(latest: ListedModel[]): Promise<ModelListFetchResult> {
+  let added: string[] = []
+  const { modelList } = await updateSettings((settings) => {
+    const current = settings.modelList ?? startingModelList
+    added = missingModelNames(latest, current)
+
+    return { ...settings, modelList: [...current, ...added.map((name) => ({ name }))] }
+  })
+
+  return { ok: true, modelList, added }
 }
 
 export async function removeModelListEntry(name: string): Promise<ModelListEntry[]> {

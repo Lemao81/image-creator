@@ -24,6 +24,14 @@ export function modelListEntries(window: Page): Locator {
   return window.getByRole('list', { name: 'Model list' }).getByRole('listitem')
 }
 
+export function modelListFetchHint(window: Page): Locator {
+  return window.getByRole('group', { name: 'Model list' }).getByRole('status')
+}
+
+export async function fetchLatestModels(window: Page): Promise<void> {
+  await window.getByRole('button', { name: 'Fetch latest models' }).click()
+}
+
 export async function addModelListEntry(window: Page, name: string, note = ''): Promise<void> {
   await window.getByLabel('Model name').fill(name)
   await window.getByLabel('Note (optional)').fill(note)

@@ -19,6 +19,10 @@ export type ModelListAddResult =
   | { ok: true; modelList: ModelListEntry[] }
   | { ok: false; message: string }
 
+export type ModelListFetchResult =
+  | { ok: true; modelList: ModelListEntry[]; added: string[] }
+  | { ok: false; message: string }
+
 export type ConnectionTestResult = { ok: true } | { ok: false; message: string }
 
 export type Candidate = {

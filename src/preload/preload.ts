@@ -9,6 +9,7 @@ const bridge: Bridge = {
   loadModelList: () => ipcRenderer.invoke(IpcChannel.loadModelList),
   addModelListEntry: (e) => ipcRenderer.invoke(IpcChannel.addModelListEntry, e),
   removeModelListEntry: (n) => ipcRenderer.invoke(IpcChannel.removeModelListEntry, n),
+  fetchLatestModels: (u) => ipcRenderer.invoke(IpcChannel.fetchLatestModels, u),
   generate: (p, s, t) => ipcRenderer.invoke(IpcChannel.generate, p, s, t),
   cancelGeneration: () => ipcRenderer.invoke(IpcChannel.cancelGeneration),
   accept: (c, s, f) => ipcRenderer.invoke(IpcChannel.accept, c, s, f),

@@ -7,6 +7,7 @@ export const IpcChannel = {
   loadModelList: 'model-list:load',
   addModelListEntry: 'model-list:add',
   removeModelListEntry: 'model-list:remove',
+  fetchLatestModels: 'model-list:fetch-latest',
   generate: 'generation:start',
   cancelGeneration: 'generation:cancel',
   accept: 'candidate:accept',

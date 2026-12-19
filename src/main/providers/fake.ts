@@ -1,5 +1,5 @@
 import { setTimeout } from 'node:timers/promises'
-import type { ImageProvider } from '#/types'
+import type { ImageProvider, ListedModel } from '#/types'
 import type { OutputSize } from '~/types'
 import candidateImage from '../../../fixtures/images/candidate.png?inline'
 import otherCandidateImage from '../../../fixtures/images/other-candidate.png?inline'
@@ -37,5 +37,9 @@ export function createFakeProvider(): ImageProvider {
 
   async function testConnection(): Promise<void> {}
 
-  return { generate, testConnection }
+  async function listModels(): Promise<ListedModel[]> {
+    return []
+  }
+
+  return { generate, testConnection, listModels }
 }

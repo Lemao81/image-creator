@@ -4,6 +4,7 @@ import type {
   GenerationResult,
   ModelListAddResult,
   ModelListEntry,
+  ModelListFetchResult,
   OutputFormat,
   OutputSize,
   ProviderSettings,
@@ -17,6 +18,7 @@ export type Bridge = {
   loadModelList: () => Promise<ModelListEntry[]>
   addModelListEntry: (entry: ModelListEntry) => Promise<ModelListAddResult>
   removeModelListEntry: (name: string) => Promise<ModelListEntry[]>
+  fetchLatestModels: (update: ProviderSettingsUpdate) => Promise<ModelListFetchResult>
   generate: (
     prompt: string,
     outputSize: OutputSize,

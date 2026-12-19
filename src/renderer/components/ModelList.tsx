@@ -1,16 +1,27 @@
 import { type JSX, useId } from 'react'
 import { ModelListAddForm } from '@/components/ModelListAddForm'
 import { ModelListEntries } from '@/components/ModelListEntries'
+import { ModelListFetch } from '@/components/ModelListFetch'
 import { FieldLegend, FieldSet } from '@/components/ui/field'
-import type { ModelListEntry } from '~/types'
+import type { ModelListEntry, ModelListFetchResult } from '~/types'
 
 type ModelListProps = {
   entries: ModelListEntry[]
+  fetching: boolean
+  fetchResult: ModelListFetchResult | null
+  onFetch: () => void
   onEntriesChange: (entries: ModelListEntry[]) => void
   onError: (error: unknown) => void
 }
 
-export function ModelList({ entries, onEntriesChange, onError }: ModelListProps): JSX.Element {
+export function ModelList({
+  entries,
+  fetching,
+  fetchResult,
+  onFetch,
+  onEntriesChange,
+  onError,
+}: ModelListProps): JSX.Element {
   const legendId = useId()
 
   async function handleRemove(name: string): Promise<void> {
@@ -29,6 +40,7 @@ export function ModelList({ entries, onEntriesChange, onError }: ModelListProps)
         entries={entries}
         onRemove={(n) => void handleRemove(n)}
       />
+      <ModelListFetch fetching={fetching} result={fetchResult} onFetch={onFetch} />
       <ModelListAddForm onAdded={onEntriesChange} onError={onError} />
     </FieldSet>
   )

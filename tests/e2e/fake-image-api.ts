@@ -9,12 +9,18 @@ export type GenerationRequest = {
   body: Record<string, unknown>
 }
 
+export type FakeListedModel = {
+  id: string
+  shutdown_date?: string
+}
+
 export type FakeImageApi = {
   baseUrl: string
   generationRequests: GenerationRequest[]
   abortedGenerationRequests: GenerationRequest[]
   holdGenerations: () => () => void
   failNextGeneration: (status: number, message: string) => void
+  serveModels: (models: FakeListedModel[]) => void
   serveTransparentImages: () => void
   serveUrlImages: () => void
   stop: () => Promise<void>
@@ -33,6 +39,17 @@ export const fixtureImagePaths = fixtureImageNames.map((n) =>
 export const fakeApiKey = 'sk-test'
 
 export const fakeModel = 'gpt-image-2.6-flare'
+
+const mixedModels: FakeListedModel[] = [
+  { id: 'gpt-5.5' },
+  { id: 'gpt-image-2.5-flare' },
+  { id: 'gpt-image-2.5-sunburst' },
+  { id: 'gpt-image-2.6-sunburst' },
+  { id: 'gpt-image-2.6-flare-2026-11-20' },
+  { id: 'gpt-image-2.6-preview', shutdown_date: '2027-03-31' },
+  { id: 'gpt-image-2.6-flare' },
+  { id: 'text-embedding-3-large' },
+]
 
 function sendJson(response: ServerResponse, body: unknown, status = 200): void {
   response.writeHead(status, { 'Content-Type': 'application/json' }).end(JSON.stringify(body))
@@ -53,6 +70,7 @@ export async function startFakeImageApi(): Promise<FakeImageApi> {
   const abortedGenerationRequests: GenerationRequest[] = []
   let heldGenerations: Promise<void> | null = null
   let nextGenerationFailure: { status: number; message: string } | null = null
+  let models = mixedModels
   let transparentImages = false
   let urlImages = false
 
@@ -101,7 +119,10 @@ export async function startFakeImageApi(): Promise<FakeImageApi> {
         return
       }
 
-      sendJson(response, { object: 'list', data: [{ id: fakeModel, object: 'model' }] })
+      sendJson(response, {
+        object: 'list',
+        data: models.map((m) => ({ ...m, object: 'model' })),
+      })
 
       return
     }
@@ -145,6 +166,9 @@ export async function startFakeImageApi(): Promise<FakeImageApi> {
     },
     failNextGeneration: (status, message) => {
       nextGenerationFailure = { status, message }
+    },
+    serveModels: (listed) => {
+      models = listed
     },
     serveTransparentImages: () => {
       transparentImages = true
