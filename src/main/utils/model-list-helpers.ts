@@ -31,6 +31,7 @@ export function latestModels(models: ListedModel[]): ListedModel[] {
 
 export function missingModelNames(models: ListedModel[], modelList: ModelListEntry[]): string[] {
   const listedNames = new Set(modelList.map((e) => e.name))
+  const uniqueIds = [...new Set(models.map((m) => m.id))]
 
-  return models.map((m) => m.id).filter((i) => !listedNames.has(i))
+  return uniqueIds.filter((i) => !listedNames.has(i))
 }

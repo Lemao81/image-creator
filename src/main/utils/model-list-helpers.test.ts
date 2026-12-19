@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest'
-import { latestModels } from '#/utils/model-list-helpers'
+import { latestModels, missingModelNames } from '#/utils/model-list-helpers'
 
 test('non-image id drops the model', () => {
   const models = [
@@ -67,4 +67,14 @@ test.each([
   ],
 ])('%s yields no Latest models', (_, models) => {
   expect(latestModels(models)).toEqual([])
+})
+
+test('repeated id counts as missing once', () => {
+  const models = [
+    { id: 'gpt-image-3-flare' },
+    { id: 'gpt-image-3-sunburst' },
+    { id: 'gpt-image-3-flare' },
+  ]
+
+  expect(missingModelNames(models, [])).toEqual(['gpt-image-3-flare', 'gpt-image-3-sunburst'])
 })
