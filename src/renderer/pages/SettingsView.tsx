@@ -6,14 +6,12 @@ import { ModelList } from '@/components/ModelList'
 import { Button } from '@/components/ui/button'
 import { Field, FieldDescription, FieldGroup, FieldLabel } from '@/components/ui/field'
 import { Input } from '@/components/ui/input'
-import type { ConnectionTestResult, ModelListEntry, ModelListFetchResult } from '~/types'
+import { useRequest } from '@/hooks/use-request'
+import { errorMessage } from '@/utils/helpers'
+import type { ModelListEntry, ModelListFetchResult, ProviderSettingsUpdate } from '~/types'
 
 type SettingsViewProps = {
   onBack: () => void
-}
-
-function errorMessage(error: unknown): string {
-  return error instanceof Error ? error.message : String(error)
 }
 
 export function SettingsView({ onBack }: SettingsViewProps): JSX.Element {
@@ -25,10 +23,14 @@ export function SettingsView({ onBack }: SettingsViewProps): JSX.Element {
   const [hasApiKey, setHasApiKey] = useState(false)
   const [saved, setSaved] = useState(false)
   const [error, setError] = useState<string | null>(null)
-  const [testing, setTesting] = useState(false)
-  const [connection, setConnection] = useState<ConnectionTestResult | null>(null)
-  const [fetching, setFetching] = useState(false)
-  const [fetchResult, setFetchResult] = useState<ModelListFetchResult | null>(null)
+  const update: ProviderSettingsUpdate = {
+    baseUrl,
+    apiKey,
+    model,
+  }
+
+  const connectionTest = useRequest(() => window.bridge.testConnection(update), setError)
+  const modelListFetch = useRequest(fetchLatestModels, setError)
 
   useEffect(() => {
     async function load(): Promise<void> {
@@ -57,61 +59,24 @@ export function SettingsView({ onBack }: SettingsViewProps): JSX.Element {
   function edit(setValue: (value: string) => void, value: string): void {
     setValue(value)
     setSaved(false)
-    setConnection(null)
-    setFetchResult(null)
+    connectionTest.clear()
+    modelListFetch.clear()
   }
 
-  async function handleTestConnection(): Promise<void> {
-    setError(null)
-    setConnection(null)
-    setTesting(true)
-    try {
-      const result = await window.bridge.testConnection({
-        baseUrl,
-        apiKey,
-        model,
-      })
-
-      setConnection(result)
-    } catch (e) {
-      setError(errorMessage(e))
-    } finally {
-      setTesting(false)
+  async function fetchLatestModels(): Promise<ModelListFetchResult> {
+    const result = await window.bridge.fetchLatestModels(update)
+    if (result.ok) {
+      setModelList(result.modelList)
     }
-  }
 
-  async function handleFetchLatestModels(): Promise<void> {
-    setError(null)
-    setFetchResult(null)
-    setFetching(true)
-    try {
-      const result = await window.bridge.fetchLatestModels({
-        baseUrl,
-        apiKey,
-        model,
-      })
-
-      setFetchResult(result)
-      if (result.ok) {
-        setModelList(result.modelList)
-      }
-    } catch (e) {
-      setError(errorMessage(e))
-    } finally {
-      setFetching(false)
-    }
+    return result
   }
 
   async function handleSubmit(event: SubmitEvent<HTMLFormElement>): Promise<void> {
     event.preventDefault()
     setError(null)
     try {
-      const settings = await window.bridge.saveProviderSettings({
-        baseUrl,
-        apiKey,
-        model,
-      })
-
+      const settings = await window.bridge.saveProviderSettings(update)
       setHasApiKey(settings.hasApiKey)
       setApiKey('')
       setSaved(true)
@@ -166,8 +131,8 @@ export function SettingsView({ onBack }: SettingsViewProps): JSX.Element {
                 <Button
                   type="button"
                   variant="outline"
-                  disabled={testing}
-                  onClick={() => void handleTestConnection()}
+                  disabled={connectionTest.pending}
+                  onClick={() => void connectionTest.send()}
                 >
                   Test connection
                 </Button>
@@ -180,19 +145,21 @@ export function SettingsView({ onBack }: SettingsViewProps): JSX.Element {
             </FieldGroup>
           </form>
         )}
-        {connection?.ok === true && <MessageAlert kind="success" title="Connection works" />}
-        {connection?.ok === false && (
+        {connectionTest.result?.ok === true && (
+          <MessageAlert kind="success" title="Connection works" />
+        )}
+        {connectionTest.result?.ok === false && (
           <MessageAlert kind="error" title="Connection failed">
-            {connection.message}
+            {connectionTest.result.message}
           </MessageAlert>
         )}
         {error && <MessageAlert kind="error" title={error} />}
         {loaded && (
           <ModelList
             entries={modelList}
-            fetching={fetching}
-            fetchResult={fetchResult}
-            onFetch={() => void handleFetchLatestModels()}
+            fetching={modelListFetch.pending}
+            fetchResult={modelListFetch.result}
+            onFetch={() => void modelListFetch.send()}
             onEntriesChange={setModelList}
             onError={(e) => setError(errorMessage(e))}
           />

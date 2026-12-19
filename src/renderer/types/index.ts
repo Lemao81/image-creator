@@ -26,6 +26,13 @@ export type TransparentBackgroundState = {
   change: (enabled: boolean) => void
 }
 
+export type RequestState<Result> = {
+  pending: boolean
+  result: Result | null
+  send: () => Promise<void>
+  clear: () => void
+}
+
 export type CandidateImage = {
   url: string
   width: number

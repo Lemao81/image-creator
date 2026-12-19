@@ -2,6 +2,10 @@ import type { CandidateImage, OutputSizeInput } from '@/types'
 import { maxIcoSize, maxOutputSize } from '~/constants'
 import type { OutputFormat, OutputSize } from '~/types'
 
+export function errorMessage(error: unknown): string {
+  return error instanceof Error ? error.message : String(error)
+}
+
 export function outputSizeLimit(format: OutputFormat | null): number {
   return format === 'ico' ? maxIcoSize : maxOutputSize
 }
