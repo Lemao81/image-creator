@@ -15,15 +15,18 @@ export type ModelListEntry = {
   note?: string
 }
 
-export type ModelListAddResult =
-  | { ok: true; modelList: ModelListEntry[] }
-  | { ok: false; message: string }
+type FailureResult = {
+  ok: false
+  message: string
+}
+
+export type ModelListAddResult = { ok: true; modelList: ModelListEntry[] } | FailureResult
 
 export type ModelListFetchResult =
   | { ok: true; modelList: ModelListEntry[]; added: string[] }
-  | { ok: false; message: string }
+  | FailureResult
 
-export type ConnectionTestResult = { ok: true } | { ok: false; message: string }
+export type ConnectionTestResult = { ok: true } | FailureResult
 
 export type Candidate = {
   image: Uint8Array<ArrayBuffer>
@@ -37,4 +40,4 @@ export type OutputSize = {
 
 export type OutputFormat = 'png' | 'jpeg' | 'webp' | 'ico'
 
-export type GenerationResult = { ok: true; candidate: Candidate } | { ok: false; message: string }
+export type GenerationResult = { ok: true; candidate: Candidate } | FailureResult
