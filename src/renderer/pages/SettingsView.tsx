@@ -63,7 +63,8 @@ export function SettingsView({ onBack }: SettingsViewProps): JSX.Element {
     setConnection(null)
     setTesting(true)
     try {
-      setConnection(await window.bridge.testConnection({ baseUrl, apiKey, model }))
+      const result = await window.bridge.testConnection({ baseUrl, apiKey, model })
+      setConnection(result)
     } catch (e) {
       setError(errorMessage(e))
     } finally {
