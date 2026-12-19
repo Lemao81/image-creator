@@ -13,8 +13,9 @@ const otherPrompt = 'A pencil sketch of a lighthouse at dusk'
 test.use({ appArgs: ['--fake-provider'] })
 
 test('generate with the fake provider ignores the settings', async ({ window }) => {
+  const baseUrl = await unreachableBaseUrl()
   await saveSettings(window, {
-    baseUrl: await unreachableBaseUrl(),
+    baseUrl,
     apiKey: 'x',
     model: 'x',
   })

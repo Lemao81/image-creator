@@ -45,7 +45,8 @@ test('open model menu shows entries', async ({ window }) => {
   await expect(window.getByRole('menuitemradio', { checked: true })).toHaveCount(0)
   const menu = window.getByRole('menu')
   const modelInputGroup = modelField(window).locator('..')
-  await expect.poll(() => width(menu)).toBeCloseTo(await width(modelInputGroup), 0)
+  const inputWidth = await width(modelInputGroup)
+  await expect.poll(() => width(menu)).toBeCloseTo(inputWidth, 0)
 })
 
 test('save chosen entry keeps it after relaunch', async ({ window, relaunch }) => {

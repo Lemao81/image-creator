@@ -236,8 +236,9 @@ test('api error shows the banner until the next generation', async ({ window, fa
 })
 
 test('network error shows the banner', async ({ window }) => {
+  const baseUrl = await unreachableBaseUrl()
   await saveSettings(window, {
-    baseUrl: await unreachableBaseUrl(),
+    baseUrl,
     apiKey: fakeApiKey,
     model: fakeModel,
   })

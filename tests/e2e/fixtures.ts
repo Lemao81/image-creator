@@ -50,7 +50,8 @@ export const test = base.extend<Options & Fixtures>({
     await app.close()
   },
   window: async ({ app }, use) => {
-    await use(await app.firstWindow())
+    const window = await app.firstWindow()
+    await use(window)
   },
   relaunch: async ({ app, userDataDir, appArgs }, use) => {
     let current = app

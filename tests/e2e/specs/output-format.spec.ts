@@ -70,7 +70,8 @@ test('accept as jpeg flattens transparency', async ({ app, window, fakeImageApi,
 
   await expect.poll(() => imageInfo(filePath)).toMatchObject({ format: 'jpeg' })
   const [red, green, blue] = await pixelAt(filePath, 512, 512)
-  expect(Math.min(...(await pixelAt(filePath, 16, 16)))).toBeGreaterThanOrEqual(250)
+  const corner = await pixelAt(filePath, 16, 16)
+  expect(Math.min(...corner)).toBeGreaterThanOrEqual(250)
   expect(Math.max(red, green)).toBeLessThan(120)
   expect(blue).toBeGreaterThan(160)
 })

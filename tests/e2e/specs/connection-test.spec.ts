@@ -43,8 +43,9 @@ test('test connection with a wrong key shows the error', async ({ window, fakeIm
 })
 
 test('test connection with an unreachable url shows the error', async ({ window }) => {
+  const baseUrl = await unreachableBaseUrl()
   await fillSettings(window, {
-    baseUrl: await unreachableBaseUrl(),
+    baseUrl,
     apiKey: fakeApiKey,
     model: fakeModel,
   })
