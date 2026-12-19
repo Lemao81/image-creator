@@ -11,6 +11,7 @@
 - Put a pure function with the other helpers of its domain, not in the component that first uses it. When another module needs the shape of our own function's input or output, export a named type for it; derive a type with `Parameters<typeof …>` or `ReturnType<typeof …>` only when a library leaves it unexported.
 - Name a helpers module after its domain (`video-helpers.ts`), not after one operation in it. When you create it, move that domain's existing helpers out of a catch-all module such as `helpers.ts`.
 - Order the functions in a file private first, exported last: every unexported function stands above the first exported one.
+- Replace an inline object type that appears more than once with a named type: `FailureResult` for a repeated `{ ok: false; message: string }`.
 - Export a type only when another file uses it, and put every exported type in a shared types folder: the client-side one for every type client code uses, including those server code shares, and the server-side one, inside the server code's folder, for types only server code uses. Generated files keep their own types.
 - Put each property of an object literal with three or more on its own line, breaking right after the object's own `{`; Biome then keeps it expanded.
 - Title each Vitest `test()` as a short action→result sentence of a few words (`'shutdown date drops the model'`).
