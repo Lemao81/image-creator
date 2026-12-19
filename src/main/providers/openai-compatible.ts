@@ -98,5 +98,9 @@ export function createOpenAiCompatibleProvider({
     return data.map((m) => ({ id: m.id, shutdownDate: m.shutdown_date }))
   }
 
-  return { generate, testConnection, listModels }
+  return {
+    generate,
+    testConnection,
+    listModels,
+  }
 }

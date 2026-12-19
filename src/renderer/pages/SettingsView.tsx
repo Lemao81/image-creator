@@ -66,7 +66,12 @@ export function SettingsView({ onBack }: SettingsViewProps): JSX.Element {
     setConnection(null)
     setTesting(true)
     try {
-      const result = await window.bridge.testConnection({ baseUrl, apiKey, model })
+      const result = await window.bridge.testConnection({
+        baseUrl,
+        apiKey,
+        model,
+      })
+
       setConnection(result)
     } catch (e) {
       setError(errorMessage(e))
@@ -80,7 +85,12 @@ export function SettingsView({ onBack }: SettingsViewProps): JSX.Element {
     setFetchResult(null)
     setFetching(true)
     try {
-      const result = await window.bridge.fetchLatestModels({ baseUrl, apiKey, model })
+      const result = await window.bridge.fetchLatestModels({
+        baseUrl,
+        apiKey,
+        model,
+      })
+
       setFetchResult(result)
       if (result.ok) {
         setModelList(result.modelList)
@@ -96,7 +106,12 @@ export function SettingsView({ onBack }: SettingsViewProps): JSX.Element {
     event.preventDefault()
     setError(null)
     try {
-      const settings = await window.bridge.saveProviderSettings({ baseUrl, apiKey, model })
+      const settings = await window.bridge.saveProviderSettings({
+        baseUrl,
+        apiKey,
+        model,
+      })
+
       setHasApiKey(settings.hasApiKey)
       setApiKey('')
       setSaved(true)

@@ -1,4 +1,4 @@
-import { fakeApiKey, fakeModel, unreachableBaseUrl } from '../fake-image-api'
+import { fakeApiKey, fakeModel, unreachableBaseUrl, wrongApiKey } from '../fake-image-api'
 import { expect, test } from '../fixtures'
 import { fillSettings, saveSettings } from '../helpers/settings-helpers'
 
@@ -30,7 +30,7 @@ test('test connection with the stored key succeeds', async ({ window, fakeImageA
 test('test connection with a wrong key shows the error', async ({ window, fakeImageApi }) => {
   await fillSettings(window, {
     baseUrl: fakeImageApi.baseUrl,
-    apiKey: 'sk-wrong',
+    apiKey: wrongApiKey,
     model: fakeModel,
   })
 

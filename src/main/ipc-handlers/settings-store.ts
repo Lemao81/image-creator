@@ -156,10 +156,14 @@ export async function addLatestModels(latest: ListedModel[]): Promise<ModelListF
     const current = settings.modelList ?? startingModelList
     added = missingModelNames(latest, current)
 
-    return { ...settings, modelList: [...current, ...added.map((name) => ({ name }))] }
+    return { ...settings, modelList: [...current, ...added.map((n) => ({ name: n }))] }
   })
 
-  return { ok: true, modelList, added }
+  return {
+    ok: true,
+    modelList,
+    added,
+  }
 }
 
 export async function removeModelListEntry(name: string): Promise<ModelListEntry[]> {

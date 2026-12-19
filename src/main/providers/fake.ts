@@ -51,5 +51,9 @@ export function createFakeProvider(): ImageProvider {
     return listedModels
   }
 
-  return { generate, testConnection, listModels }
+  return {
+    generate,
+    testConnection,
+    listModels,
+  }
 }

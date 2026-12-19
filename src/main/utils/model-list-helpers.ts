@@ -24,7 +24,7 @@ export function latestModels(models: ListedModel[]): ListedModel[] {
 
   const [highestVersion] = current
     .map((m) => versionParts(m.id))
-    .sort((left, right) => compareVersions(right, left))
+    .sort((l, r) => compareVersions(r, l))
 
   return current.filter((m) => compareVersions(versionParts(m.id), highestVersion) === 0)
 }
@@ -32,5 +32,5 @@ export function latestModels(models: ListedModel[]): ListedModel[] {
 export function missingModelNames(models: ListedModel[], modelList: ModelListEntry[]): string[] {
   const listedNames = new Set(modelList.map((e) => e.name))
 
-  return models.map((m) => m.id).filter((id) => !listedNames.has(id))
+  return models.map((m) => m.id).filter((i) => !listedNames.has(i))
 }

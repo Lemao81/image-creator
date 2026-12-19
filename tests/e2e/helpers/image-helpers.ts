@@ -46,7 +46,8 @@ export function imageInfo(filePath: string): Promise<ImageInfo | null> {
 }
 
 export async function pixelAt(filePath: string, x: number, y: number): Promise<number[]> {
-  const pixel = await sharp(await readFile(filePath))
+  const file = await readFile(filePath)
+  const pixel = await sharp(file)
     .extract({ left: x, top: y, width: 1, height: 1 })
     .removeAlpha()
     .raw()

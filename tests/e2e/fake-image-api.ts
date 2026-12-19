@@ -9,7 +9,7 @@ export type GenerationRequest = {
   body: Record<string, unknown>
 }
 
-export type FakeListedModel = {
+type FakeListedModel = {
   id: string
   shutdown_date?: string
 }
@@ -37,6 +37,8 @@ export const fixtureImagePaths = fixtureImageNames.map((n) =>
 )
 
 export const fakeApiKey = 'sk-test'
+
+export const wrongApiKey = 'sk-wrong'
 
 export const fakeModel = 'gpt-image-2.6-flare'
 

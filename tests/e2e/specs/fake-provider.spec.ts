@@ -27,14 +27,16 @@ test('generate with the fake provider ignores the settings', async ({ window }) 
 })
 
 test('test connection with the fake provider always works', async ({ window }) => {
-  await window.getByLabel('Base URL').fill(await unreachableBaseUrl())
+  const baseUrl = await unreachableBaseUrl()
+  await window.getByLabel('Base URL').fill(baseUrl)
   await window.getByRole('button', { name: 'Test connection' }).click()
 
   await expect(window.getByRole('alert')).toHaveText('Connection works')
 })
 
 test('fetch with the fake provider adds its latest model', async ({ window }) => {
-  await window.getByLabel('Base URL').fill(await unreachableBaseUrl())
+  const baseUrl = await unreachableBaseUrl()
+  await window.getByLabel('Base URL').fill(baseUrl)
   await fetchLatestModels(window)
 
   await expect(modelListFetchHint(window)).toHaveText('Added 1 model: gpt-image-2.6-fake')

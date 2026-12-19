@@ -33,7 +33,7 @@ test.each([
   ['gpt-image-3', ['gpt-image-3', 'gpt-image-2.10']],
   ['gpt-image-10', ['gpt-image-9.9', 'gpt-image-10']],
 ])('%s beats lower versions', (latest, ids) => {
-  expect(latestModels(ids.map((id) => ({ id })))).toEqual([{ id: latest }])
+  expect(latestModels(ids.map((i) => ({ id: i })))).toEqual([{ id: latest }])
 })
 
 test('equal versions keep the listed order', () => {
