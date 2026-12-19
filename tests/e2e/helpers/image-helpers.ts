@@ -9,34 +9,12 @@ export type ImageInfo = {
 
 type IcoEntry = Partial<ImageInfo> & { size: number }
 
-export function imagePixels(filePath: string): Promise<Buffer | null> {
-  return readFile(filePath)
-    .then((f) => sharp(f).raw().toBuffer())
-    .catch(() => null)
-}
-
 async function bufferInfo(image: Buffer): Promise<ImageInfo | null> {
   const metadata = await sharp(image)
     .metadata()
     .catch(() => null)
 
   return metadata && { format: metadata.format, width: metadata.width, height: metadata.height }
-}
-
-export function imageInfo(filePath: string): Promise<ImageInfo | null> {
-  return readFile(filePath)
-    .then(bufferInfo)
-    .catch(() => null)
-}
-
-export async function pixelAt(filePath: string, x: number, y: number): Promise<number[]> {
-  const pixel = await sharp(await readFile(filePath))
-    .extract({ left: x, top: y, width: 1, height: 1 })
-    .removeAlpha()
-    .raw()
-    .toBuffer()
-
-  return [...pixel]
 }
 
 async function icoFileEntries(file: Buffer): Promise<IcoEntry[]> {
@@ -53,6 +31,28 @@ async function icoFileEntries(file: Buffer): Promise<IcoEntry[]> {
       return { size: file.readUInt8(entry) || 256, ...info }
     }),
   )
+}
+
+export function imagePixels(filePath: string): Promise<Buffer | null> {
+  return readFile(filePath)
+    .then((f) => sharp(f).raw().toBuffer())
+    .catch(() => null)
+}
+
+export function imageInfo(filePath: string): Promise<ImageInfo | null> {
+  return readFile(filePath)
+    .then(bufferInfo)
+    .catch(() => null)
+}
+
+export async function pixelAt(filePath: string, x: number, y: number): Promise<number[]> {
+  const pixel = await sharp(await readFile(filePath))
+    .extract({ left: x, top: y, width: 1, height: 1 })
+    .removeAlpha()
+    .raw()
+    .toBuffer()
+
+  return [...pixel]
 }
 
 export function icoEntries(filePath: string): Promise<IcoEntry[] | null> {

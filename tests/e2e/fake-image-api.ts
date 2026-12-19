@@ -34,6 +34,10 @@ export const fakeApiKey = 'sk-test'
 
 export const fakeModel = 'gpt-image-2.6-flare'
 
+function sendJson(response: ServerResponse, body: unknown, status = 200): void {
+  response.writeHead(status, { 'Content-Type': 'application/json' }).end(JSON.stringify(body))
+}
+
 export async function unreachableBaseUrl(): Promise<string> {
   const server = createNetServer()
   await new Promise<void>((resolve) => server.listen(0, '127.0.0.1', resolve))
@@ -41,10 +45,6 @@ export async function unreachableBaseUrl(): Promise<string> {
   await new Promise<void>((resolve) => server.close(() => resolve()))
 
   return `http://127.0.0.1:${port}`
-}
-
-function sendJson(response: ServerResponse, body: unknown, status = 200): void {
-  response.writeHead(status, { 'Content-Type': 'application/json' }).end(JSON.stringify(body))
 }
 
 export async function startFakeImageApi(): Promise<FakeImageApi> {
