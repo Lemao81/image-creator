@@ -1,13 +1,12 @@
-import { CircleAlertIcon } from 'lucide-react'
 import { type JSX, useEffect, useRef, useState } from 'react'
 import { CandidateViewer } from '@/components/CandidateViewer'
 import { MainHeader } from '@/components/MainHeader'
+import { MessageAlert } from '@/components/MessageAlert'
 import { NoCandidate } from '@/components/NoCandidate'
 import { OutputFormatField } from '@/components/OutputFormatField'
 import { OutputSizeFields } from '@/components/OutputSizeFields'
 import { PromptForm } from '@/components/PromptForm'
 import { TransparentBackgroundField } from '@/components/TransparentBackgroundField'
-import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert'
 import { FieldGroup } from '@/components/ui/field'
 import { useOutputFormat } from '@/hooks/use-output-format'
 import { useOutputSize } from '@/hooks/use-output-size'
@@ -150,11 +149,9 @@ export function MainView({ onOpenSettings }: MainViewProps): JSX.Element {
           )}
         </FieldGroup>
         {error && (
-          <Alert variant="destructive">
-            <CircleAlertIcon />
-            <AlertTitle>Generation failed</AlertTitle>
-            <AlertDescription>{error}</AlertDescription>
-          </Alert>
+          <MessageAlert kind="error" title="Generation failed">
+            {error}
+          </MessageAlert>
         )}
         {candidate ? (
           <CandidateViewer

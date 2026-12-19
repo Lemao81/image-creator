@@ -1,8 +1,8 @@
-import { ArrowLeftIcon, CircleAlertIcon, CircleCheckIcon } from 'lucide-react'
+import { ArrowLeftIcon } from 'lucide-react'
 import { type JSX, type SubmitEvent, useEffect, useState } from 'react'
+import { MessageAlert } from '@/components/MessageAlert'
 import { ModelField } from '@/components/ModelField'
 import { ModelList } from '@/components/ModelList'
-import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
 import { Field, FieldDescription, FieldGroup, FieldLabel } from '@/components/ui/field'
 import { Input } from '@/components/ui/input'
@@ -180,25 +180,13 @@ export function SettingsView({ onBack }: SettingsViewProps): JSX.Element {
             </FieldGroup>
           </form>
         )}
-        {connection?.ok === true && (
-          <Alert>
-            <CircleCheckIcon />
-            <AlertTitle>Connection works</AlertTitle>
-          </Alert>
-        )}
+        {connection?.ok === true && <MessageAlert kind="success" title="Connection works" />}
         {connection?.ok === false && (
-          <Alert variant="destructive">
-            <CircleAlertIcon />
-            <AlertTitle>Connection failed</AlertTitle>
-            <AlertDescription>{connection.message}</AlertDescription>
-          </Alert>
+          <MessageAlert kind="error" title="Connection failed">
+            {connection.message}
+          </MessageAlert>
         )}
-        {error && (
-          <Alert variant="destructive">
-            <CircleAlertIcon />
-            <AlertTitle>{error}</AlertTitle>
-          </Alert>
-        )}
+        {error && <MessageAlert kind="error" title={error} />}
         {loaded && (
           <ModelList
             entries={modelList}

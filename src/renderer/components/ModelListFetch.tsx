@@ -1,6 +1,5 @@
-import { CircleAlertIcon } from 'lucide-react'
 import type { JSX } from 'react'
-import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert'
+import { MessageAlert } from '@/components/MessageAlert'
 import { Button } from '@/components/ui/button'
 import { Field } from '@/components/ui/field'
 import { modelListFetchHint } from '@/utils/model-list-helpers'
@@ -26,11 +25,9 @@ export function ModelListFetch({ fetching, result, onFetch }: ModelListFetchProp
         )}
       </Field>
       {result?.ok === false && (
-        <Alert variant="destructive">
-          <CircleAlertIcon />
-          <AlertTitle>Fetching latest models failed</AlertTitle>
-          <AlertDescription>{result.message}</AlertDescription>
-        </Alert>
+        <MessageAlert kind="error" title="Fetching latest models failed">
+          {result.message}
+        </MessageAlert>
       )}
     </>
   )

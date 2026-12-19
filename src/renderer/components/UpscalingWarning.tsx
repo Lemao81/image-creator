@@ -1,6 +1,5 @@
-import { TriangleAlertIcon } from 'lucide-react'
 import type { JSX } from 'react'
-import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert'
+import { MessageAlert } from '@/components/MessageAlert'
 import type { OutputSize } from '~/types'
 
 type UpscalingWarningProps = {
@@ -9,13 +8,9 @@ type UpscalingWarningProps = {
 
 export function UpscalingWarning({ outputSize }: UpscalingWarningProps): JSX.Element {
   return (
-    <Alert role="status">
-      <TriangleAlertIcon />
-      <AlertTitle>Output will be upscaled</AlertTitle>
-      <AlertDescription>
-        The Candidate has fewer pixels than {outputSize.width}×{outputSize.height} at this aspect
-        ratio, so the Output file may look blurry.
-      </AlertDescription>
-    </Alert>
+    <MessageAlert kind="warning" title="Output will be upscaled">
+      The Candidate has fewer pixels than {outputSize.width}×{outputSize.height} at this aspect
+      ratio, so the Output file may look blurry.
+    </MessageAlert>
   )
 }

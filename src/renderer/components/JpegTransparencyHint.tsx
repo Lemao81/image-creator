@@ -1,15 +1,10 @@
-import { InfoIcon } from 'lucide-react'
 import type { JSX } from 'react'
-import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert'
+import { MessageAlert } from '@/components/MessageAlert'
 
 export function JpegTransparencyHint(): JSX.Element {
   return (
-    <Alert role="status">
-      <InfoIcon />
-      <AlertTitle>JPEG has no transparency</AlertTitle>
-      <AlertDescription>
-        The Candidate has transparent areas, which turn white in a JPEG Output file.
-      </AlertDescription>
-    </Alert>
+    <MessageAlert kind="info" title="JPEG has no transparency">
+      The Candidate has transparent areas, which turn white in a JPEG Output file.
+    </MessageAlert>
   )
 }
