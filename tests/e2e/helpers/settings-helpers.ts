@@ -38,6 +38,12 @@ export async function addModelListEntry(window: Page, name: string, note = ''): 
   await window.getByRole('button', { name: 'Add' }).click()
 }
 
+export async function emptyModelList(window: Page): Promise<void> {
+  await window.getByRole('button', { name: 'Remove gpt-image-2.6-flare' }).click()
+  await window.getByRole('button', { name: 'Remove gpt-image-2.6-sunburst' }).click()
+  await expect(modelListEntries(window)).toHaveCount(0)
+}
+
 export async function openModelMenu(window: Page): Promise<void> {
   await window.getByRole('button', { name: 'Choose model' }).click()
 }

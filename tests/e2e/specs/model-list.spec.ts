@@ -3,6 +3,7 @@ import { fakeApiKey, fakeModel, unreachableBaseUrl, wrongApiKey } from '../fake-
 import { expect, test } from '../fixtures'
 import {
   addModelListEntry,
+  emptyModelList,
   fetchLatestModels,
   fillSettings,
   modelField,
@@ -129,9 +130,7 @@ test('remove keeps chosen model', async ({ window, relaunch }) => {
 })
 
 test('relaunch keeps an emptied list empty', async ({ window, relaunch }) => {
-  await window.getByRole('button', { name: 'Remove gpt-image-2.6-flare' }).click()
-  await window.getByRole('button', { name: 'Remove gpt-image-2.6-sunburst' }).click()
-  await expect(modelListEntries(window)).toHaveCount(0)
+  await emptyModelList(window)
 
   const { window: relaunched } = await relaunch()
   await expect(relaunched.getByLabel('Model name')).toBeVisible()
@@ -140,9 +139,7 @@ test('relaunch keeps an emptied list empty', async ({ window, relaunch }) => {
 
 test('fetch adds only latest models', async ({ window, fakeImageApi, relaunch }) => {
   await fillSettings(window, { ...sampleSettings, baseUrl: fakeImageApi.baseUrl })
-  await window.getByRole('button', { name: 'Remove gpt-image-2.6-flare' }).click()
-  await window.getByRole('button', { name: 'Remove gpt-image-2.6-sunburst' }).click()
-  await expect(modelListEntries(window)).toHaveCount(0)
+  await emptyModelList(window)
 
   await fetchLatestModels(window)
 
