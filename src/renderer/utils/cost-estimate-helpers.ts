@@ -1,7 +1,33 @@
-export function formatCostTotal(total: number): string {
-  if (total > 0 && total < 0.0005) {
+import type { TokenCost, TokenKind } from '~/types'
+
+const tokenKindLabels: Record<TokenKind, string> = {
+  textInput: 'Text input',
+  imageInput: 'Image input',
+  imageOutput: 'Image output',
+}
+
+function isBelowSmallestAmount(amount: number): boolean {
+  return amount > 0 && amount < 0.0005
+}
+
+function formatAmount(amount: number): string {
+  if (isBelowSmallestAmount(amount)) {
     return '< $0.001'
   }
 
-  return `≈ $${total.toFixed(3)}`
+  return `$${amount.toFixed(3)}`
+}
+
+export function formatCostTotal(total: number): string {
+  if (isBelowSmallestAmount(total)) {
+    return formatAmount(total)
+  }
+
+  return `≈ ${formatAmount(total)}`
+}
+
+export function formatTokenCost(kind: TokenKind, cost: TokenCost): string {
+  const tokens = cost.tokens.toLocaleString('en-US')
+
+  return `${tokenKindLabels[kind]}: ${tokens} tokens × $${cost.pricePerMillion} / 1M = ${formatAmount(cost.amount)}`
 }

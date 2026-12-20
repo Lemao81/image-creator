@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest'
-import { formatCostTotal } from './cost-estimate-helpers'
+import { formatCostTotal, formatTokenCost } from './cost-estimate-helpers'
 
 for (const [name, total, text] of [
   ['total rounds to three decimals', 0.0417, '≈ $0.042'],
@@ -12,3 +12,23 @@ for (const [name, total, text] of [
     expect(formatCostTotal(total)).toBe(text)
   })
 }
+
+test('token cost shows tokens, price and amount', () => {
+  const cost = {
+    tokens: 1200,
+    pricePerMillion: 5,
+    amount: 0.006,
+  }
+
+  expect(formatTokenCost('textInput', cost)).toBe('Text input: 1,200 tokens × $5 / 1M = $0.006')
+})
+
+test('tiny token cost shows less than', () => {
+  const cost = {
+    tokens: 20,
+    pricePerMillion: 5,
+    amount: 0.0001,
+  }
+
+  expect(formatTokenCost('textInput', cost)).toBe('Text input: 20 tokens × $5 / 1M = < $0.001')
+})

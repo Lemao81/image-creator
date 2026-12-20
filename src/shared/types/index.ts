@@ -36,7 +36,7 @@ export type TokenCost = {
   amount: number
 }
 
-type CostEstimate = {
+export type CostEstimate = {
   total: number
   breakdown: Record<TokenKind, TokenCost>
   pricesCheckedOn: string
