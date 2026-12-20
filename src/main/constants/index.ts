@@ -1,4 +1,4 @@
-import type { CustomSizeRules, GenerationSize, OutputFormatFile } from '#/types'
+import type { CustomSizeRules, GenerationSize, OutputFormatFile, TokenPrices } from '#/types'
 import type { ModelListEntry, OutputFormat } from '~/types'
 
 export const customSizeModels = ['gpt-image-2.6-sunburst', 'gpt-image-2.6-flare']
@@ -15,6 +15,27 @@ export const startingModelList: ModelListEntry[] = [
   { name: 'gpt-image-2.6-flare', note: 'fast iteration' },
   { name: 'gpt-image-2.6-sunburst', note: 'detailed work' },
 ]
+
+export const modelPrices = new Map<string, TokenPrices>([
+  [
+    'gpt-image-2.6-sunburst',
+    {
+      textInput: 5,
+      imageInput: 8,
+      imageOutput: 30,
+    },
+  ],
+  [
+    'gpt-image-2.6-flare',
+    {
+      textInput: 5,
+      imageInput: 8,
+      imageOutput: 30,
+    },
+  ],
+])
+
+export const modelPricesCheckedOn = '2026-12-01'
 
 export const defaultGenerationSize: GenerationSize = { width: 1024, height: 1024 }
 

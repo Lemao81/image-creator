@@ -1,4 +1,4 @@
-import type { ModelListEntry, OutputFormat, OutputSize } from '~/types'
+import type { ModelListEntry, OutputFormat, OutputSize, TokenKind } from '~/types'
 
 export type StoredProviderSettings = {
   baseUrl: string
@@ -38,6 +38,10 @@ export type ListedModel = {
   id: string
   shutdownDate?: string
 }
+
+export type TokenUsage = Record<TokenKind, number>
+
+export type TokenPrices = Record<TokenKind, number>
 
 export type ImageProvider = {
   generate: (

@@ -7,14 +7,14 @@
 **Status:** ready-for-agent
 
 - [ ] The provider returns the token usage of a Generation (text input, image input and output tokens) together with the image; a missing `usage` or a missing input-token split counts as no token usage.
-- [ ] Model prices hold gpt-image-2.6-sunburst and gpt-image-2.6-flare at $5 text input, $8 image input and $30 image output per million tokens, checked 2026-12-01.
+- [x] Model prices hold gpt-image-2.6-sunburst and gpt-image-2.6-flare at $5 text input, $8 image input and $30 image output per million tokens, checked 2026-12-01.
 - [ ] The Cost estimate is computed in the main process when the Generation finishes, with the model it was sent with, and the Candidate keeps it, or the reason it has none, for as long as it is in the Candidate history.
 - [ ] The caption shows "≈ $X.XXX" with three decimals, "< $0.001" for totals above zero but below $0.0005, and "≈ $0.000" for zero.
 - [ ] A tooltip on the Cost estimate shows text input, image input and image output tokens, each with its price per million and amount, and "Prices as of 2026-12-01".
 - [ ] Without token usage the caption shows "No cost estimate (no token usage reported)"; for a model without Model prices it shows "No cost estimate (no prices for <model>)".
 - [ ] Cancelled and failed Generations add no Candidate and so show no Cost estimate.
 - [ ] The Fake Provider reports fixed token usage priced as gpt-image-2.6-flare.
-- [ ] Vitest unit tests cover the token × price sum, a model without Model prices and missing usage.
+- [x] Vitest unit tests cover the token × price sum, a model without Model prices and missing usage.
 - [ ] The fake image API sends `usage` by default with a switch to leave it out; end-to-end tests cover the caption and tooltip, both "No cost estimate" reasons, each Candidate in the history keeping its own estimate, and the Fake Provider's estimate.
 
 ## Steps

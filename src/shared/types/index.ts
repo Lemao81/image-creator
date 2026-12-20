@@ -28,6 +28,25 @@ export type ModelListFetchResult =
 
 export type ConnectionTestResult = { ok: true } | FailureResult
 
+export type TokenKind = 'textInput' | 'imageInput' | 'imageOutput'
+
+export type TokenCost = {
+  tokens: number
+  pricePerMillion: number
+  amount: number
+}
+
+type CostEstimate = {
+  total: number
+  breakdown: Record<TokenKind, TokenCost>
+  pricesCheckedOn: string
+}
+
+export type CostEstimateResult =
+  | { ok: true; estimate: CostEstimate }
+  | { ok: false; reason: 'no-token-usage' }
+  | { ok: false; reason: 'no-model-prices'; model: string }
+
 export type Candidate = {
   image: Uint8Array<ArrayBuffer>
   prompt: string
