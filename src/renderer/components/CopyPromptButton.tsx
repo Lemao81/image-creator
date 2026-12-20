@@ -6,7 +6,7 @@ type CopyPromptButtonProps = {
   prompt: string
 }
 
-const copiedDuration = 2000
+const copiedDurationMs = 2000
 
 export function CopyPromptButton({ prompt }: CopyPromptButtonProps): JSX.Element {
   const [copiedAt, setCopiedAt] = useState<number | null>(null)
@@ -17,7 +17,7 @@ export function CopyPromptButton({ prompt }: CopyPromptButtonProps): JSX.Element
       return
     }
 
-    const timeout = setTimeout(() => setCopiedAt(null), copiedDuration)
+    const timeout = setTimeout(() => setCopiedAt(null), copiedDurationMs)
 
     return () => clearTimeout(timeout)
   }, [copiedAt])
