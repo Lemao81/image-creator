@@ -4,7 +4,7 @@
 - Give the suite an environment of its own: global setup starts the services the app needs and a dev server on a dedicated port, teardown removes them. A run leaves the developer's dev data and dev server untouched.
 - When the suite extends `test`, every spec imports it from the fixtures file, so auto fixtures and overrides like `page` apply.
 - For a server-rendered app, the `page` fixture waits for hydration after every `goto` and `reload`, through route chunks that load after the root (`waitForLoadState('networkidle')`). A click that changes nothing, its trigger `[active]` in the error context, is a hydration race: fix the fixture's wait and keep the spec.
-- When an element has no accessible name, add a `data-testid` to the production component and use `getByTestId`; that is the only production change a test may bring.
+- When an element has no accessible name, add a `data-testid` to the production component and use `getByTestId`; that is the only production change a test may bring. When new UI makes an existing locator ambiguous, narrow the locator (`exact: true`).
 - Title each `test()` as a short action→result sentence of a few words (`'apply coupon lowers total'`).
 - Act and assert through the page, and reload to prove a change was saved. Server calls, database rows, stored files and network stubs stay out of the test body.
 - When the page shows no saved state after a change (auto-save, optimistic update), wait for proof that the server has it: an element rendered from server data, or `page.reload()` inside `expect(async () => …).toPass()` until the saved state shows. Name a locator a test waits on for what it proves (`savedTitle`).
