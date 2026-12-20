@@ -1,4 +1,5 @@
 import { resolveProvider } from '#/providers'
+import { estimateCost } from '#/utils/cost-estimate-helpers'
 import { errorMessage } from '#/utils/helpers'
 import type { GenerationResult, OutputSize } from '~/types'
 import { loadDecryptedProviderSettings } from './settings-store'
@@ -16,14 +17,20 @@ export async function generate(
 
   try {
     const provider = await resolveProvider(fakeProvider, loadDecryptedProviderSettings)
-    const image = await provider.generate(
+    const { image, model, usage } = await provider.generate(
       prompt,
       outputSize,
       transparentBackground,
       controller.signal,
     )
 
-    return { ok: true, candidate: { image, prompt } }
+    const candidate = {
+      image,
+      prompt,
+      costEstimate: estimateCost(model, usage),
+    }
+
+    return { ok: true, candidate }
   } catch (error) {
     return { ok: false, message: errorMessage(error) }
   } finally {

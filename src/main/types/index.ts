@@ -43,13 +43,19 @@ export type TokenUsage = Record<TokenKind, number>
 
 export type TokenPrices = Record<TokenKind, number>
 
+export type GeneratedImage = {
+  image: Uint8Array<ArrayBuffer>
+  model: string
+  usage?: TokenUsage
+}
+
 export type ImageProvider = {
   generate: (
     prompt: string,
     outputSize: OutputSize,
     transparentBackground: boolean,
     signal: AbortSignal,
-  ) => Promise<Uint8Array<ArrayBuffer>>
+  ) => Promise<GeneratedImage>
   testConnection: () => Promise<void>
   listModels: () => Promise<ListedModel[]>
 }

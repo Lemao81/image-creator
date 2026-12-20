@@ -41,7 +41,11 @@ export function CandidateViewer({
       )}
       {upscaled && <UpscalingWarning outputSize={outputSize} />}
       {flattened && <JpegTransparencyHint />}
-      <CandidateCaption prompt={candidate.prompt} onUsePrompt={onUsePrompt} />
+      <CandidateCaption
+        prompt={candidate.prompt}
+        costEstimate={candidate.costEstimate}
+        onUsePrompt={onUsePrompt}
+      />
       <CandidateNavigation shown={shown} count={count} onShow={onShow} />
       <Button
         disabled={outputSize === null}

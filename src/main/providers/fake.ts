@@ -1,11 +1,13 @@
 import { setTimeout } from 'node:timers/promises'
-import type { ImageProvider, ListedModel } from '#/types'
+import type { GeneratedImage, ImageProvider, ListedModel } from '#/types'
 import type { OutputSize } from '~/types'
 import candidateImage from '../../../fixtures/images/candidate.png?inline'
 import otherCandidateImage from '../../../fixtures/images/other-candidate.png?inline'
 import transparentCandidateImage from '../../../fixtures/images/transparent-candidate.png?inline'
 
 const generationDelayMs = 1500
+
+const pricedModel = 'gpt-image-2.6-flare'
 
 const listedModels: ListedModel[] = [
   { id: 'gpt-5.5' },
@@ -33,16 +35,16 @@ export function createFakeProvider(): ImageProvider {
     _outputSize: OutputSize,
     transparentBackground: boolean,
     signal: AbortSignal,
-  ): Promise<Uint8Array<ArrayBuffer>> {
+  ): Promise<GeneratedImage> {
     await setTimeout(generationDelayMs, undefined, { signal })
     if (transparentBackground) {
-      return transparentImage
+      return { image: transparentImage, model: pricedModel }
     }
 
     const image = images[generationCount % images.length]
     generationCount += 1
 
-    return image
+    return { image, model: pricedModel }
   }
 
   async function testConnection(): Promise<void> {}

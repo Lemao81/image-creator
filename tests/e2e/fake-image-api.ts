@@ -14,6 +14,12 @@ type FakeListedModel = {
   shutdown_date?: string
 }
 
+type FakeTokenUsage = {
+  textInput: number
+  imageInput: number
+  imageOutput: number
+}
+
 export type FakeImageApi = {
   baseUrl: string
   generationRequests: GenerationRequest[]
@@ -21,6 +27,7 @@ export type FakeImageApi = {
   holdGenerations: () => () => void
   failNextGeneration: (status: number, message: string) => void
   serveModels: (models: FakeListedModel[]) => void
+  serveTokenUsage: (usage: FakeTokenUsage) => void
   serveTransparentImages: () => void
   serveUrlImages: () => void
   stop: () => Promise<void>
@@ -42,6 +49,12 @@ export const wrongApiKey = 'sk-wrong'
 
 export const fakeModel = 'gpt-image-2.6-flare'
 
+const defaultTokenUsage: FakeTokenUsage = {
+  textInput: 20,
+  imageInput: 0,
+  imageOutput: 1056,
+}
+
 const mixedModels: FakeListedModel[] = [
   { id: 'gpt-5.5' },
   { id: 'gpt-image-2.5-flare' },
@@ -55,6 +68,17 @@ const mixedModels: FakeListedModel[] = [
 
 function sendJson(response: ServerResponse, body: unknown, status = 200): void {
   response.writeHead(status, { 'Content-Type': 'application/json' }).end(JSON.stringify(body))
+}
+
+function responseUsage({ textInput, imageInput, imageOutput }: FakeTokenUsage): unknown {
+  const inputTokens = textInput + imageInput
+
+  return {
+    input_tokens: inputTokens,
+    input_tokens_details: { text_tokens: textInput, image_tokens: imageInput },
+    output_tokens: imageOutput,
+    total_tokens: inputTokens + imageOutput,
+  }
 }
 
 export async function unreachableBaseUrl(): Promise<string> {
@@ -73,6 +97,7 @@ export async function startFakeImageApi(): Promise<FakeImageApi> {
   let heldGenerations: Promise<void> | null = null
   let nextGenerationFailure: { status: number; message: string } | null = null
   let models = mixedModels
+  let tokenUsage = defaultTokenUsage
   let transparentImages = false
   let urlImages = false
 
@@ -109,7 +134,11 @@ export async function startFakeImageApi(): Promise<FakeImageApi> {
         ? { url: `${baseUrl}/files/${imageName}` }
         : { b64_json: fixtureImages[fixtureIndex].toString('base64') }
 
-      sendJson(response, { created: Math.floor(Date.now() / 1000), data: [image] })
+      sendJson(response, {
+        created: Math.floor(Date.now() / 1000),
+        data: [image],
+        usage: responseUsage(tokenUsage),
+      })
 
       return
     }
@@ -171,6 +200,9 @@ export async function startFakeImageApi(): Promise<FakeImageApi> {
     },
     serveModels: (listed) => {
       models = listed
+    },
+    serveTokenUsage: (usage) => {
+      tokenUsage = usage
     },
     serveTransparentImages: () => {
       transparentImages = true

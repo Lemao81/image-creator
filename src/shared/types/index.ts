@@ -50,6 +50,7 @@ export type CostEstimateResult =
 export type Candidate = {
   image: Uint8Array<ArrayBuffer>
   prompt: string
+  costEstimate: CostEstimateResult
 }
 
 export type OutputSize = {

@@ -1,10 +1,27 @@
-import type { DecryptedProviderSettings, ImageProvider, ListedModel } from '#/types'
+import type {
+  DecryptedProviderSettings,
+  GeneratedImage,
+  ImageProvider,
+  ListedModel,
+  TokenUsage,
+} from '#/types'
 import { generationSize } from '#/utils/generation-size-helpers'
 import { endpoint } from '#/utils/helpers'
 import type { OutputSize } from '~/types'
 
+type ResponseImage = {
+  b64_json?: string
+  url?: string
+}
+
+type ResponseUsage = {
+  input_tokens_details?: { text_tokens?: number; image_tokens?: number } | null
+  output_tokens?: number
+}
+
 type ImagesResponse = {
-  data: { b64_json?: string; url?: string }[]
+  data: ResponseImage[]
+  usage?: ResponseUsage | null
 }
 
 type ModelsResponse = {
@@ -34,6 +51,40 @@ async function fetchImage(url: string, signal: AbortSignal): Promise<Uint8Array<
   return new Uint8Array(image)
 }
 
+async function imageBytes(
+  image: ResponseImage | undefined,
+  signal: AbortSignal,
+): Promise<Uint8Array<ArrayBuffer>> {
+  if (image?.b64_json) {
+    return Buffer.from(image.b64_json, 'base64')
+  }
+
+  if (image?.url) {
+    return fetchImage(image.url, signal)
+  }
+
+  throw new Error('Image API returned no image')
+}
+
+function tokenUsage(usage: ResponseUsage | null | undefined): TokenUsage | undefined {
+  const textInput = usage?.input_tokens_details?.text_tokens
+  const imageInput = usage?.input_tokens_details?.image_tokens
+  const imageOutput = usage?.output_tokens
+  if (
+    typeof textInput !== 'number' ||
+    typeof imageInput !== 'number' ||
+    typeof imageOutput !== 'number'
+  ) {
+    return undefined
+  }
+
+  return {
+    textInput,
+    imageInput,
+    imageOutput,
+  }
+}
+
 export function createOpenAiCompatibleProvider({
   baseUrl,
   model,
@@ -44,7 +95,7 @@ export function createOpenAiCompatibleProvider({
     outputSize: OutputSize,
     transparentBackground: boolean,
     signal: AbortSignal,
-  ): Promise<Uint8Array<ArrayBuffer>> {
+  ): Promise<GeneratedImage> {
     const { width, height } = generationSize(model, outputSize)
     const response = await fetch(endpoint(baseUrl, '/images/generations'), {
       method: 'POST',
@@ -63,16 +114,14 @@ export function createOpenAiCompatibleProvider({
       throw await apiError(response)
     }
 
-    const [image] = ((await response.json()) as ImagesResponse).data
-    if (image?.b64_json) {
-      return Buffer.from(image.b64_json, 'base64')
-    }
+    const { data, usage } = (await response.json()) as ImagesResponse
+    const image = await imageBytes(data[0], signal)
 
-    if (image?.url) {
-      return fetchImage(image.url, signal)
+    return {
+      image,
+      model,
+      usage: tokenUsage(usage),
     }
-
-    throw new Error('Image API returned no image')
   }
 
   async function requestModels(): Promise<Response> {

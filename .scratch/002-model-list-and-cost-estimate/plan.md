@@ -19,7 +19,7 @@
 ## [04 Cost estimate](issues/04-cost-estimate.md)
 
 - [x] 4.1 Compute the Cost estimate from token usage and Model prices, with unit tests
-- [ ] 4.2 Show the Cost estimate in the Candidate caption for Generations that report token usage, with end-to-end tests
+- [x] 4.2 Show the Cost estimate in the Candidate caption for Generations that report token usage, with end-to-end tests
 - [ ] 4.3 Show the Cost estimate's breakdown and price date in a tooltip, with end-to-end tests
 - [ ] 4.4 Show "No cost estimate" with its reason, with end-to-end tests
 - [ ] 4.5 Report fixed token usage from the Fake Provider, with an end-to-end test
