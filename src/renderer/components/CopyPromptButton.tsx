@@ -32,11 +32,18 @@ export function CopyPromptButton({ prompt }: CopyPromptButtonProps): JSX.Element
       type="button"
       variant="ghost"
       size={copied ? 'xs' : 'icon-xs'}
+      aria-label={copied ? undefined : 'Copy Prompt'}
       disabled={prompt === ''}
       onClick={() => handleCopy().catch(console.error)}
     >
-      {copied ? <CheckIcon data-icon="inline-start" /> : <CopyIcon />}
-      <span className={copied ? undefined : 'sr-only'}>{copied ? 'Copied' : 'Copy Prompt'}</span>
+      {copied ? (
+        <>
+          <CheckIcon data-icon="inline-start" />
+          Copied
+        </>
+      ) : (
+        <CopyIcon />
+      )}
     </Button>
   )
 }

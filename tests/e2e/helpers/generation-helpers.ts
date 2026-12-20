@@ -1,7 +1,11 @@
-import type { Page } from '@playwright/test'
+import type { Locator, Page } from '@playwright/test'
 import { type FakeImageApi, fakeApiKey, fakeModel } from '../fake-image-api'
 import { expect } from '../fixtures'
 import { saveSettings } from './settings-helpers'
+
+export function promptField(window: Page): Locator {
+  return window.getByLabel('Prompt', { exact: true })
+}
 
 export async function openMainView(
   window: Page,
@@ -19,7 +23,7 @@ export async function openMainView(
 }
 
 export async function generate(window: Page, prompt: string): Promise<void> {
-  await window.getByLabel('Prompt').fill(prompt)
+  await promptField(window).fill(prompt)
   await window.getByRole('button', { name: 'Generate' }).click()
   await expect(window.getByRole('img', { name: prompt })).toBeVisible()
 }

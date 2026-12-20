@@ -9,7 +9,7 @@ import {
   unreachableBaseUrl,
 } from '../fake-image-api'
 import { expect, test } from '../fixtures'
-import { generate, openMainView } from '../helpers/generation-helpers'
+import { generate, openMainView, promptField } from '../helpers/generation-helpers'
 import { imagePixels } from '../helpers/image-helpers'
 import { saveDialogOptions, saveDialogShown, stubSaveDialog } from '../helpers/save-dialog-helpers'
 import { saveSettings } from '../helpers/settings-helpers'
@@ -53,10 +53,10 @@ test('enter prompt enables generate', async ({ window }) => {
   const generate = window.getByRole('button', { name: 'Generate' })
   await expect(generate).toBeDisabled()
 
-  await window.getByLabel('Prompt').fill('   ')
+  await promptField(window).fill('   ')
   await expect(generate).toBeDisabled()
 
-  await window.getByLabel('Prompt').fill(prompt)
+  await promptField(window).fill(prompt)
   await expect(generate).toBeEnabled()
 })
 
@@ -149,15 +149,15 @@ test('running generation shows progress', async ({ window, fakeImageApi }) => {
   await openMainView(window, fakeImageApi)
   const release = fakeImageApi.holdGenerations()
 
-  await window.getByLabel('Prompt').fill(prompt)
+  await promptField(window).fill(prompt)
   await window.getByRole('button', { name: 'Generate' }).click()
 
   const progress = window.getByRole('status')
   await expect(progress).toContainText('Generating… 0 s')
   await expect(progress).toContainText('Generating… 1 s')
   await expect(window.getByRole('button', { name: 'Generate' })).toBeDisabled()
-  await window.getByLabel('Prompt').fill(otherPrompt)
-  await expect(window.getByLabel('Prompt')).toHaveValue(otherPrompt)
+  await promptField(window).fill(otherPrompt)
+  await expect(promptField(window)).toHaveValue(otherPrompt)
 
   release()
 
@@ -169,7 +169,7 @@ test('running generation shows progress', async ({ window, fakeImageApi }) => {
 
 test('ctrl+enter starts a generation', async ({ window, fakeImageApi }) => {
   await openMainView(window, fakeImageApi)
-  const promptInput = window.getByLabel('Prompt')
+  const promptInput = promptField(window)
 
   await promptInput.press('Control+Enter')
   await expect(window.getByRole('status')).toBeHidden()
@@ -192,7 +192,7 @@ test('cancel keeps the preview', async ({ window, fakeImageApi }) => {
   await generateCandidate(window, fakeImageApi)
   const release = fakeImageApi.holdGenerations()
 
-  await window.getByLabel('Prompt').fill(otherPrompt)
+  await promptField(window).fill(otherPrompt)
   await window.getByRole('button', { name: 'Generate' }).click()
   await expect(window.getByRole('status')).toBeVisible()
   await window.getByRole('button', { name: 'Cancel' }).click()
@@ -213,7 +213,7 @@ test('api error shows the banner until the next generation', async ({ window, fa
   await generateCandidate(window, fakeImageApi)
   fakeImageApi.failNextGeneration(400, 'Your request was rejected by the safety system')
 
-  await window.getByLabel('Prompt').fill(otherPrompt)
+  await promptField(window).fill(otherPrompt)
   await window.getByRole('button', { name: 'Generate' }).click()
 
   const banner = window.getByRole('alert')
@@ -245,7 +245,7 @@ test('network error shows the banner', async ({ window }) => {
 
   await window.getByRole('button', { name: 'Back' }).click()
 
-  await window.getByLabel('Prompt').fill(prompt)
+  await promptField(window).fill(prompt)
   await window.getByRole('button', { name: 'Generate' }).click()
 
   const banner = window.getByRole('alert')

@@ -2,7 +2,7 @@ import path from 'node:path'
 import type { Locator, Page } from '@playwright/test'
 import { type FakeImageApi, fixtureImagePaths } from '../fake-image-api'
 import { expect, test } from '../fixtures'
-import { generate, openMainView } from '../helpers/generation-helpers'
+import { generate, openMainView, promptField } from '../helpers/generation-helpers'
 import { imagePixels } from '../helpers/image-helpers'
 import { stubSaveDialog } from '../helpers/save-dialog-helpers'
 
@@ -54,7 +54,7 @@ test('previous and next navigate the candidates', async ({ window, fakeImageApi 
 
 test('arrow keys navigate outside text fields', async ({ window, fakeImageApi }) => {
   await generateTwoCandidates(window, fakeImageApi)
-  const promptInput = window.getByLabel('Prompt')
+  const promptInput = promptField(window)
 
   await promptInput.press('ArrowLeft')
   await expect(window.getByText('2 / 2')).toBeVisible()
@@ -94,7 +94,7 @@ test('browsing updates the prompt caption', async ({ window, fakeImageApi }) => 
 
 test('browsing leaves the prompt input unchanged', async ({ window, fakeImageApi }) => {
   await generateTwoCandidates(window, fakeImageApi)
-  const promptInput = window.getByLabel('Prompt')
+  const promptInput = promptField(window)
   await promptInput.fill('A draft prompt')
 
   await window.getByRole('button', { name: 'Previous Candidate' }).click()
@@ -105,7 +105,7 @@ test('browsing leaves the prompt input unchanged', async ({ window, fakeImageApi
 
 test('use this prompt replaces the prompt input', async ({ window, fakeImageApi }) => {
   await generateTwoCandidates(window, fakeImageApi)
-  const promptInput = window.getByLabel('Prompt')
+  const promptInput = promptField(window)
   await promptInput.fill('A draft prompt')
   await window.getByRole('button', { name: 'Previous Candidate' }).click()
 

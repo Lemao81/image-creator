@@ -1,7 +1,7 @@
 import path from 'node:path'
 import type { Page } from '@playwright/test'
 import { expect, test } from '../fixtures'
-import { generate, openMainView } from '../helpers/generation-helpers'
+import { generate, openMainView, promptField } from '../helpers/generation-helpers'
 import { imageInfo } from '../helpers/image-helpers'
 import { heightField, widthField } from '../helpers/output-size-helpers'
 import { stubSaveDialog } from '../helpers/save-dialog-helpers'
@@ -180,7 +180,7 @@ test('enlarge output size shows the upscaling warning', async ({ window, fakeIma
 
 test('invalid output size blocks generate', async ({ window, fakeImageApi }) => {
   await openMainView(window, fakeImageApi)
-  await window.getByLabel('Prompt').fill(prompt)
+  await promptField(window).fill(prompt)
 
   await widthField(window).fill('0')
   await expect(window.getByRole('button', { name: 'Generate' })).toBeDisabled()

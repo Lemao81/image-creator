@@ -1,5 +1,6 @@
 import { unreachableBaseUrl } from '../fake-image-api'
 import { expect, test } from '../fixtures'
+import { promptField } from '../helpers/generation-helpers'
 import {
   fetchLatestModels,
   modelListEntries,
@@ -23,11 +24,11 @@ test('generate with the fake provider ignores the settings', async ({ window }) 
   await window.getByRole('button', { name: 'Back' }).click()
   await expect(window.getByText('Fake Provider')).toBeVisible()
 
-  await window.getByLabel('Prompt').fill(prompt)
+  await promptField(window).fill(prompt)
   await window.getByRole('button', { name: 'Generate' }).click()
   await expect(window.getByRole('img', { name: prompt })).toBeVisible()
 
-  await window.getByLabel('Prompt').fill(otherPrompt)
+  await promptField(window).fill(otherPrompt)
   await window.getByRole('button', { name: 'Generate' }).click()
   await expect(window.getByRole('img', { name: otherPrompt })).toBeVisible()
 })
