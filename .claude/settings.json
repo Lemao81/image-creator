@@ -12,6 +12,9 @@
       "Bash(git tag *)"
     ]
   },
+  "skillOverrides": {
+    "shadcn": "off"
+  },
   "awaySummaryEnabled": false,
   "outputStyle": "Explanatory",
   "env": {
