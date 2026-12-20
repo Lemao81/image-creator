@@ -1,0 +1,12 @@
+#!/bin/sh
+awk '
+  { sub(/\r$/, "") }
+  /^# -+ >8 -+$/ { exit }
+  /^#/ { next }
+  !n && !NF { next }
+  { n++ }
+  n == 1 && length > 72 { print "commit-msg: subject over 72 characters"; code = 1 }
+  n == 2 && length { print "commit-msg: line 2 must be blank"; code = 1 }
+  n > 2 && length > 72 && !/https?:\/\/|^Co-Authored-By:/ { print "commit-msg: over 72 characters: " $0; code = 1 }
+  END { exit code }
+' "$1"
