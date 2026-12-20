@@ -2,6 +2,7 @@
 
 - Name every folder in kebab-case (`api-client/`); folders that define routes under file-based routing follow the router's conventions (`(tabs)/`).
 - Name a React component's file in PascalCase (`UserAvatar.tsx`) and every other file in kebab-case (`courses-functions.ts`). A dot marks only a suffix a tool reads: `.server` (TanStack Start), `.test`, `.db.test`, `.config`.
+- End a duration's name with its unit's abbreviation (`retryDelayMs`); React state and functions spell it out (`elapsedSeconds`).
 - Shorten an inline callback's parameter to the first letter of the last word in its name when the body is a single expression on one line. Keep the full name when the body spans multiple lines, when two parameters would collide on the same letter, when that letter is already bound in scope, or when the parameter is used as a JSX namespace.
 - When a returned promise is deliberately not awaited because it cannot reject, prefix the call with `void` (`void preloadCache()`) instead of leaving it bare or adding an empty `.catch`. A promise that can reject must be awaited or have its rejection handled.
 - Assign an awaited result to a named variable on its own line before passing it to another call: `const result = await testConnection()`, then `setConnection(result)`. Exception: `expect(await readTitle())` stays inline.
