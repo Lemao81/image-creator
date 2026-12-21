@@ -12,20 +12,21 @@ const usage = {
   output_tokens: 1056,
 }
 
-test('images response yields image and usage', () => {
+test('images response yields image and usage', async () => {
   const body = JSON.stringify({
     created: 1,
     data: [image],
     usage: { ...usage, total_tokens: 1076 },
   })
 
-  expect(parseImagesResponse(body)).toEqual({ data: [image], usage })
+  expect(await parseImagesResponse(new Response(body))).toEqual({ data: [image], usage })
 })
 
-test('null image field is accepted', () => {
+test('null image field is accepted', async () => {
   const urlImage = { b64_json: null, url: 'https://example.com/image.png' }
+  const response = await parseImagesResponse(new Response(JSON.stringify({ data: [urlImage] })))
 
-  expect(parseImagesResponse(JSON.stringify({ data: [urlImage] })).data).toEqual([urlImage])
+  expect(response.data).toEqual([urlImage])
 })
 
 test.each([
@@ -36,48 +37,53 @@ test.each([
   ['image token count', { ...usage, input_tokens_details: { text_tokens: 20 } }],
   ['output token count', { input_tokens_details: usage.input_tokens_details }],
   ['numeric token count', { ...usage, output_tokens: '1056' }],
-])('missing %s keeps the image without usage', (_missing, incompleteUsage) => {
-  const response = parseImagesResponse(JSON.stringify({ data: [image], usage: incompleteUsage }))
+])('missing %s keeps the image without usage', async (_missing, incompleteUsage) => {
+  const body = JSON.stringify({ data: [image], usage: incompleteUsage })
+  const response = await parseImagesResponse(new Response(body))
 
   expect(response.data).toEqual([image])
   expect(response.usage).toBeUndefined()
 })
 
-test('models response yields the models', () => {
+test('models response yields the models', async () => {
   const data = [
     { id: 'gpt-image-2.6-flare', shutdown_date: null },
     { id: 'gpt-image-2.6-preview', shutdown_date: '2027-03-31' },
   ]
 
-  expect(parseModelsResponse(JSON.stringify({ object: 'list', data }))).toEqual({ data })
+  const body = JSON.stringify({ object: 'list', data })
+
+  expect(await parseModelsResponse(new Response(body))).toEqual({ data })
 })
 
 test.each([
   ['web page', '<!doctype html>', 'not JSON'],
   ['missing data', '{}', 'data: expected array, received undefined'],
   ['bare list', '[]', 'expected object, received array'],
-])('%s is an unexpected response', (_name, body, problem) => {
+])('%s is an unexpected response', async (_name, body, problem) => {
   const message = `Image API sent an unexpected response: ${problem}`
 
-  expect(() => parseImagesResponse(body)).toThrow(new Error(message))
-  expect(() => parseModelsResponse(body)).toThrow(new Error(message))
+  await expect(parseImagesResponse(new Response(body))).rejects.toThrow(new Error(message))
+  await expect(parseModelsResponse(new Response(body))).rejects.toThrow(new Error(message))
 })
 
-test('malformed model names its position', () => {
+test('malformed model names its position', async () => {
   const body = JSON.stringify({ data: [{ id: 'gpt-image-2.6-flare' }, { id: 5 }] })
 
-  expect(() => parseModelsResponse(body)).toThrow('data.1.id: expected string, received number')
+  await expect(parseModelsResponse(new Response(body))).rejects.toThrow(
+    'data.1.id: expected string, received number',
+  )
 })
 
-test('error response yields its message', () => {
+test('error response yields its message', async () => {
   const body = JSON.stringify({ error: { message: 'Incorrect API key provided', code: null } })
 
-  expect(errorResponseMessage(body)).toBe('Incorrect API key provided')
+  expect(await errorResponseMessage(new Response(body))).toBe('Incorrect API key provided')
 })
 
 test.each(['', '<!doctype html>', '{}', '{"error":"failed"}', '{"error":{"message":5}}'])(
   'error body %j yields no message',
-  (body) => {
-    expect(errorResponseMessage(body)).toBeUndefined()
+  async (body) => {
+    expect(await errorResponseMessage(new Response(body))).toBeUndefined()
   },
 )

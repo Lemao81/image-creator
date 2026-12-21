@@ -34,15 +34,26 @@ function parseResponse<Parsed>(schema: z.ZodType<Parsed>, body: string): Parsed 
   return result.data
 }
 
-export function parseImagesResponse(body: string): ImagesResponse {
-  return parseResponse(imagesResponseSchema, body)
+async function readResponse<Parsed>(
+  schema: z.ZodType<Parsed>,
+  response: Response,
+): Promise<Parsed> {
+  const body = await response.text()
+
+  return parseResponse(schema, body)
 }
 
-export function parseModelsResponse(body: string): ModelsResponse {
-  return parseResponse(modelsResponseSchema, body)
+export function parseImagesResponse(response: Response): Promise<ImagesResponse> {
+  return readResponse(imagesResponseSchema, response)
 }
 
-export function errorResponseMessage(body: string): string | undefined {
+export function parseModelsResponse(response: Response): Promise<ModelsResponse> {
+  return readResponse(modelsResponseSchema, response)
+}
+
+export async function errorResponseMessage(response: Response): Promise<string | undefined> {
+  const body = await response.text().catch(() => '')
+
   try {
     return parseResponse(errorResponseSchema, body).error.message
   } catch {

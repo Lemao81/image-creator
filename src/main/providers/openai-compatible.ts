@@ -11,8 +11,7 @@ import { endpoint } from '#/utils/helpers'
 import type { OutputSize } from '~/types'
 
 async function apiError(response: Response): Promise<Error> {
-  const body = await response.text().catch(() => '')
-  const message = errorResponseMessage(body)
+  const message = await errorResponseMessage(response)
   const status = `Image API responded with status ${response.status}`
 
   return new Error(message ? `${status}: ${message}` : status)
@@ -73,8 +72,7 @@ export function createOpenAiCompatibleProvider({
       throw await apiError(response)
     }
 
-    const body = await response.text()
-    const { data, usage } = parseImagesResponse(body)
+    const { data, usage } = await parseImagesResponse(response)
     const image = await imageBytes(data[0], signal)
 
     return {
@@ -93,8 +91,7 @@ export function createOpenAiCompatibleProvider({
       throw await apiError(response)
     }
 
-    const body = await response.text()
-    const { data } = parseModelsResponse(body)
+    const { data } = await parseModelsResponse(response)
 
     return data.map((m) => ({ id: m.id, shutdownDate: m.shutdown_date ?? undefined }))
   }
