@@ -22,7 +22,7 @@ test('images response yields image and usage', async () => {
   expect(await parseImagesResponse(new Response(body))).toEqual({ data: [image], usage })
 })
 
-test('null image field is accepted', async () => {
+test('null image field keeps the image', async () => {
   const urlImage = { b64_json: null, url: 'https://example.com/image.png' }
   const response = await parseImagesResponse(new Response(JSON.stringify({ data: [urlImage] })))
 
@@ -60,7 +60,7 @@ test.each([
   ['web page', '<!doctype html>', 'not JSON'],
   ['missing data', '{}', 'data: expected array, received undefined'],
   ['bare list', '[]', 'expected object, received array'],
-])('%s is an unexpected response', async (_name, body, problem) => {
+])('%s throws an unexpected-response error', async (_name, body, problem) => {
   const message = `Image API sent an unexpected response: ${problem}`
 
   await expect(parseImagesResponse(new Response(body))).rejects.toThrow(new Error(message))
