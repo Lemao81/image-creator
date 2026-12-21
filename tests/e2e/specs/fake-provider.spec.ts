@@ -1,4 +1,5 @@
-import { otherSamplePrompt, samplePrompt, unreachableBaseUrl } from '../fake-image-api'
+import type { Page } from '@playwright/test'
+import { fakeApiKey, otherSamplePrompt, samplePrompt, unreachableBaseUrl } from '../fake-image-api'
 import { expect, test } from '../fixtures'
 import { generate, promptField } from '../helpers/generation-helpers'
 import {
@@ -10,15 +11,19 @@ import {
 
 test.use({ appArgs: ['--fake-provider'] })
 
-test('generate with the fake provider ignores the settings', async ({ window }) => {
+async function openMainViewWithUnusableSettings(window: Page): Promise<void> {
   const baseUrl = await unreachableBaseUrl()
   await saveSettings(window, {
     baseUrl,
-    apiKey: 'x',
+    apiKey: fakeApiKey,
     model: 'x',
   })
 
   await window.getByRole('button', { name: 'Back' }).click()
+}
+
+test('generate with the fake provider ignores the settings', async ({ window }) => {
+  await openMainViewWithUnusableSettings(window)
   await expect(window.getByText('Fake Provider')).toBeVisible()
 
   await promptField(window).fill(samplePrompt)
@@ -31,14 +36,7 @@ test('generate with the fake provider ignores the settings', async ({ window }) 
 })
 
 test('generate with the fake provider shows the cost estimate', async ({ window }) => {
-  const baseUrl = await unreachableBaseUrl()
-  await saveSettings(window, {
-    baseUrl,
-    apiKey: 'x',
-    model: 'x',
-  })
-
-  await window.getByRole('button', { name: 'Back' }).click()
+  await openMainViewWithUnusableSettings(window)
   await generate(window, samplePrompt)
 
   await expect(window.getByText('≈ $0.032')).toBeVisible()
