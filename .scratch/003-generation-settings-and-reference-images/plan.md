@@ -2,7 +2,7 @@
 
 ## [01 Keep the session when visiting the settings view](issues/01-keep-session-in-settings-view.md)
 
-- [ ] 1.1 Keep the Prompt, the Candidate history and the shown Candidate when visiting the settings view, with end-to-end tests
+- [x] 1.1 Keep the Prompt, the Candidate history and the shown Candidate when visiting the settings view, with end-to-end tests
 - [ ] 1.2 Carry a running Generation and its error across a visit to the settings view, with end-to-end tests
 
 ## [02 Generation quality](issues/02-generation-quality.md)

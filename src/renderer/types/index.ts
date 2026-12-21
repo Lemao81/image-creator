@@ -1,8 +1,16 @@
+import type { Dispatch, SetStateAction } from 'react'
 import type { Candidate, OutputFormat, OutputSize } from '~/types'
 
 export type CandidateHistory = {
   candidates: Candidate[]
   shown: number
+}
+
+export type SessionState = {
+  prompt: string
+  setPrompt: Dispatch<SetStateAction<string>>
+  history: CandidateHistory
+  setHistory: Dispatch<SetStateAction<CandidateHistory>>
 }
 
 export type OutputSizeInput = {

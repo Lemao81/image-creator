@@ -11,11 +11,12 @@ import { FieldGroup } from '@/components/ui/field'
 import { useOutputFormat } from '@/hooks/use-output-format'
 import { useOutputSize } from '@/hooks/use-output-size'
 import { useTransparentBackground } from '@/hooks/use-transparent-background'
-import type { CandidateHistory } from '@/types'
+import type { CandidateHistory, SessionState } from '@/types'
 import { icoSizeInput } from '@/utils/helpers'
 import type { Candidate, OutputFormat } from '~/types'
 
 type MainViewProps = {
+  session: SessionState
   onOpenSettings: () => void
 }
 
@@ -32,9 +33,8 @@ function isTextField(target: EventTarget | null): boolean {
   )
 }
 
-export function MainView({ onOpenSettings }: MainViewProps): JSX.Element {
-  const [prompt, setPrompt] = useState('')
-  const [history, setHistory] = useState<CandidateHistory>({ candidates: [], shown: 0 })
+export function MainView({ session, onOpenSettings }: MainViewProps): JSX.Element {
+  const { prompt, setPrompt, history, setHistory } = session
   const [startedAt, setStartedAt] = useState<number | null>(null)
   const [error, setError] = useState<string | null>(null)
   const runningGeneration = useRef<number | null>(null)
