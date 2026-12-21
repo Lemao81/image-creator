@@ -70,13 +70,3 @@ test('complete usage yields the token counts', () => {
     imageOutput: 1056,
   })
 })
-
-test.each([
-  ['usage', undefined],
-  ['input-token split', { input_tokens: 20, output_tokens: 1056 }],
-  ['text token count', { input_tokens_details: { image_tokens: 0 }, output_tokens: 1056 }],
-  ['image token count', { input_tokens_details: { text_tokens: 20 }, output_tokens: 1056 }],
-  ['output token count', { input_tokens_details: { text_tokens: 20, image_tokens: 0 } }],
-])('missing %s yields no token usage', (_missing, usage) => {
-  expect(tokenUsage(usage)).toBeUndefined()
-})

@@ -1,36 +1,18 @@
-import type {
-  DecryptedProviderSettings,
-  GeneratedImage,
-  ImageProvider,
-  ListedModel,
-  ResponseUsage,
-} from '#/types'
+import type { DecryptedProviderSettings, GeneratedImage, ImageProvider, ListedModel } from '#/types'
+import type { ResponseImage } from '#/types/api-types'
+import {
+  errorResponseMessage,
+  parseImagesResponse,
+  parseModelsResponse,
+} from '#/utils/api-response-helpers'
 import { tokenUsage } from '#/utils/cost-estimate-helpers'
 import { generationSize } from '#/utils/generation-size-helpers'
 import { endpoint } from '#/utils/helpers'
 import type { OutputSize } from '~/types'
 
-type ResponseImage = {
-  b64_json?: string
-  url?: string
-}
-
-type ImagesResponse = {
-  data: ResponseImage[]
-  usage?: ResponseUsage | null
-}
-
-type ModelsResponse = {
-  data: { id: string; shutdown_date?: string }[]
-}
-
-type ErrorResponse = {
-  error?: { message?: string }
-}
-
 async function apiError(response: Response): Promise<Error> {
-  const body = (await response.json().catch(() => null)) as ErrorResponse | null
-  const message = body?.error?.message
+  const body = await response.text().catch(() => '')
+  const message = errorResponseMessage(body)
   const status = `Image API responded with status ${response.status}`
 
   return new Error(message ? `${status}: ${message}` : status)
@@ -91,17 +73,18 @@ export function createOpenAiCompatibleProvider({
       throw await apiError(response)
     }
 
-    const { data, usage } = (await response.json()) as ImagesResponse
+    const body = await response.text()
+    const { data, usage } = parseImagesResponse(body)
     const image = await imageBytes(data[0], signal)
 
     return {
       image,
       model,
-      usage: tokenUsage(usage),
+      usage: usage && tokenUsage(usage),
     }
   }
 
-  async function requestModels(): Promise<Response> {
+  async function listModels(): Promise<ListedModel[]> {
     const response = await fetch(endpoint(baseUrl, '/models'), {
       headers: { Authorization: `Bearer ${apiKey}` },
     })
@@ -110,18 +93,14 @@ export function createOpenAiCompatibleProvider({
       throw await apiError(response)
     }
 
-    return response
+    const body = await response.text()
+    const { data } = parseModelsResponse(body)
+
+    return data.map((m) => ({ id: m.id, shutdownDate: m.shutdown_date ?? undefined }))
   }
 
   async function testConnection(): Promise<void> {
-    await requestModels()
-  }
-
-  async function listModels(): Promise<ListedModel[]> {
-    const response = await requestModels()
-    const { data } = (await response.json()) as ModelsResponse
-
-    return data.map((m) => ({ id: m.id, shutdownDate: m.shutdown_date }))
+    await listModels()
   }
 
   return {

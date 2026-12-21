@@ -42,6 +42,21 @@ test('test connection with a wrong key shows the error', async ({ window, fakeIm
   await expect(alert).toContainText('Incorrect API key provided')
 })
 
+test('test connection with a web page url shows the error', async ({ window, fakeImageApi }) => {
+  fakeImageApi.serveWebPage()
+  await fillSettings(window, {
+    baseUrl: fakeImageApi.baseUrl,
+    apiKey: fakeApiKey,
+    model: fakeModel,
+  })
+
+  await window.getByRole('button', { name: 'Test connection' }).click()
+
+  const alert = window.getByRole('alert')
+  await expect(alert).toContainText('Connection failed')
+  await expect(alert).toContainText('Image API sent an unexpected response: not JSON')
+})
+
 test('test connection with an unreachable url shows the error', async ({ window }) => {
   const baseUrl = await unreachableBaseUrl()
   await fillSettings(window, {

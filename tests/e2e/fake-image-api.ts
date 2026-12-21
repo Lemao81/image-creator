@@ -27,6 +27,7 @@ export type FakeImageApi = {
   holdGenerations: () => () => void
   failNextGeneration: (status: number, message: string) => void
   serveModels: (models: FakeListedModel[]) => void
+  serveWebPage: () => void
   serveTokenUsage: (usage: FakeTokenUsage) => void
   omitTokenUsage: () => void
   serveTransparentImages: () => void
@@ -106,6 +107,7 @@ export async function startFakeImageApi(): Promise<FakeImageApi> {
   let heldGenerations: Promise<void> | null = null
   let nextGenerationFailure: { status: number; message: string } | null = null
   let models = mixedModels
+  let webPage = false
   let tokenUsage: FakeTokenUsage | null = defaultTokenUsage
   let transparentImages = false
   let urlImages = false
@@ -153,6 +155,12 @@ export async function startFakeImageApi(): Promise<FakeImageApi> {
     }
 
     if (request.method === 'GET' && request.url === '/models') {
+      if (webPage) {
+        response.writeHead(200, { 'Content-Type': 'text/html' }).end('<!doctype html>')
+
+        return
+      }
+
       if (request.headers.authorization !== `Bearer ${fakeApiKey}`) {
         sendJson(response, { error: { message: 'Incorrect API key provided' } }, 401)
 
@@ -209,6 +217,9 @@ export async function startFakeImageApi(): Promise<FakeImageApi> {
     },
     serveModels: (listed) => {
       models = listed
+    },
+    serveWebPage: () => {
+      webPage = true
     },
     serveTokenUsage: (usage) => {
       tokenUsage = usage

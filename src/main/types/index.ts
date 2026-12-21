@@ -41,11 +41,6 @@ export type ListedModel = {
   shutdownDate?: string
 }
 
-export type ResponseUsage = {
-  input_tokens_details?: { text_tokens?: number; image_tokens?: number } | null
-  output_tokens?: number
-}
-
 export type TokenUsage = Record<TokenKind, number>
 
 export type TokenPrices = Record<TokenKind, number>
