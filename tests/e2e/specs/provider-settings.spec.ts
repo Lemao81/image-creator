@@ -25,7 +25,6 @@ test('back and settings buttons switch the view', async ({ window }) => {
   await expect(window.getByRole('button', { name: 'Settings' })).toBeVisible()
 
   await openSettings(window)
-  await expect(window.getByRole('heading', { name: 'Settings' })).toBeVisible()
 })
 
 test('relaunch restores the settings', async ({ window, relaunch }) => {

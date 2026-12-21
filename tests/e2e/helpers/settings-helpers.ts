@@ -50,6 +50,7 @@ export async function openModelMenu(window: Page): Promise<void> {
 
 export async function openSettings(window: Page): Promise<void> {
   await window.getByRole('button', { name: 'Settings' }).click()
+  await expect(window.getByRole('heading', { name: 'Settings' })).toBeVisible()
 }
 
 export async function fillSettings(

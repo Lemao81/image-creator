@@ -13,7 +13,12 @@ import {
   unreachableBaseUrl,
 } from '../fake-image-api'
 import { expect, test } from '../fixtures'
-import { generate, openMainView, promptField } from '../helpers/generation-helpers'
+import {
+  generate,
+  openMainView,
+  promptField,
+  startHeldGeneration,
+} from '../helpers/generation-helpers'
 import { imagePixels } from '../helpers/image-helpers'
 import { saveDialogOptions, saveDialogShown, stubSaveDialog } from '../helpers/save-dialog-helpers'
 import { saveSettings } from '../helpers/settings-helpers'
@@ -148,10 +153,7 @@ test('relaunch restores the save folder', async ({
 
 test('running generation shows progress', async ({ window, fakeImageApi }) => {
   await openMainView(window, fakeImageApi)
-  const release = fakeImageApi.holdGenerations()
-
-  await promptField(window).fill(samplePrompt)
-  await window.getByRole('button', { name: 'Generate' }).click()
+  const release = await startHeldGeneration(window, fakeImageApi, samplePrompt)
 
   const progress = window.getByRole('status')
   await expect(progress).toContainText('Generating… 0 s')
@@ -191,11 +193,8 @@ test('ctrl+enter starts a generation', async ({ window, fakeImageApi }) => {
 
 test('cancel keeps the preview', async ({ window, fakeImageApi }) => {
   await generateCandidate(window, fakeImageApi)
-  const release = fakeImageApi.holdGenerations()
+  const release = await startHeldGeneration(window, fakeImageApi, otherSamplePrompt)
 
-  await promptField(window).fill(otherSamplePrompt)
-  await window.getByRole('button', { name: 'Generate' }).click()
-  await expect(window.getByRole('status')).toBeVisible()
   await window.getByRole('button', { name: 'Cancel' }).click()
 
   await expect(window.getByRole('status')).toBeHidden()

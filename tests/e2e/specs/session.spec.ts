@@ -7,29 +7,18 @@ import {
   samplePrompt,
 } from '../fake-image-api'
 import { expect, test } from '../fixtures'
-import { generate, openMainView, promptField } from '../helpers/generation-helpers'
+import {
+  generate,
+  openMainView,
+  promptField,
+  startHeldGeneration,
+} from '../helpers/generation-helpers'
 import { openSettings, saveSettings } from '../helpers/settings-helpers'
 
 async function generateTwoCandidates(window: Page, fakeImageApi: FakeImageApi): Promise<void> {
   await openMainView(window, fakeImageApi)
   await generate(window, samplePrompt)
   await generate(window, otherSamplePrompt)
-}
-
-async function startHeldGeneration(window: Page, fakeImageApi: FakeImageApi): Promise<() => void> {
-  await openMainView(window, fakeImageApi)
-  const release = fakeImageApi.holdGenerations()
-
-  await promptField(window).fill(samplePrompt)
-  await window.getByRole('button', { name: 'Generate' }).click()
-  await expect(window.getByRole('status')).toBeVisible()
-
-  return release
-}
-
-async function openSettingsView(window: Page): Promise<void> {
-  await openSettings(window)
-  await expect(window.getByRole('heading', { name: 'Settings' })).toBeVisible()
 }
 
 async function goBack(window: Page): Promise<void> {
@@ -41,7 +30,7 @@ test('settings visit keeps the prompt', async ({ window, fakeImageApi }) => {
   await openMainView(window, fakeImageApi)
   await promptField(window).fill('A draft prompt')
 
-  await openSettingsView(window)
+  await openSettings(window)
   await goBack(window)
 
   await expect(promptField(window)).toHaveValue('A draft prompt')
@@ -52,7 +41,7 @@ test('settings visit keeps the candidate history', async ({ window, fakeImageApi
   await window.getByRole('button', { name: 'Previous Candidate' }).click()
   await expect(window.getByText('1 / 2')).toBeVisible()
 
-  await openSettingsView(window)
+  await openSettings(window)
   await goBack(window)
 
   await expect(window.getByRole('img', { name: samplePrompt })).toBeVisible()
@@ -68,7 +57,7 @@ test('arrow keys in the settings view keep the candidate', async ({ window, fake
   await window.getByRole('button', { name: 'Previous Candidate' }).click()
   await expect(window.getByText('1 / 2')).toBeVisible()
 
-  await openSettingsView(window)
+  await openSettings(window)
   await window.keyboard.press('ArrowRight')
   await goBack(window)
 
@@ -77,9 +66,10 @@ test('arrow keys in the settings view keep the candidate', async ({ window, fake
 })
 
 test('generation finishing in settings shows its candidate', async ({ window, fakeImageApi }) => {
-  const release = await startHeldGeneration(window, fakeImageApi)
+  await openMainView(window, fakeImageApi)
+  const release = await startHeldGeneration(window, fakeImageApi, samplePrompt)
 
-  await openSettingsView(window)
+  await openSettings(window)
   release()
   await goBack(window)
 
@@ -90,9 +80,10 @@ test('generation finishing in settings shows its candidate', async ({ window, fa
 
 test('generation failing in settings shows its error', async ({ window, fakeImageApi }) => {
   fakeImageApi.failNextGeneration(400, 'Your request was rejected by the safety system')
-  const release = await startHeldGeneration(window, fakeImageApi)
+  await openMainView(window, fakeImageApi)
+  const release = await startHeldGeneration(window, fakeImageApi, samplePrompt)
 
-  await openSettingsView(window)
+  await openSettings(window)
   release()
   await goBack(window)
 
@@ -103,11 +94,12 @@ test('generation failing in settings shows its error', async ({ window, fakeImag
 })
 
 test('generation running on return keeps its progress', async ({ window, fakeImageApi }) => {
-  const release = await startHeldGeneration(window, fakeImageApi)
+  await openMainView(window, fakeImageApi)
+  const release = await startHeldGeneration(window, fakeImageApi, samplePrompt)
   const progress = window.getByRole('status')
   await expect(progress).toContainText('Generating… 1 s')
 
-  await openSettingsView(window)
+  await openSettings(window)
   await goBack(window)
 
   await expect(progress).toBeVisible()
@@ -126,9 +118,10 @@ test('generation running on return keeps its progress', async ({ window, fakeIma
 })
 
 test('running generation keeps its starting model', async ({ window, fakeImageApi }) => {
-  const release = await startHeldGeneration(window, fakeImageApi)
+  await openMainView(window, fakeImageApi)
+  const release = await startHeldGeneration(window, fakeImageApi, samplePrompt)
 
-  await openSettingsView(window)
+  await openSettings(window)
   await saveSettings(window, {
     baseUrl: fakeImageApi.baseUrl,
     apiKey: fakeApiKey,
