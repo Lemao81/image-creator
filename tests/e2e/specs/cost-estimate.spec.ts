@@ -1,8 +1,6 @@
+import { otherSamplePrompt, samplePrompt } from '../fake-image-api'
 import { expect, test } from '../fixtures'
 import { generate, openMainView } from '../helpers/generation-helpers'
-
-const firstPrompt = 'A watercolour fox in a snowy forest'
-const secondPrompt = 'A pencil sketch of a lighthouse at dusk'
 
 test('generate shows the cost estimate', async ({ window, fakeImageApi }) => {
   fakeImageApi.serveTokenUsage({
@@ -12,7 +10,7 @@ test('generate shows the cost estimate', async ({ window, fakeImageApi }) => {
   })
 
   await openMainView(window, fakeImageApi)
-  await generate(window, firstPrompt)
+  await generate(window, samplePrompt)
 
   await expect(window.getByText('≈ $0.130')).toBeVisible()
 })
@@ -25,7 +23,7 @@ test('hovering shows the cost breakdown', async ({ window, fakeImageApi }) => {
   })
 
   await openMainView(window, fakeImageApi)
-  await generate(window, firstPrompt)
+  await generate(window, samplePrompt)
   await window.getByRole('button', { name: '≈ $0.130' }).hover()
 
   await expect(window.getByText('Text input: 1,200 tokens × $5 / 1M = $0.006')).toBeVisible()
@@ -42,14 +40,14 @@ test('browsing shows each cost estimate', async ({ window, fakeImageApi }) => {
     imageOutput: 1056,
   })
 
-  await generate(window, firstPrompt)
+  await generate(window, samplePrompt)
   fakeImageApi.serveTokenUsage({
     textInput: 40,
     imageInput: 0,
     imageOutput: 4160,
   })
 
-  await generate(window, secondPrompt)
+  await generate(window, otherSamplePrompt)
   await expect(window.getByText('≈ $0.125')).toBeVisible()
 
   await window.getByRole('button', { name: 'Previous Candidate' }).click()
@@ -62,14 +60,14 @@ test('missing token usage shows no cost estimate', async ({ window, fakeImageApi
   fakeImageApi.omitTokenUsage()
 
   await openMainView(window, fakeImageApi)
-  await generate(window, firstPrompt)
+  await generate(window, samplePrompt)
 
   await expect(window.getByText('No cost estimate (no token usage reported)')).toBeVisible()
 })
 
 test('unpriced model shows no cost estimate', async ({ window, fakeImageApi }) => {
   await openMainView(window, fakeImageApi, 'gpt-image-3')
-  await generate(window, firstPrompt)
+  await generate(window, samplePrompt)
 
   await expect(window.getByText('No cost estimate (no prices for gpt-image-3)')).toBeVisible()
 })

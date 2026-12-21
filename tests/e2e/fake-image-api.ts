@@ -50,6 +50,14 @@ export const wrongApiKey = 'sk-wrong'
 
 export const fakeModel = 'gpt-image-2.6-flare'
 
+export const samplePrompt = 'A watercolour fox in a snowy forest'
+
+export const samplePromptSlug = 'a-watercolour-fox-in-a-snowy-forest'
+
+export const otherSamplePrompt = 'A pencil sketch of a lighthouse at dusk'
+
+export const otherSamplePromptSlug = 'a-pencil-sketch-of-a-lighthouse-at-dusk'
+
 const defaultTokenUsage: FakeTokenUsage = {
   textInput: 20,
   imageInput: 0,

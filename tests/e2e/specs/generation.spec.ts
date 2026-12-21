@@ -6,6 +6,10 @@ import {
   fakeApiKey,
   fakeModel,
   fixtureImagePaths,
+  otherSamplePrompt,
+  otherSamplePromptSlug,
+  samplePrompt,
+  samplePromptSlug,
   unreachableBaseUrl,
 } from '../fake-image-api'
 import { expect, test } from '../fixtures'
@@ -14,27 +18,24 @@ import { imagePixels } from '../helpers/image-helpers'
 import { saveDialogOptions, saveDialogShown, stubSaveDialog } from '../helpers/save-dialog-helpers'
 import { saveSettings } from '../helpers/settings-helpers'
 
-const prompt = 'A watercolour fox in a snowy forest'
-const otherPrompt = 'A pencil sketch of a lighthouse at dusk'
-
 async function generateCandidate(
   window: Page,
   fakeImageApi: FakeImageApi,
   model = fakeModel,
 ): Promise<void> {
   await openMainView(window, fakeImageApi, model)
-  await generate(window, prompt)
+  await generate(window, samplePrompt)
 }
 
 for (const model of ['gpt-image-2.6-flare', 'gpt-image-2.6-sunburst']) {
   test(`generate with ${model} shows the preview`, async ({ window, fakeImageApi }) => {
     await generateCandidate(window, fakeImageApi, model)
 
-    const preview = window.getByRole('img', { name: prompt })
+    const preview = window.getByRole('img', { name: samplePrompt })
     await expect(preview).toHaveJSProperty('naturalWidth', 1024)
     await expect(preview).toHaveJSProperty('naturalHeight', 1024)
     expect(fakeImageApi.generationRequests).toMatchObject([
-      { authorization: `Bearer ${fakeApiKey}`, body: { model, prompt } },
+      { authorization: `Bearer ${fakeApiKey}`, body: { model, prompt: samplePrompt } },
     ])
   })
 }
@@ -43,7 +44,7 @@ test('generate with a url response shows the preview', async ({ window, fakeImag
   fakeImageApi.serveUrlImages()
   await generateCandidate(window, fakeImageApi)
 
-  const preview = window.getByRole('img', { name: prompt })
+  const preview = window.getByRole('img', { name: samplePrompt })
   await expect(preview).toHaveJSProperty('naturalWidth', 1024)
   await expect(preview).toHaveJSProperty('naturalHeight', 1024)
 })
@@ -56,7 +57,7 @@ test('enter prompt enables generate', async ({ window }) => {
   await promptField(window).fill('   ')
   await expect(generate).toBeDisabled()
 
-  await promptField(window).fill(prompt)
+  await promptField(window).fill(samplePrompt)
   await expect(generate).toBeEnabled()
 })
 
@@ -105,7 +106,7 @@ test('accept opens in the last save folder', async ({ app, window, fakeImageApi,
   const saveFolder = await mkdtemp(path.join(userDataDir, 'outputs-'))
   await stubSaveDialog(app, path.join(saveFolder, 'first.png'))
   await openMainView(window, fakeImageApi)
-  await generate(window, prompt)
+  await generate(window, samplePrompt)
   await window.getByRole('button', { name: 'Accept' }).click()
   await expect.poll(() => readdir(saveFolder)).toEqual(['first.png'])
 
@@ -115,7 +116,7 @@ test('accept opens in the last save folder', async ({ app, window, fakeImageApi,
   await expect
     .poll(() => saveDialogOptions(app))
     .toMatchObject({
-      defaultPath: path.join(saveFolder, 'a-watercolour-fox-in-a-snowy-forest.png'),
+      defaultPath: path.join(saveFolder, `${samplePromptSlug}.png`),
     })
 })
 
@@ -129,19 +130,19 @@ test('relaunch restores the save folder', async ({
   const saveFolder = await mkdtemp(path.join(userDataDir, 'outputs-'))
   await stubSaveDialog(app, path.join(saveFolder, 'first.png'))
   await openMainView(window, fakeImageApi)
-  await generate(window, prompt)
+  await generate(window, samplePrompt)
   await window.getByRole('button', { name: 'Accept' }).click()
   await expect.poll(() => readdir(saveFolder)).toEqual(['first.png'])
 
   const relaunched = await relaunch()
   await stubSaveDialog(relaunched.app, undefined)
-  await generate(relaunched.window, otherPrompt)
+  await generate(relaunched.window, otherSamplePrompt)
   await relaunched.window.getByRole('button', { name: 'Accept' }).click()
 
   await expect
     .poll(() => saveDialogOptions(relaunched.app))
     .toMatchObject({
-      defaultPath: path.join(saveFolder, 'a-pencil-sketch-of-a-lighthouse-at-dusk.png'),
+      defaultPath: path.join(saveFolder, `${otherSamplePromptSlug}.png`),
     })
 })
 
@@ -149,19 +150,19 @@ test('running generation shows progress', async ({ window, fakeImageApi }) => {
   await openMainView(window, fakeImageApi)
   const release = fakeImageApi.holdGenerations()
 
-  await promptField(window).fill(prompt)
+  await promptField(window).fill(samplePrompt)
   await window.getByRole('button', { name: 'Generate' }).click()
 
   const progress = window.getByRole('status')
   await expect(progress).toContainText('Generating… 0 s')
   await expect(progress).toContainText('Generating… 1 s')
   await expect(window.getByRole('button', { name: 'Generate' })).toBeDisabled()
-  await promptField(window).fill(otherPrompt)
-  await expect(promptField(window)).toHaveValue(otherPrompt)
+  await promptField(window).fill(otherSamplePrompt)
+  await expect(promptField(window)).toHaveValue(otherSamplePrompt)
 
   release()
 
-  await expect(window.getByRole('img', { name: prompt })).toBeVisible()
+  await expect(window.getByRole('img', { name: samplePrompt })).toBeVisible()
   await expect(progress).toBeHidden()
   await expect(window.getByRole('button', { name: 'Cancel' })).toBeHidden()
   await expect(window.getByRole('button', { name: 'Generate' })).toBeEnabled()
@@ -175,24 +176,24 @@ test('ctrl+enter starts a generation', async ({ window, fakeImageApi }) => {
   await expect(window.getByRole('status')).toBeHidden()
 
   const release = fakeImageApi.holdGenerations()
-  await promptInput.fill(prompt)
+  await promptInput.fill(samplePrompt)
   await promptInput.press('Control+Enter')
 
   await expect(window.getByRole('status')).toBeVisible()
-  await expect(promptInput).toHaveValue(prompt)
+  await expect(promptInput).toHaveValue(samplePrompt)
   await promptInput.press('Control+Enter')
 
   release()
 
-  await expect(window.getByRole('img', { name: prompt })).toBeVisible()
-  expect(fakeImageApi.generationRequests).toMatchObject([{ body: { prompt } }])
+  await expect(window.getByRole('img', { name: samplePrompt })).toBeVisible()
+  expect(fakeImageApi.generationRequests).toMatchObject([{ body: { prompt: samplePrompt } }])
 })
 
 test('cancel keeps the preview', async ({ window, fakeImageApi }) => {
   await generateCandidate(window, fakeImageApi)
   const release = fakeImageApi.holdGenerations()
 
-  await promptField(window).fill(otherPrompt)
+  await promptField(window).fill(otherSamplePrompt)
   await window.getByRole('button', { name: 'Generate' }).click()
   await expect(window.getByRole('status')).toBeVisible()
   await window.getByRole('button', { name: 'Cancel' }).click()
@@ -201,26 +202,26 @@ test('cancel keeps the preview', async ({ window, fakeImageApi }) => {
   await expect(window.getByRole('button', { name: 'Generate' })).toBeEnabled()
   await expect
     .poll(() => fakeImageApi.abortedGenerationRequests)
-    .toMatchObject([{ body: { prompt: otherPrompt } }])
+    .toMatchObject([{ body: { prompt: otherSamplePrompt } }])
 
   release()
 
-  await expect(window.getByRole('img', { name: prompt })).toBeVisible()
-  await expect(window.getByRole('img', { name: otherPrompt })).toBeHidden()
+  await expect(window.getByRole('img', { name: samplePrompt })).toBeVisible()
+  await expect(window.getByRole('img', { name: otherSamplePrompt })).toBeHidden()
 })
 
 test('api error shows the banner until the next generation', async ({ window, fakeImageApi }) => {
   await generateCandidate(window, fakeImageApi)
   fakeImageApi.failNextGeneration(400, 'Your request was rejected by the safety system')
 
-  await promptField(window).fill(otherPrompt)
+  await promptField(window).fill(otherSamplePrompt)
   await window.getByRole('button', { name: 'Generate' }).click()
 
   const banner = window.getByRole('alert')
   await expect(banner).toContainText('Generation failed')
   await expect(banner).toContainText('400')
   await expect(banner).toContainText('Your request was rejected by the safety system')
-  await expect(window.getByRole('img', { name: prompt })).toBeVisible()
+  await expect(window.getByRole('img', { name: samplePrompt })).toBeVisible()
   await expect(window.getByRole('button', { name: 'Generate' })).toBeEnabled()
 
   const release = fakeImageApi.holdGenerations()
@@ -231,7 +232,7 @@ test('api error shows the banner until the next generation', async ({ window, fa
 
   release()
 
-  await expect(window.getByRole('img', { name: otherPrompt })).toBeVisible()
+  await expect(window.getByRole('img', { name: otherSamplePrompt })).toBeVisible()
   await expect(banner).toBeHidden()
 })
 
@@ -245,7 +246,7 @@ test('network error shows the banner', async ({ window }) => {
 
   await window.getByRole('button', { name: 'Back' }).click()
 
-  await promptField(window).fill(prompt)
+  await promptField(window).fill(samplePrompt)
   await window.getByRole('button', { name: 'Generate' }).click()
 
   const banner = window.getByRole('alert')

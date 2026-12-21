@@ -1,14 +1,12 @@
 import path from 'node:path'
 import type { Locator, Page } from '@playwright/test'
+import { samplePrompt, samplePromptSlug } from '../fake-image-api'
 import { expect, test } from '../fixtures'
 import { generate, openMainView } from '../helpers/generation-helpers'
 import { icoEntries, imageInfo, pixelAt } from '../helpers/image-helpers'
 import { heightField, widthField } from '../helpers/output-size-helpers'
 import { saveDialogOptions, stubSaveDialog } from '../helpers/save-dialog-helpers'
 import { storedSetting } from '../helpers/settings-helpers'
-
-const prompt = 'A watercolour fox in a snowy forest'
-const slug = 'a-watercolour-fox-in-a-snowy-forest'
 
 function formatField(window: Page): Locator {
   return window.getByRole('combobox', { name: 'Output format' })
@@ -38,7 +36,7 @@ for (const [label, format, extension] of [
     const filePath = path.join(userDataDir, `accepted.${extension}`)
     await stubSaveDialog(app, filePath)
     await openMainView(window, fakeImageApi)
-    await generate(window, prompt)
+    await generate(window, samplePrompt)
     await chooseFormat(window, label)
 
     await window.getByRole('button', { name: 'Accept' }).click()
@@ -52,7 +50,7 @@ for (const [label, format, extension] of [
       })
 
     expect(await saveDialogOptions(app)).toMatchObject({
-      defaultPath: `${slug}.${extension}`,
+      defaultPath: `${samplePromptSlug}.${extension}`,
       filters: [{ extensions: [extension] }],
     })
   })
@@ -63,7 +61,7 @@ test('accept as jpeg flattens transparency', async ({ app, window, fakeImageApi,
   await stubSaveDialog(app, filePath)
   fakeImageApi.serveTransparentImages()
   await openMainView(window, fakeImageApi)
-  await generate(window, prompt)
+  await generate(window, samplePrompt)
   await chooseFormat(window, 'JPEG')
 
   await window.getByRole('button', { name: 'Accept' }).click()
@@ -79,7 +77,7 @@ test('accept as jpeg flattens transparency', async ({ app, window, fakeImageApi,
 test('choose jpeg for a transparent candidate shows the hint', async ({ window, fakeImageApi }) => {
   const hint = window.getByText('JPEG has no transparency')
   await openMainView(window, fakeImageApi)
-  await generate(window, prompt)
+  await generate(window, samplePrompt)
   await chooseFormat(window, 'JPEG')
   await expect(hint).toBeHidden()
 
@@ -92,7 +90,7 @@ test('choose jpeg for a transparent candidate shows the hint', async ({ window, 
 
   await chooseFormat(window, 'JPEG')
   await window.keyboard.press('ArrowLeft')
-  await expect(window.getByRole('img', { name: prompt })).toBeVisible()
+  await expect(window.getByRole('img', { name: samplePrompt })).toBeVisible()
   await expect(hint).toBeHidden()
 })
 
@@ -136,7 +134,7 @@ test('choose ico locks the height', async ({ window, fakeImageApi }) => {
 
 test('enter width above the ico limit blocks accept', async ({ window, fakeImageApi }) => {
   await openMainView(window, fakeImageApi)
-  await generate(window, prompt)
+  await generate(window, samplePrompt)
   await chooseFormat(window, 'ICO')
 
   await widthField(window).fill('257')
@@ -160,7 +158,7 @@ for (const [width, sizes] of [
     const filePath = path.join(userDataDir, 'accepted.ico')
     await stubSaveDialog(app, filePath)
     await openMainView(window, fakeImageApi)
-    await generate(window, prompt)
+    await generate(window, samplePrompt)
     await chooseFormat(window, 'ICO')
     await widthField(window).fill(width)
 
@@ -178,7 +176,7 @@ for (const [width, sizes] of [
       )
 
     expect(await saveDialogOptions(app)).toMatchObject({
-      defaultPath: `${slug}.ico`,
+      defaultPath: `${samplePromptSlug}.ico`,
       filters: [{ extensions: ['ico'] }],
     })
   })

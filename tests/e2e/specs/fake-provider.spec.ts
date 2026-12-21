@@ -1,4 +1,4 @@
-import { unreachableBaseUrl } from '../fake-image-api'
+import { otherSamplePrompt, samplePrompt, unreachableBaseUrl } from '../fake-image-api'
 import { expect, test } from '../fixtures'
 import { generate, promptField } from '../helpers/generation-helpers'
 import {
@@ -7,9 +7,6 @@ import {
   modelListFetchHint,
   saveSettings,
 } from '../helpers/settings-helpers'
-
-const prompt = 'A watercolour fox in a snowy forest'
-const otherPrompt = 'A pencil sketch of a lighthouse at dusk'
 
 test.use({ appArgs: ['--fake-provider'] })
 
@@ -24,13 +21,13 @@ test('generate with the fake provider ignores the settings', async ({ window }) 
   await window.getByRole('button', { name: 'Back' }).click()
   await expect(window.getByText('Fake Provider')).toBeVisible()
 
-  await promptField(window).fill(prompt)
+  await promptField(window).fill(samplePrompt)
   await window.getByRole('button', { name: 'Generate' }).click()
-  await expect(window.getByRole('img', { name: prompt })).toBeVisible()
+  await expect(window.getByRole('img', { name: samplePrompt })).toBeVisible()
 
-  await promptField(window).fill(otherPrompt)
+  await promptField(window).fill(otherSamplePrompt)
   await window.getByRole('button', { name: 'Generate' }).click()
-  await expect(window.getByRole('img', { name: otherPrompt })).toBeVisible()
+  await expect(window.getByRole('img', { name: otherSamplePrompt })).toBeVisible()
 })
 
 test('generate with the fake provider shows the cost estimate', async ({ window }) => {
@@ -42,7 +39,7 @@ test('generate with the fake provider shows the cost estimate', async ({ window 
   })
 
   await window.getByRole('button', { name: 'Back' }).click()
-  await generate(window, prompt)
+  await generate(window, samplePrompt)
 
   await expect(window.getByText('≈ $0.032')).toBeVisible()
 })

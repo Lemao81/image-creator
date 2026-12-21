@@ -1,5 +1,6 @@
 import path from 'node:path'
 import type { Page } from '@playwright/test'
+import { samplePrompt } from '../fake-image-api'
 import { expect, test } from '../fixtures'
 import { generate, openMainView, promptField } from '../helpers/generation-helpers'
 import { imageInfo } from '../helpers/image-helpers'
@@ -7,11 +8,10 @@ import { heightField, widthField } from '../helpers/output-size-helpers'
 import { stubSaveDialog } from '../helpers/save-dialog-helpers'
 import { storedSetting } from '../helpers/settings-helpers'
 
-const prompt = 'A watercolour fox in a snowy forest'
 const sizeError = 'Enter a whole number from 1 to 4096'
 
 async function previewAspectRatio(window: Page): Promise<number | null> {
-  const box = await window.getByRole('img', { name: prompt }).boundingBox()
+  const box = await window.getByRole('img', { name: samplePrompt }).boundingBox()
 
   return box && box.width / box.height
 }
@@ -77,7 +77,7 @@ test('enter width sets height', async ({ window, fakeImageApi }) => {
 for (const value of ['0', '4097', '12.5', 'abc', '']) {
   test(`invalid output size "${value}" blocks accept`, async ({ window, fakeImageApi }) => {
     await openMainView(window, fakeImageApi)
-    await generate(window, prompt)
+    await generate(window, samplePrompt)
 
     await heightField(window).fill(value)
     await expect(heightField(window)).toHaveAttribute('aria-invalid', 'true')
@@ -111,7 +111,7 @@ for (const [model, width, height, size] of [
     await widthField(window).fill(width)
     await heightField(window).fill(height)
 
-    await generate(window, prompt)
+    await generate(window, samplePrompt)
 
     expect(fakeImageApi.generationRequests).toMatchObject([{ body: { model, size } }])
   })
@@ -133,7 +133,7 @@ for (const [width, height] of [
     const filePath = path.join(userDataDir, 'accepted.png')
     await stubSaveDialog(app, filePath)
     await openMainView(window, fakeImageApi)
-    await generate(window, prompt)
+    await generate(window, samplePrompt)
     await widthField(window).fill(width)
     await heightField(window).fill(height)
 
@@ -151,7 +151,7 @@ for (const [width, height] of [
 
 test('change output size crops the preview', async ({ window, fakeImageApi }) => {
   await openMainView(window, fakeImageApi)
-  await generate(window, prompt)
+  await generate(window, samplePrompt)
   await expect.poll(() => previewAspectRatio(window)).toBeCloseTo(1)
 
   await widthField(window).fill('512')
@@ -165,7 +165,7 @@ test('change output size crops the preview', async ({ window, fakeImageApi }) =>
 test('enlarge output size shows the upscaling warning', async ({ window, fakeImageApi }) => {
   const warning = window.getByText('Output will be upscaled')
   await openMainView(window, fakeImageApi)
-  await generate(window, prompt)
+  await generate(window, samplePrompt)
   await expect(warning).toBeHidden()
 
   await heightField(window).fill('1100')
@@ -180,7 +180,7 @@ test('enlarge output size shows the upscaling warning', async ({ window, fakeIma
 
 test('invalid output size blocks generate', async ({ window, fakeImageApi }) => {
   await openMainView(window, fakeImageApi)
-  await promptField(window).fill(prompt)
+  await promptField(window).fill(samplePrompt)
 
   await widthField(window).fill('0')
   await expect(window.getByRole('button', { name: 'Generate' })).toBeDisabled()
