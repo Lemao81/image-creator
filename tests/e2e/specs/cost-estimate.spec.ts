@@ -57,3 +57,19 @@ test('browsing shows each cost estimate', async ({ window, fakeImageApi }) => {
   await expect(window.getByText('≈ $0.032')).toBeVisible()
   await expect(window.getByText('≈ $0.125')).toBeHidden()
 })
+
+test('missing token usage shows no cost estimate', async ({ window, fakeImageApi }) => {
+  fakeImageApi.omitTokenUsage()
+
+  await openMainView(window, fakeImageApi)
+  await generate(window, firstPrompt)
+
+  await expect(window.getByText('No cost estimate (no token usage reported)')).toBeVisible()
+})
+
+test('unpriced model shows no cost estimate', async ({ window, fakeImageApi }) => {
+  await openMainView(window, fakeImageApi, 'gpt-image-3')
+  await generate(window, firstPrompt)
+
+  await expect(window.getByText('No cost estimate (no prices for gpt-image-3)')).toBeVisible()
+})

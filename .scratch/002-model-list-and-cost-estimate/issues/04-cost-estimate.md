@@ -11,7 +11,7 @@
 - [x] The Cost estimate is computed in the main process when the Generation finishes, with the model it was sent with, and the Candidate keeps it, or the reason it has none, for as long as it is in the Candidate history.
 - [x] The caption shows "≈ $X.XXX" with three decimals, "< $0.001" for totals above zero but below $0.0005, and "≈ $0.000" for zero.
 - [x] A tooltip on the Cost estimate shows text input, image input and image output tokens, each with its price per million and amount, and "Prices as of 2026-12-01".
-- [ ] Without token usage the caption shows "No cost estimate (no token usage reported)"; for a model without Model prices it shows "No cost estimate (no prices for <model>)".
+- [x] Without token usage the caption shows "No cost estimate (no token usage reported)"; for a model without Model prices it shows "No cost estimate (no prices for <model>)".
 - [x] Cancelled and failed Generations add no Candidate and so show no Cost estimate.
 - [ ] The Fake Provider reports fixed token usage priced as gpt-image-2.6-flare.
 - [x] Vitest unit tests cover the token × price sum, a model without Model prices and missing usage.

@@ -1,4 +1,4 @@
-import type { TokenCost, TokenKind } from '~/types'
+import type { MissingCostEstimate, TokenCost, TokenKind } from '~/types'
 
 const tokenKindLabels: Record<TokenKind, string> = {
   textInput: 'Text input',
@@ -30,4 +30,13 @@ export function formatTokenCost(kind: TokenKind, cost: TokenCost): string {
   const tokens = cost.tokens.toLocaleString('en-US')
 
   return `${tokenKindLabels[kind]}: ${tokens} tokens × $${cost.pricePerMillion} / 1M = ${formatAmount(cost.amount)}`
+}
+
+export function formatMissingCostEstimate(missing: MissingCostEstimate): string {
+  const reason =
+    missing.reason === 'no-token-usage'
+      ? 'no token usage reported'
+      : `no prices for ${missing.model}`
+
+  return `No cost estimate (${reason})`
 }

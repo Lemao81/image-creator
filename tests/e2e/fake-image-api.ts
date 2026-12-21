@@ -28,6 +28,7 @@ export type FakeImageApi = {
   failNextGeneration: (status: number, message: string) => void
   serveModels: (models: FakeListedModel[]) => void
   serveTokenUsage: (usage: FakeTokenUsage) => void
+  omitTokenUsage: () => void
   serveTransparentImages: () => void
   serveUrlImages: () => void
   stop: () => Promise<void>
@@ -97,7 +98,7 @@ export async function startFakeImageApi(): Promise<FakeImageApi> {
   let heldGenerations: Promise<void> | null = null
   let nextGenerationFailure: { status: number; message: string } | null = null
   let models = mixedModels
-  let tokenUsage = defaultTokenUsage
+  let tokenUsage: FakeTokenUsage | null = defaultTokenUsage
   let transparentImages = false
   let urlImages = false
 
@@ -137,7 +138,7 @@ export async function startFakeImageApi(): Promise<FakeImageApi> {
       sendJson(response, {
         created: Math.floor(Date.now() / 1000),
         data: [image],
-        usage: responseUsage(tokenUsage),
+        ...(tokenUsage && { usage: responseUsage(tokenUsage) }),
       })
 
       return
@@ -203,6 +204,9 @@ export async function startFakeImageApi(): Promise<FakeImageApi> {
     },
     serveTokenUsage: (usage) => {
       tokenUsage = usage
+    },
+    omitTokenUsage: () => {
+      tokenUsage = null
     },
     serveTransparentImages: () => {
       transparentImages = true

@@ -1,5 +1,9 @@
 import { expect, test } from 'vitest'
-import { formatCostTotal, formatTokenCost } from './cost-estimate-helpers'
+import {
+  formatCostTotal,
+  formatMissingCostEstimate,
+  formatTokenCost,
+} from './cost-estimate-helpers'
 
 for (const [name, total, text] of [
   ['total rounds to three decimals', 0.0417, '≈ $0.042'],
@@ -31,4 +35,20 @@ test('tiny token cost shows less than', () => {
   }
 
   expect(formatTokenCost('textInput', cost)).toBe('Text input: 20 tokens × $5 / 1M = < $0.001')
+})
+
+test('missing token usage names the reason', () => {
+  expect(formatMissingCostEstimate({ ok: false, reason: 'no-token-usage' })).toBe(
+    'No cost estimate (no token usage reported)',
+  )
+})
+
+test('missing prices name the model', () => {
+  const missing = {
+    ok: false,
+    reason: 'no-model-prices',
+    model: 'gpt-image-3',
+  } as const
+
+  expect(formatMissingCostEstimate(missing)).toBe('No cost estimate (no prices for gpt-image-3)')
 })

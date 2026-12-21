@@ -42,10 +42,11 @@ export type CostEstimate = {
   pricesCheckedOn: string
 }
 
-export type CostEstimateResult =
-  | { ok: true; estimate: CostEstimate }
+export type MissingCostEstimate =
   | { ok: false; reason: 'no-token-usage' }
   | { ok: false; reason: 'no-model-prices'; model: string }
+
+export type CostEstimateResult = { ok: true; estimate: CostEstimate } | MissingCostEstimate
 
 export type Candidate = {
   image: Uint8Array<ArrayBuffer>
