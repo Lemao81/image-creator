@@ -7,22 +7,22 @@ export function useGeneration(
 ): GenerationState {
   const [startedAt, setStartedAt] = useState<number | null>(null)
   const [error, setError] = useState<string | null>(null)
-  const runningGeneration = useRef<number | null>(null)
+  const runningStartTime = useRef<number | null>(null)
 
   async function generate(
     prompt: string,
     outputSize: OutputSize,
     transparentBackground: boolean,
   ): Promise<void> {
-    const generation = Date.now()
-    runningGeneration.current = generation
-    setStartedAt(generation)
+    const startTime = Date.now()
+    runningStartTime.current = startTime
+    setStartedAt(startTime)
     setError(null)
 
     try {
       const result = await window.bridge.generate(prompt, outputSize, transparentBackground)
 
-      if (runningGeneration.current !== generation) {
+      if (runningStartTime.current !== startTime) {
         return
       }
 
@@ -36,15 +36,15 @@ export function useGeneration(
         setError(result.message)
       }
     } finally {
-      if (runningGeneration.current === generation) {
-        runningGeneration.current = null
+      if (runningStartTime.current === startTime) {
+        runningStartTime.current = null
         setStartedAt(null)
       }
     }
   }
 
   async function cancel(): Promise<void> {
-    runningGeneration.current = null
+    runningStartTime.current = null
     setStartedAt(null)
     await window.bridge.cancelGeneration()
   }
