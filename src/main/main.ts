@@ -2,6 +2,7 @@ import { mkdirSync } from 'node:fs'
 import path from 'node:path'
 import { app, BrowserWindow, type Rectangle, screen } from 'electron'
 import started from 'electron-squirrel-startup'
+import { windowBoundsSaveDelayMs } from './constants'
 import { loadWindowBounds, storeWindowBounds } from './ipc-handlers/settings-store'
 import { registerIpcHandlers } from './register-ipc-handlers'
 import { fitWindowBounds, startingWindowBounds } from './utils/window-bounds-helpers'
@@ -40,12 +41,29 @@ async function initialWindowBounds(): Promise<Rectangle> {
   return startingWindowBounds(screen.getPrimaryDisplay())
 }
 
-async function saveBoundsAndClose(window: BrowserWindow): Promise<void> {
+async function saveBounds(window: BrowserWindow): Promise<void> {
   try {
     await storeWindowBounds(window.getNormalBounds())
   } catch (error) {
     console.error(error)
   }
+}
+
+function saveBoundsAfterChanges(window: BrowserWindow): void {
+  let timer: NodeJS.Timeout | undefined
+
+  function scheduleSave(): void {
+    clearTimeout(timer)
+    timer = setTimeout(() => void saveBounds(window), windowBoundsSaveDelayMs)
+  }
+
+  window.on('move', scheduleSave)
+  window.on('resize', scheduleSave)
+  window.once('closed', () => clearTimeout(timer))
+}
+
+async function saveBoundsAndClose(window: BrowserWindow): Promise<void> {
+  await saveBounds(window)
 
   if (!window.isDestroyed()) {
     window.close()
@@ -64,6 +82,7 @@ async function createMainWindow(): Promise<void> {
     },
   })
 
+  saveBoundsAfterChanges(mainWindow)
   mainWindow.once('close', (event) => {
     event.preventDefault()
     void saveBoundsAndClose(mainWindow)

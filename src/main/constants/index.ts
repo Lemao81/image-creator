@@ -6,6 +6,8 @@ export const startingWindowSize: Size = { width: 1200, height: 1200 }
 
 export const ultrawideMinAspectRatio = 2
 
+export const windowBoundsSaveDelayMs = 500
+
 export const customSizeModels = ['gpt-image-2.6-sunburst', 'gpt-image-2.6-flare']
 
 export const customSizeRules: CustomSizeRules = {
