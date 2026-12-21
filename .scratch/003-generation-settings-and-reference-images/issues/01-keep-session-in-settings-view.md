@@ -4,17 +4,17 @@
 
 **Blocked by:** None (can start immediately)
 
-**Status:** ready-for-agent
+**Status:** resolved
 
 - [x] The Prompt is unchanged after opening the settings view and going back.
 - [x] The Candidate history and the shown Candidate, also when it is not the newest, are unchanged after opening the settings view and going back.
-- [ ] A Generation that finishes while the settings view is open adds its Candidate, which is shown on return.
-- [ ] A Generation that fails while the settings view is open shows its error on return.
-- [ ] A Generation still running on return shows the elapsed time since its start and can be cancelled.
-- [ ] A running Generation keeps the model it started with when another model is saved meanwhile; the next Generation uses the saved one.
+- [x] A Generation that finishes while the settings view is open adds its Candidate, which is shown on return.
+- [x] A Generation that fails while the settings view is open shows its error on return.
+- [x] A Generation still running on return shows the elapsed time since its start and can be cancelled.
+- [x] A running Generation keeps the model it started with when another model is saved meanwhile; the next Generation uses the saved one.
 - [x] Arrow keys pressed in the settings view leave the shown Candidate unchanged.
 - [x] The Prompt and the Candidate history still end with the app.
-- [ ] End-to-end tests cover each of the behaviours above that a visit to the settings view affects.
+- [x] End-to-end tests cover each of the behaviours above that a visit to the settings view affects.
 
 ## Steps
 

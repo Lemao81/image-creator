@@ -1,4 +1,4 @@
-import { type JSX, useEffect, useRef, useState } from 'react'
+import { type JSX, useEffect } from 'react'
 import { CandidateViewer } from '@/components/CandidateViewer'
 import { MainHeader } from '@/components/MainHeader'
 import { MessageAlert } from '@/components/MessageAlert'
@@ -34,10 +34,7 @@ function isTextField(target: EventTarget | null): boolean {
 }
 
 export function MainView({ session, onOpenSettings }: MainViewProps): JSX.Element {
-  const { prompt, setPrompt, history, setHistory } = session
-  const [startedAt, setStartedAt] = useState<number | null>(null)
-  const [error, setError] = useState<string | null>(null)
-  const runningGeneration = useRef<number | null>(null)
+  const { prompt, setPrompt, history, setHistory, generation } = session
   const outputFormat = useOutputFormat()
   const outputSize = useOutputSize(outputFormat.format)
   const transparentBackground = useTransparentBackground()
@@ -62,40 +59,12 @@ export function MainView({ session, onOpenSettings }: MainViewProps): JSX.Elemen
   }, [])
 
   async function handleGenerate(generationPrompt: string): Promise<void> {
-    if (!outputSize.size) {
-      return
-    }
-
-    const generation = Date.now()
-    runningGeneration.current = generation
-    setStartedAt(generation)
-    setError(null)
-
-    try {
-      const result = await window.bridge.generate(
+    if (outputSize.size) {
+      await generation.generate(
         generationPrompt,
         outputSize.size,
         transparentBackground.enabled ?? false,
       )
-
-      if (runningGeneration.current !== generation) {
-        return
-      }
-
-      if (result.ok) {
-        const { candidate: generated } = result
-        setHistory((current) => ({
-          candidates: [...current.candidates, generated],
-          shown: current.candidates.length,
-        }))
-      } else {
-        setError(result.message)
-      }
-    } finally {
-      if (runningGeneration.current === generation) {
-        runningGeneration.current = null
-        setStartedAt(null)
-      }
     }
   }
 
@@ -112,23 +81,17 @@ export function MainView({ session, onOpenSettings }: MainViewProps): JSX.Elemen
     }
   }
 
-  async function handleCancel(): Promise<void> {
-    runningGeneration.current = null
-    setStartedAt(null)
-    await window.bridge.cancelGeneration()
-  }
-
   return (
     <main className="flex flex-col">
       <MainHeader onOpenSettings={onOpenSettings} />
       <div className="flex flex-col gap-6 px-6 py-4">
         <PromptForm
           prompt={prompt}
-          startedAt={startedAt}
+          startedAt={generation.startedAt}
           hasOutputSize={outputSize.size !== null}
           onPromptChange={setPrompt}
           onGenerate={handleGenerate}
-          onCancel={handleCancel}
+          onCancel={generation.cancel}
         />
         <FieldGroup className="flex-row flex-wrap items-start">
           {outputSize.input && (
@@ -148,9 +111,9 @@ export function MainView({ session, onOpenSettings }: MainViewProps): JSX.Elemen
             />
           )}
         </FieldGroup>
-        {error && (
+        {generation.error && (
           <MessageAlert kind="error" title="Generation failed">
-            {error}
+            {generation.error}
           </MessageAlert>
         )}
         {candidate ? (

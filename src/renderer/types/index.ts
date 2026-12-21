@@ -6,11 +6,23 @@ export type CandidateHistory = {
   shown: number
 }
 
+export type GenerationState = {
+  startedAt: number | null
+  error: string | null
+  generate: (
+    prompt: string,
+    outputSize: OutputSize,
+    transparentBackground: boolean,
+  ) => Promise<void>
+  cancel: () => Promise<void>
+}
+
 export type SessionState = {
   prompt: string
   setPrompt: Dispatch<SetStateAction<string>>
   history: CandidateHistory
   setHistory: Dispatch<SetStateAction<CandidateHistory>>
+  generation: GenerationState
 }
 
 export type OutputSizeInput = {
