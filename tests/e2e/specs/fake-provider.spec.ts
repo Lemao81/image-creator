@@ -1,6 +1,6 @@
 import { unreachableBaseUrl } from '../fake-image-api'
 import { expect, test } from '../fixtures'
-import { promptField } from '../helpers/generation-helpers'
+import { generate, promptField } from '../helpers/generation-helpers'
 import {
   fetchLatestModels,
   modelListEntries,
@@ -31,6 +31,20 @@ test('generate with the fake provider ignores the settings', async ({ window }) 
   await promptField(window).fill(otherPrompt)
   await window.getByRole('button', { name: 'Generate' }).click()
   await expect(window.getByRole('img', { name: otherPrompt })).toBeVisible()
+})
+
+test('generate with the fake provider shows the cost estimate', async ({ window }) => {
+  const baseUrl = await unreachableBaseUrl()
+  await saveSettings(window, {
+    baseUrl,
+    apiKey: 'x',
+    model: 'x',
+  })
+
+  await window.getByRole('button', { name: 'Back' }).click()
+  await generate(window, prompt)
+
+  await expect(window.getByText('≈ $0.032')).toBeVisible()
 })
 
 test('test connection with the fake provider always works', async ({ window }) => {

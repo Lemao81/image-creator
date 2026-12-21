@@ -22,4 +22,4 @@
 - [x] 4.2 Show the Cost estimate in the Candidate caption for Generations that report token usage, with end-to-end tests
 - [x] 4.3 Show the Cost estimate's breakdown and price date in a tooltip, with end-to-end tests
 - [x] 4.4 Show "No cost estimate" with its reason, with end-to-end tests
-- [ ] 4.5 Report fixed token usage from the Fake Provider, with an end-to-end test
+- [x] 4.5 Report fixed token usage from the Fake Provider, with an end-to-end test
