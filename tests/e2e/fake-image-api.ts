@@ -24,6 +24,7 @@ export type FakeImageApi = {
   baseUrl: string
   generationRequests: GenerationRequest[]
   abortedGenerationRequests: GenerationRequest[]
+  answeredGenerationRequests: GenerationRequest[]
   holdGenerations: () => () => void
   failNextGeneration: (status: number, message: string) => void
   serveModels: (models: FakeListedModel[]) => void
@@ -104,6 +105,7 @@ export async function startFakeImageApi(): Promise<FakeImageApi> {
   const fixtureImages = await Promise.all(fixtureImagePaths.map((p) => readFile(p)))
   const generationRequests: GenerationRequest[] = []
   const abortedGenerationRequests: GenerationRequest[] = []
+  const answeredGenerationRequests: GenerationRequest[] = []
   let heldGenerations: Promise<void> | null = null
   let nextGenerationFailure: { status: number; message: string } | null = null
   let models = mixedModels
@@ -127,6 +129,8 @@ export async function startFakeImageApi(): Promise<FakeImageApi> {
           abortedGenerationRequests.push(generationRequest)
         }
       })
+
+      response.on('finish', () => answeredGenerationRequests.push(generationRequest))
 
       await heldGenerations
       if (response.destroyed) {
@@ -201,6 +205,7 @@ export async function startFakeImageApi(): Promise<FakeImageApi> {
     baseUrl,
     generationRequests,
     abortedGenerationRequests,
+    answeredGenerationRequests,
     holdGenerations: () => {
       let release: (() => void) | undefined
       heldGenerations = new Promise((resolve) => {

@@ -71,6 +71,7 @@ test('generation finishing in settings shows its candidate', async ({ window, fa
 
   await openSettings(window)
   release()
+  await expect.poll(() => fakeImageApi.answeredGenerationRequests).toHaveLength(1)
   await goBack(window)
 
   await expect(window.getByRole('img', { name: samplePrompt })).toBeVisible()
@@ -85,6 +86,7 @@ test('generation failing in settings shows its error', async ({ window, fakeImag
 
   await openSettings(window)
   release()
+  await expect.poll(() => fakeImageApi.answeredGenerationRequests).toHaveLength(1)
   await goBack(window)
 
   const banner = window.getByRole('alert')
