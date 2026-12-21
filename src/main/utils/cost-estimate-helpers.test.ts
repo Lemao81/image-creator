@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest'
-import { estimateCost } from '#/utils/cost-estimate-helpers'
+import { estimateCost, tokenUsage } from '#/utils/cost-estimate-helpers'
 
 test.each(['gpt-image-2.6-sunburst', 'gpt-image-2.6-flare'])(
   '%s usage adds up to the Cost estimate',
@@ -57,3 +57,26 @@ test.each(['gpt-image-2.6-flare', 'gateway-image-1'])(
     expect(estimateCost(model, undefined)).toEqual({ ok: false, reason: 'no-token-usage' })
   },
 )
+
+test('complete usage yields the token counts', () => {
+  const usage = {
+    input_tokens_details: { text_tokens: 20, image_tokens: 0 },
+    output_tokens: 1056,
+  }
+
+  expect(tokenUsage(usage)).toEqual({
+    textInput: 20,
+    imageInput: 0,
+    imageOutput: 1056,
+  })
+})
+
+test.each([
+  ['usage', undefined],
+  ['input-token split', { input_tokens: 20, output_tokens: 1056 }],
+  ['text token count', { input_tokens_details: { image_tokens: 0 }, output_tokens: 1056 }],
+  ['image token count', { input_tokens_details: { text_tokens: 20 }, output_tokens: 1056 }],
+  ['output token count', { input_tokens_details: { text_tokens: 20, image_tokens: 0 } }],
+])('missing %s yields no token usage', (_missing, usage) => {
+  expect(tokenUsage(usage)).toBeUndefined()
+})

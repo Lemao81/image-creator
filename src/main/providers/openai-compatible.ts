@@ -3,8 +3,9 @@ import type {
   GeneratedImage,
   ImageProvider,
   ListedModel,
-  TokenUsage,
+  ResponseUsage,
 } from '#/types'
+import { tokenUsage } from '#/utils/cost-estimate-helpers'
 import { generationSize } from '#/utils/generation-size-helpers'
 import { endpoint } from '#/utils/helpers'
 import type { OutputSize } from '~/types'
@@ -12,11 +13,6 @@ import type { OutputSize } from '~/types'
 type ResponseImage = {
   b64_json?: string
   url?: string
-}
-
-type ResponseUsage = {
-  input_tokens_details?: { text_tokens?: number; image_tokens?: number } | null
-  output_tokens?: number
 }
 
 type ImagesResponse = {
@@ -64,25 +60,6 @@ async function imageBytes(
   }
 
   throw new Error('Image API returned no image')
-}
-
-function tokenUsage(usage: ResponseUsage | null | undefined): TokenUsage | undefined {
-  const textInput = usage?.input_tokens_details?.text_tokens
-  const imageInput = usage?.input_tokens_details?.image_tokens
-  const imageOutput = usage?.output_tokens
-  if (
-    typeof textInput !== 'number' ||
-    typeof imageInput !== 'number' ||
-    typeof imageOutput !== 'number'
-  ) {
-    return undefined
-  }
-
-  return {
-    textInput,
-    imageInput,
-    imageOutput,
-  }
 }
 
 export function createOpenAiCompatibleProvider({

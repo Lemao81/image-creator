@@ -1,5 +1,5 @@
 import { modelPrices, modelPricesCheckedOn } from '#/constants'
-import type { TokenUsage } from '#/types'
+import type { ResponseUsage, TokenUsage } from '#/types'
 import type { CostEstimateResult, TokenCost } from '~/types'
 
 function tokenCost(tokens: number, pricePerMillion: number): TokenCost {
@@ -7,6 +7,25 @@ function tokenCost(tokens: number, pricePerMillion: number): TokenCost {
     tokens,
     pricePerMillion,
     amount: (tokens * pricePerMillion) / 1_000_000,
+  }
+}
+
+export function tokenUsage(usage: ResponseUsage | null | undefined): TokenUsage | undefined {
+  const textInput = usage?.input_tokens_details?.text_tokens
+  const imageInput = usage?.input_tokens_details?.image_tokens
+  const imageOutput = usage?.output_tokens
+  if (
+    typeof textInput !== 'number' ||
+    typeof imageInput !== 'number' ||
+    typeof imageOutput !== 'number'
+  ) {
+    return undefined
+  }
+
+  return {
+    textInput,
+    imageInput,
+    imageOutput,
   }
 }
 
