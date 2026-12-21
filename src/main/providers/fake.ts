@@ -35,6 +35,17 @@ const transparentImage = decodeDataUrl(transparentCandidateImage)
 
 let generationCount = 0
 
+function nextImage(transparentBackground: boolean): Buffer<ArrayBuffer> {
+  if (transparentBackground) {
+    return transparentImage
+  }
+
+  const image = images[generationCount % images.length]
+  generationCount += 1
+
+  return image
+}
+
 export function createFakeProvider(): ImageProvider {
   async function generate(
     _prompt: string,
@@ -43,19 +54,9 @@ export function createFakeProvider(): ImageProvider {
     signal: AbortSignal,
   ): Promise<GeneratedImage> {
     await setTimeout(generationDelayMs, undefined, { signal })
-    if (transparentBackground) {
-      return {
-        image: transparentImage,
-        model: pricedModel,
-        usage,
-      }
-    }
-
-    const image = images[generationCount % images.length]
-    generationCount += 1
 
     return {
-      image,
+      image: nextImage(transparentBackground),
       model: pricedModel,
       usage,
     }
