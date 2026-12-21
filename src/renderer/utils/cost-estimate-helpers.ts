@@ -18,7 +18,7 @@ function formatAmount(amount: number): string {
   return `$${amount.toFixed(3)}`
 }
 
-export function formatCostTotal(total: number): string {
+export function formatCostEstimateTotal(total: number): string {
   if (isBelowSmallestAmount(total)) {
     return formatAmount(total)
   }

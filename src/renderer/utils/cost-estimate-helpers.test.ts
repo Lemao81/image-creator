@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest'
 import {
-  formatCostTotal,
+  formatCostEstimateTotal,
   formatMissingCostEstimate,
   formatTokenCost,
 } from './cost-estimate-helpers'
@@ -13,7 +13,7 @@ for (const [name, total, text] of [
   ['zero total shows zero', 0, '≈ $0.000'],
 ] as const) {
   test(name, () => {
-    expect(formatCostTotal(total)).toBe(text)
+    expect(formatCostEstimateTotal(total)).toBe(text)
   })
 }
 

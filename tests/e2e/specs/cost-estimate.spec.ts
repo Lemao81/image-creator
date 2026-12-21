@@ -15,7 +15,7 @@ test('generate shows the cost estimate', async ({ window, fakeImageApi }) => {
   await expect(window.getByText('≈ $0.130')).toBeVisible()
 })
 
-test('hovering shows the cost breakdown', async ({ window, fakeImageApi }) => {
+test('hovering shows the cost estimate breakdown', async ({ window, fakeImageApi }) => {
   fakeImageApi.serveTokenUsage({
     textInput: 1200,
     imageInput: 500,
