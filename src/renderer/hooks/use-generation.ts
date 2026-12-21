@@ -1,5 +1,6 @@
 import { type Dispatch, type SetStateAction, useRef, useState } from 'react'
 import type { CandidateHistory, GenerationState } from '@/types'
+import { appendCandidate } from '@/utils/candidate-history-helpers'
 import type { OutputSize } from '~/types'
 
 export function useGeneration(
@@ -28,10 +29,7 @@ export function useGeneration(
 
       if (result.ok) {
         const { candidate } = result
-        setCandidateHistory((current) => ({
-          candidates: [...current.candidates, candidate],
-          shown: current.candidates.length,
-        }))
+        setCandidateHistory((h) => appendCandidate(h, candidate))
       } else {
         setError(result.message)
       }

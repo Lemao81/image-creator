@@ -11,22 +11,14 @@ import { FieldGroup } from '@/components/ui/field'
 import { useOutputFormat } from '@/hooks/use-output-format'
 import { useOutputSize } from '@/hooks/use-output-size'
 import { useTransparentBackground } from '@/hooks/use-transparent-background'
-import type { CandidateHistory, SessionState } from '@/types'
+import type { SessionState } from '@/types'
+import { showOffset } from '@/utils/candidate-history-helpers'
 import { icoSizeInput } from '@/utils/helpers'
 import type { Candidate, OutputFormat } from '~/types'
 
 type MainViewProps = {
   session: SessionState
   onOpenSettings: () => void
-}
-
-function showOffset(candidateHistory: CandidateHistory, offset: number): CandidateHistory {
-  const shown = Math.max(
-    Math.min(candidateHistory.shown + offset, candidateHistory.candidates.length - 1),
-    0,
-  )
-
-  return { ...candidateHistory, shown }
 }
 
 function isTextField(target: EventTarget | null): boolean {
