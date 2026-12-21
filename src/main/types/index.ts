@@ -1,3 +1,4 @@
+import type { Rectangle } from 'electron'
 import type { ModelListEntry, OutputFormat, OutputSize, TokenKind } from '~/types'
 
 export type StoredProviderSettings = {
@@ -13,6 +14,7 @@ export type StoredSettings = {
   outputSize?: OutputSize
   outputFormat?: OutputFormat
   transparentBackground?: boolean
+  windowBounds?: Rectangle
 }
 
 export type DecryptedProviderSettings = {

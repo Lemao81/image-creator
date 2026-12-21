@@ -1,6 +1,6 @@
 import { readFile, writeFile } from 'node:fs/promises'
 import path from 'node:path'
-import { app, safeStorage } from 'electron'
+import { app, type Rectangle, safeStorage } from 'electron'
 import { startingModelList } from '#/constants'
 import type {
   DecryptedProviderSettings,
@@ -217,4 +217,14 @@ export async function loadTransparentBackground(): Promise<boolean | null> {
 
 export async function storeTransparentBackground(transparentBackground: boolean): Promise<void> {
   await updateSettings((s) => ({ ...s, transparentBackground }))
+}
+
+export async function loadWindowBounds(): Promise<Rectangle | null> {
+  const { windowBounds } = await readSettings()
+
+  return windowBounds ?? null
+}
+
+export async function storeWindowBounds(windowBounds: Rectangle): Promise<void> {
+  await updateSettings((s) => ({ ...s, windowBounds }))
 }
