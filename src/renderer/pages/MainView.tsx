@@ -20,10 +20,13 @@ type MainViewProps = {
   onOpenSettings: () => void
 }
 
-function showOffset(history: CandidateHistory, offset: number): CandidateHistory {
-  const shown = Math.max(Math.min(history.shown + offset, history.candidates.length - 1), 0)
+function showOffset(candidateHistory: CandidateHistory, offset: number): CandidateHistory {
+  const shown = Math.max(
+    Math.min(candidateHistory.shown + offset, candidateHistory.candidates.length - 1),
+    0,
+  )
 
-  return { ...history, shown }
+  return { ...candidateHistory, shown }
 }
 
 function isTextField(target: EventTarget | null): boolean {
@@ -34,11 +37,11 @@ function isTextField(target: EventTarget | null): boolean {
 }
 
 export function MainView({ session, onOpenSettings }: MainViewProps): JSX.Element {
-  const { prompt, setPrompt, history, setHistory, generation } = session
+  const { prompt, setPrompt, candidateHistory, setCandidateHistory, generation } = session
   const outputFormat = useOutputFormat()
   const outputSize = useOutputSize(outputFormat.format)
   const transparentBackground = useTransparentBackground()
-  const candidate = history.candidates.at(history.shown)
+  const candidate = candidateHistory.candidates.at(candidateHistory.shown)
 
   useEffect(() => {
     function handleKeyDown(event: globalThis.KeyboardEvent): void {
@@ -47,9 +50,9 @@ export function MainView({ session, onOpenSettings }: MainViewProps): JSX.Elemen
       }
 
       if (event.key === 'ArrowLeft') {
-        setHistory((h) => showOffset(h, -1))
+        setCandidateHistory((h) => showOffset(h, -1))
       } else if (event.key === 'ArrowRight') {
-        setHistory((h) => showOffset(h, 1))
+        setCandidateHistory((h) => showOffset(h, 1))
       }
     }
 
@@ -119,11 +122,11 @@ export function MainView({ session, onOpenSettings }: MainViewProps): JSX.Elemen
         {candidate ? (
           <CandidateViewer
             candidate={candidate}
-            shown={history.shown}
-            count={history.candidates.length}
+            shown={candidateHistory.shown}
+            count={candidateHistory.candidates.length}
             outputSize={outputSize.size}
             outputFormat={outputFormat.format}
-            onShow={(o) => setHistory((h) => showOffset(h, o))}
+            onShow={(o) => setCandidateHistory((h) => showOffset(h, o))}
             onUsePrompt={setPrompt}
             onAccept={handleAccept}
           />

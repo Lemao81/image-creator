@@ -3,7 +3,7 @@ import type { CandidateHistory, GenerationState } from '@/types'
 import type { OutputSize } from '~/types'
 
 export function useGeneration(
-  setHistory: Dispatch<SetStateAction<CandidateHistory>>,
+  setCandidateHistory: Dispatch<SetStateAction<CandidateHistory>>,
 ): GenerationState {
   const [startedAt, setStartedAt] = useState<number | null>(null)
   const [error, setError] = useState<string | null>(null)
@@ -28,7 +28,7 @@ export function useGeneration(
 
       if (result.ok) {
         const { candidate } = result
-        setHistory((current) => ({
+        setCandidateHistory((current) => ({
           candidates: [...current.candidates, candidate],
           shown: current.candidates.length,
         }))

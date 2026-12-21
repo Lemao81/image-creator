@@ -20,8 +20,8 @@ export type GenerationState = {
 export type SessionState = {
   prompt: string
   setPrompt: Dispatch<SetStateAction<string>>
-  history: CandidateHistory
-  setHistory: Dispatch<SetStateAction<CandidateHistory>>
+  candidateHistory: CandidateHistory
+  setCandidateHistory: Dispatch<SetStateAction<CandidateHistory>>
   generation: GenerationState
 }
 
