@@ -8,7 +8,7 @@ This file is shared across projects: a rule naming a technology applies only whe
 
 ## Collaboration
 
-- Treat a question, `can you …?` included, as a request for its answer: run any reversible check that firms it up and revert it; propose the action asked about and wait for the go-ahead.
+- Treat a question, `can you …?` included, as a request for its answer: run any reversible check that firms it up and revert it; propose the action asked about, showing in full any script, hook or config it adds, and wait for the go-ahead.
 - When the sandbox firewall blocks a documentation site, stop and list every docs domain the task still needs; resume once the user has unblocked them or says to go without them. A subagent stops the same way and returns the list as its result.
 - Write every command you suggest for the user to run as a PowerShell command, in syntax PowerShell 5 and later accept. When you need its output to troubleshoot, have it write the output to a file; it runs in the repo root.
 
