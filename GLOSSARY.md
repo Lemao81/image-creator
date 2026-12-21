@@ -10,9 +10,17 @@ A desktop app that turns a text description into an image file by calling a conf
 The text description of the desired image, entered by the user.
 _Avoid_: Query, description, input
 
+**Reference image**:
+An image file the user attaches to a **Generation** for the **Prompt** to refer to.
+_Avoid_: Input image, attachment, source image
+
 **Generation**:
-One request to the image API for a Prompt, yielding exactly one Candidate.
+One request to the image API for a **Prompt** and any **Reference images**, yielding exactly one **Candidate**.
 _Avoid_: Run, job, render
+
+**Generation quality**:
+How much rendering effort the image API is asked to spend on a **Generation**; it says nothing about how the **Output file** is compressed.
+_Avoid_: Image quality, detail level, compression quality
 
 **Candidate**:
 An image returned by a Generation that has not been saved; it remembers the Prompt it came from.
