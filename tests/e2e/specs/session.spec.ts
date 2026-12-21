@@ -125,18 +125,20 @@ test('running generation keeps its starting model', async ({ window, fakeImageAp
   await saveSettings(window, {
     baseUrl: fakeImageApi.baseUrl,
     apiKey: fakeApiKey,
-    model: 'gpt-image-2.6-sunburst',
+    model: 'gpt-image-3',
   })
 
   release()
   await goBack(window)
 
   await expect(window.getByRole('img', { name: samplePrompt })).toBeVisible()
+  await expect(window.getByText('≈ $0.032')).toBeVisible()
 
   await generate(window, otherSamplePrompt)
 
+  await expect(window.getByText('No cost estimate (no prices for gpt-image-3)')).toBeVisible()
   expect(fakeImageApi.generationRequests).toMatchObject([
     { body: { model: fakeModel, prompt: samplePrompt } },
-    { body: { model: 'gpt-image-2.6-sunburst', prompt: otherSamplePrompt } },
+    { body: { model: 'gpt-image-3', prompt: otherSamplePrompt } },
   ])
 })
