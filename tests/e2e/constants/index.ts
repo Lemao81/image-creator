@@ -11,6 +11,8 @@ function fixtureImagePath(imageName: string): string {
 
 export const fixtureImagePaths = [...rotatingImageNames, transparentImageName].map(fixtureImagePath)
 
+export const firstServedImagePath = fixtureImagePath(rotatingImageNames[0])
+
 export const transparentImagePath = fixtureImagePath(transparentImageName)
 
 export const fakeApiKey = 'sk-test'

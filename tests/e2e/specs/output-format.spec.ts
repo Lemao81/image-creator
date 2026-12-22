@@ -2,7 +2,7 @@ import path from 'node:path'
 import type { ElectronApplication, Locator, Page } from '@playwright/test'
 import type { Sharp } from 'sharp'
 import {
-  fixtureImagePaths,
+  firstServedImagePath,
   samplePrompt,
   samplePromptSlug,
   transparentImagePath,
@@ -128,7 +128,7 @@ for (const [label, extension, encode] of [
       await acceptToFile(app, window, filePath)
 
       const expected = await encodedImage(
-        transparent ? transparentImagePath : fixtureImagePaths[0],
+        transparent ? transparentImagePath : firstServedImagePath,
         encode,
       )
 
@@ -185,8 +185,8 @@ test('accept lossy then lossless writes both files', async ({
 }) => {
   const lossyPath = path.join(userDataDir, 'lossy.webp')
   const losslessPath = path.join(userDataDir, 'lossless.webp')
-  const expectedLossy = await encodedImage(fixtureImagePaths[0], encodeLossyWebp)
-  const expectedPixels = await imagePixels(fixtureImagePaths[0])
+  const expectedLossy = await encodedImage(firstServedImagePath, encodeLossyWebp)
+  const expectedPixels = await imagePixels(firstServedImagePath)
   await openMainView(window, fakeImageApi)
   await generate(window, samplePrompt)
   await chooseOption(window, 'Output format', 'WebP')
