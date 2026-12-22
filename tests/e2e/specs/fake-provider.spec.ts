@@ -1,8 +1,10 @@
 import type { Page } from '@playwright/test'
-import { fakeApiKey, otherSamplePrompt, samplePrompt, unreachableBaseUrl } from '../fake-image-api'
+import { fakeApiKey, otherSamplePrompt, samplePrompt } from '../constants'
 import { expect, test } from '../fixtures'
 import { generate, promptField } from '../helpers/generation-helpers'
+import { closedPortBaseUrl } from '../helpers/network-helpers'
 import {
+  closeSettings,
   fetchLatestModels,
   modelListEntries,
   modelListFetchHint,
@@ -12,14 +14,14 @@ import {
 test.use({ appArgs: ['--fake-provider'] })
 
 async function openMainViewWithUnusableSettings(window: Page): Promise<void> {
-  const baseUrl = await unreachableBaseUrl()
+  const baseUrl = await closedPortBaseUrl()
   await saveSettings(window, {
     baseUrl,
     apiKey: fakeApiKey,
     model: 'x',
   })
 
-  await window.getByRole('button', { name: 'Back' }).click()
+  await closeSettings(window)
 }
 
 test('generate with the fake provider ignores the settings', async ({ window }) => {
@@ -43,7 +45,7 @@ test('generate with the fake provider shows the cost estimate', async ({ window 
 })
 
 test('test connection with the fake provider always works', async ({ window }) => {
-  const baseUrl = await unreachableBaseUrl()
+  const baseUrl = await closedPortBaseUrl()
   await window.getByLabel('Base URL').fill(baseUrl)
   await window.getByRole('button', { name: 'Test connection' }).click()
 
@@ -51,7 +53,7 @@ test('test connection with the fake provider always works', async ({ window }) =
 })
 
 test('fetch with the fake provider adds its latest model', async ({ window }) => {
-  const baseUrl = await unreachableBaseUrl()
+  const baseUrl = await closedPortBaseUrl()
   await window.getByLabel('Base URL').fill(baseUrl)
   await fetchLatestModels(window)
 

@@ -2,7 +2,6 @@ import { mkdtemp, readdir } from 'node:fs/promises'
 import path from 'node:path'
 import type { Page } from '@playwright/test'
 import {
-  type FakeImageApi,
   fakeApiKey,
   fakeModel,
   fixtureImagePaths,
@@ -10,8 +9,7 @@ import {
   otherSamplePromptSlug,
   samplePrompt,
   samplePromptSlug,
-  unreachableBaseUrl,
-} from '../fake-image-api'
+} from '../constants'
 import { expect, test } from '../fixtures'
 import {
   generate,
@@ -20,8 +18,10 @@ import {
   startHeldGeneration,
 } from '../helpers/generation-helpers'
 import { imagePixels } from '../helpers/image-helpers'
+import { closedPortBaseUrl } from '../helpers/network-helpers'
 import { saveDialogOptions, saveDialogShown, stubSaveDialog } from '../helpers/save-dialog-helpers'
-import { saveSettings } from '../helpers/settings-helpers'
+import { closeSettings, saveSettings } from '../helpers/settings-helpers'
+import type { FakeImageApi } from '../types'
 
 async function generateCandidate(
   window: Page,
@@ -55,7 +55,7 @@ test('generate with a url response shows the preview', async ({ window, fakeImag
 })
 
 test('enter prompt enables generate', async ({ window }) => {
-  await window.getByRole('button', { name: 'Back' }).click()
+  await closeSettings(window)
   const generate = window.getByRole('button', { name: 'Generate' })
   await expect(generate).toBeDisabled()
 
@@ -236,14 +236,14 @@ test('api error shows the banner until the next generation', async ({ window, fa
 })
 
 test('network error shows the banner', async ({ window }) => {
-  const baseUrl = await unreachableBaseUrl()
+  const baseUrl = await closedPortBaseUrl()
   await saveSettings(window, {
     baseUrl,
     apiKey: fakeApiKey,
     model: fakeModel,
   })
 
-  await window.getByRole('button', { name: 'Back' }).click()
+  await closeSettings(window)
 
   await promptField(window).fill(samplePrompt)
   await window.getByRole('button', { name: 'Generate' }).click()

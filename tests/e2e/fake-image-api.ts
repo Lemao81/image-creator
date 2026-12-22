@@ -1,81 +1,17 @@
 import { readFile } from 'node:fs/promises'
 import { createServer, type IncomingMessage, type ServerResponse } from 'node:http'
-import { type AddressInfo, createServer as createNetServer } from 'node:net'
-import path from 'node:path'
+import type { AddressInfo } from 'node:net'
 import { json } from 'node:stream/consumers'
-
-export type GenerationRequest = {
-  authorization: string | undefined
-  body: Record<string, unknown>
-}
-
-type FakeListedModel = {
-  id: string
-  shutdown_date?: string
-}
-
-type FakeTokenUsage = {
-  textInput: number
-  imageInput: number
-  imageOutput: number
-}
-
-export type FakeImageApi = {
-  baseUrl: string
-  generationRequests: GenerationRequest[]
-  abortedGenerationRequests: GenerationRequest[]
-  answeredGenerationRequests: GenerationRequest[]
-  holdGenerations: () => () => void
-  failNextGeneration: (status: number, message: string) => void
-  serveModels: (models: FakeListedModel[]) => void
-  serveWebPage: () => void
-  serveTokenUsage: (usage: FakeTokenUsage) => void
-  omitTokenUsage: () => void
-  serveTransparentImages: () => void
-  serveUrlImages: () => void
-  stop: () => Promise<void>
-}
-
-const rotatingImageNames = ['candidate.png', 'other-candidate.png']
-
-const transparentImageName = 'transparent-candidate.png'
-
-const fixtureImageNames = [...rotatingImageNames, transparentImageName]
-
-export const fixtureImagePaths = fixtureImageNames.map((n) =>
-  path.join(__dirname, '..', '..', 'fixtures', 'images', n),
-)
-
-export const fakeApiKey = 'sk-test'
-
-export const wrongApiKey = 'sk-wrong'
-
-export const fakeModel = 'gpt-image-2.6-flare'
-
-export const samplePrompt = 'A watercolour fox in a snowy forest'
-
-export const samplePromptSlug = 'a-watercolour-fox-in-a-snowy-forest'
-
-export const otherSamplePrompt = 'A pencil sketch of a lighthouse at dusk'
-
-export const otherSamplePromptSlug = 'a-pencil-sketch-of-a-lighthouse-at-dusk'
-
-const defaultTokenUsage: FakeTokenUsage = {
-  textInput: 20,
-  imageInput: 0,
-  imageOutput: 1056,
-}
-
-const mixedModels: FakeListedModel[] = [
-  { id: 'gpt-5.5' },
-  { id: 'gpt-image-2.5-flare' },
-  { id: 'gpt-image-2.5-sunburst' },
-  { id: 'gpt-image-2.6-sunburst' },
-  { id: 'gpt-image-2.6-flare-2026-11-20' },
-  { id: 'gpt-image-2.6-preview', shutdown_date: '2027-03-31' },
-  { id: 'gpt-image-2.6-flare' },
-  { id: 'text-embedding-3-large' },
-]
+import {
+  defaultTokenUsage,
+  fakeApiKey,
+  fixtureImageNames,
+  fixtureImagePaths,
+  mixedModels,
+  rotatingImageNames,
+  transparentImageName,
+} from './constants'
+import type { FakeImageApi, FakeTokenUsage, GenerationRequest } from './types'
 
 function sendJson(response: ServerResponse, body: unknown, status = 200): void {
   response.writeHead(status, { 'Content-Type': 'application/json' }).end(JSON.stringify(body))
@@ -90,15 +26,6 @@ function responseUsage({ textInput, imageInput, imageOutput }: FakeTokenUsage): 
     output_tokens: imageOutput,
     total_tokens: inputTokens + imageOutput,
   }
-}
-
-export async function unreachableBaseUrl(): Promise<string> {
-  const server = createNetServer()
-  await new Promise<void>((resolve) => server.listen(0, '127.0.0.1', resolve))
-  const { port } = server.address() as AddressInfo
-  await new Promise<void>((resolve) => server.close(() => resolve()))
-
-  return `http://127.0.0.1:${port}`
 }
 
 export async function startFakeImageApi(): Promise<FakeImageApi> {

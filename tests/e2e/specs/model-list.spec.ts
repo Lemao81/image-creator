@@ -1,6 +1,7 @@
 import type { Locator } from '@playwright/test'
-import { fakeApiKey, fakeModel, unreachableBaseUrl, wrongApiKey } from '../fake-image-api'
+import { fakeApiKey, fakeModel, wrongApiKey } from '../constants'
 import { expect, test } from '../fixtures'
+import { closedPortBaseUrl } from '../helpers/network-helpers'
 import {
   addModelListEntry,
   emptyModelList,
@@ -180,7 +181,7 @@ test('fetch known models changes nothing', async ({ window, fakeImageApi }) => {
 })
 
 test('fetch prefers unsaved settings over saved ones', async ({ window, fakeImageApi }) => {
-  const savedBaseUrl = await unreachableBaseUrl()
+  const savedBaseUrl = await closedPortBaseUrl()
   await saveSettings(window, {
     ...sampleSettings,
     baseUrl: savedBaseUrl,

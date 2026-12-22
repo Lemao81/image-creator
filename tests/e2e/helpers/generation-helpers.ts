@@ -1,7 +1,8 @@
 import type { Locator, Page } from '@playwright/test'
-import { type FakeImageApi, fakeApiKey, fakeModel } from '../fake-image-api'
+import { fakeApiKey, fakeModel, otherSamplePrompt, samplePrompt } from '../constants'
 import { expect } from '../fixtures'
-import { saveSettings } from './settings-helpers'
+import type { FakeImageApi } from '../types'
+import { closeSettings, saveSettings } from './settings-helpers'
 
 export function promptField(window: Page): Locator {
   return window.getByLabel('Prompt', { exact: true })
@@ -18,7 +19,7 @@ export async function openMainView(
     model,
   })
 
-  await window.getByRole('button', { name: 'Back' }).click()
+  await closeSettings(window)
   await expect(window.getByText('No Candidate yet')).toBeVisible()
 }
 
@@ -40,4 +41,13 @@ export async function generate(window: Page, prompt: string): Promise<void> {
   await promptField(window).fill(prompt)
   await window.getByRole('button', { name: 'Generate' }).click()
   await expect(window.getByRole('img', { name: prompt })).toBeVisible()
+}
+
+export async function generateTwoCandidates(
+  window: Page,
+  fakeImageApi: FakeImageApi,
+): Promise<void> {
+  await openMainView(window, fakeImageApi)
+  await generate(window, samplePrompt)
+  await generate(window, otherSamplePrompt)
 }

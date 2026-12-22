@@ -1,12 +1,13 @@
 import { expect, test } from '../fixtures'
 import { clearClipboard, clipboardText } from '../helpers/clipboard-helpers'
 import { promptField } from '../helpers/generation-helpers'
+import { closeSettings } from '../helpers/settings-helpers'
 
 const untrimmedPrompt = '  A clay teapot on a windowsill  '
 
 test('copy prompt fills the clipboard', async ({ app, window }) => {
   await clearClipboard(app)
-  await window.getByRole('button', { name: 'Back' }).click()
+  await closeSettings(window)
   await promptField(window).fill(untrimmedPrompt)
 
   await window.getByRole('button', { name: 'Copy Prompt' }).click()
@@ -18,7 +19,7 @@ test('copy prompt fills the clipboard', async ({ app, window }) => {
 })
 
 test('empty prompt disables copy', async ({ window }) => {
-  await window.getByRole('button', { name: 'Back' }).click()
+  await closeSettings(window)
   const copy = window.getByRole('button', { name: 'Copy Prompt' })
   await expect(copy).toBeDisabled()
 

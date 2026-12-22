@@ -1,37 +1,20 @@
-import type { Page } from '@playwright/test'
-import {
-  type FakeImageApi,
-  fakeApiKey,
-  fakeModel,
-  otherSamplePrompt,
-  samplePrompt,
-} from '../fake-image-api'
+import { fakeApiKey, fakeModel, otherSamplePrompt, samplePrompt } from '../constants'
 import { expect, test } from '../fixtures'
 import {
   generate,
+  generateTwoCandidates,
   openMainView,
   promptField,
   startHeldGeneration,
 } from '../helpers/generation-helpers'
-import { openSettings, saveSettings } from '../helpers/settings-helpers'
-
-async function generateTwoCandidates(window: Page, fakeImageApi: FakeImageApi): Promise<void> {
-  await openMainView(window, fakeImageApi)
-  await generate(window, samplePrompt)
-  await generate(window, otherSamplePrompt)
-}
-
-async function goBack(window: Page): Promise<void> {
-  await window.getByRole('button', { name: 'Back' }).click()
-  await expect(window.getByRole('button', { name: 'Settings' })).toBeVisible()
-}
+import { closeSettings, openSettings, saveSettings } from '../helpers/settings-helpers'
 
 test('settings visit keeps the prompt', async ({ window, fakeImageApi }) => {
   await openMainView(window, fakeImageApi)
   await promptField(window).fill('A draft prompt')
 
   await openSettings(window)
-  await goBack(window)
+  await closeSettings(window)
 
   await expect(promptField(window)).toHaveValue('A draft prompt')
 })
@@ -42,7 +25,7 @@ test('settings visit keeps the candidate history', async ({ window, fakeImageApi
   await expect(window.getByText('1 / 2')).toBeVisible()
 
   await openSettings(window)
-  await goBack(window)
+  await closeSettings(window)
 
   await expect(window.getByRole('img', { name: samplePrompt })).toBeVisible()
   await expect(window.getByText('1 / 2')).toBeVisible()
@@ -59,7 +42,7 @@ test('arrow keys in the settings view keep the candidate', async ({ window, fake
 
   await openSettings(window)
   await window.keyboard.press('ArrowRight')
-  await goBack(window)
+  await closeSettings(window)
 
   await expect(window.getByRole('img', { name: samplePrompt })).toBeVisible()
   await expect(window.getByText('1 / 2')).toBeVisible()
@@ -72,7 +55,7 @@ test('generation finishing in settings shows its candidate', async ({ window, fa
   await openSettings(window)
   release()
   await expect.poll(() => fakeImageApi.answeredGenerationRequests).toHaveLength(1)
-  await goBack(window)
+  await closeSettings(window)
 
   await expect(window.getByRole('img', { name: samplePrompt })).toBeVisible()
   await expect(window.getByText('1 / 1')).toBeVisible()
@@ -87,7 +70,7 @@ test('generation failing in settings shows its error', async ({ window, fakeImag
   await openSettings(window)
   release()
   await expect.poll(() => fakeImageApi.answeredGenerationRequests).toHaveLength(1)
-  await goBack(window)
+  await closeSettings(window)
 
   const banner = window.getByRole('alert')
   await expect(banner).toContainText('Generation failed')
@@ -102,7 +85,7 @@ test('generation running on return keeps its progress', async ({ window, fakeIma
   await expect(progress).toContainText('Generating… 1 s')
 
   await openSettings(window)
-  await goBack(window)
+  await closeSettings(window)
 
   await expect(progress).toBeVisible()
   expect(await progress.textContent()).toMatch(/Generating… [1-9]\d* s/)
@@ -131,7 +114,7 @@ test('running generation keeps its starting model', async ({ window, fakeImageAp
   })
 
   release()
-  await goBack(window)
+  await closeSettings(window)
 
   await expect(window.getByRole('img', { name: samplePrompt })).toBeVisible()
   await expect(window.getByText('≈ $0.032')).toBeVisible()

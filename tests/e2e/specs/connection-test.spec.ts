@@ -1,5 +1,6 @@
-import { fakeApiKey, fakeModel, unreachableBaseUrl, wrongApiKey } from '../fake-image-api'
+import { fakeApiKey, fakeModel, wrongApiKey } from '../constants'
 import { expect, test } from '../fixtures'
+import { closedPortBaseUrl } from '../helpers/network-helpers'
 import { fillSettings, saveSettings } from '../helpers/settings-helpers'
 
 test('test connection with unsaved settings succeeds', async ({ window, fakeImageApi }) => {
@@ -58,7 +59,7 @@ test('test connection with a web page url shows the error', async ({ window, fak
 })
 
 test('test connection with an unreachable url shows the error', async ({ window }) => {
-  const baseUrl = await unreachableBaseUrl()
+  const baseUrl = await closedPortBaseUrl()
   await fillSettings(window, {
     baseUrl,
     apiKey: fakeApiKey,

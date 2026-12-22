@@ -1,8 +1,9 @@
 import { readFile } from 'node:fs/promises'
 import path from 'node:path'
-import { fakeModel } from '../fake-image-api'
+import { fakeModel } from '../constants'
 import { expect, test } from '../fixtures'
 import {
+  closeSettings,
   modelField,
   openSettings,
   type SettingsInput,
@@ -21,8 +22,7 @@ test('first run opens settings', async ({ window }) => {
 })
 
 test('back and settings buttons switch the view', async ({ window }) => {
-  await window.getByRole('button', { name: 'Back' }).click()
-  await expect(window.getByRole('button', { name: 'Settings' })).toBeVisible()
+  await closeSettings(window)
 
   await openSettings(window)
 })

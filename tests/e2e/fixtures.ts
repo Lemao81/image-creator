@@ -7,7 +7,8 @@ import {
   _electron as electron,
   type Page,
 } from '@playwright/test'
-import { type FakeImageApi, startFakeImageApi } from './fake-image-api'
+import { startFakeImageApi } from './fake-image-api'
+import type { FakeImageApi } from './types'
 
 type Options = {
   appArgs: string[]

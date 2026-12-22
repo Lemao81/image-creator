@@ -1,4 +1,4 @@
-import { otherSamplePrompt, samplePrompt } from '../fake-image-api'
+import { otherSamplePrompt, samplePrompt } from '../constants'
 import { expect, test } from '../fixtures'
 import { generate, openMainView } from '../helpers/generation-helpers'
 

@@ -1,21 +1,15 @@
 import path from 'node:path'
 import type { Locator, Page } from '@playwright/test'
-import {
-  type FakeImageApi,
-  fixtureImagePaths,
-  otherSamplePrompt,
-  samplePrompt,
-} from '../fake-image-api'
+import { fixtureImagePaths, otherSamplePrompt, samplePrompt } from '../constants'
 import { expect, test } from '../fixtures'
-import { generate, openMainView, promptField } from '../helpers/generation-helpers'
+import {
+  generate,
+  generateTwoCandidates,
+  openMainView,
+  promptField,
+} from '../helpers/generation-helpers'
 import { imagePixels } from '../helpers/image-helpers'
 import { stubSaveDialog } from '../helpers/save-dialog-helpers'
-
-async function generateTwoCandidates(window: Page, fakeImageApi: FakeImageApi): Promise<void> {
-  await openMainView(window, fakeImageApi)
-  await generate(window, samplePrompt)
-  await generate(window, otherSamplePrompt)
-}
 
 function caption(window: Page, prompt: string): Locator {
   return window.getByRole('paragraph').filter({ hasText: prompt })

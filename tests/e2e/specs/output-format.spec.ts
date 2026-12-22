@@ -1,6 +1,6 @@
 import path from 'node:path'
 import type { Locator, Page } from '@playwright/test'
-import { samplePrompt, samplePromptSlug } from '../fake-image-api'
+import { samplePrompt, samplePromptSlug } from '../constants'
 import { expect, test } from '../fixtures'
 import { generate, openMainView } from '../helpers/generation-helpers'
 import { icoEntries, imageInfo, pixelAt } from '../helpers/image-helpers'
