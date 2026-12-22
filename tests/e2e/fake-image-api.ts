@@ -11,9 +11,9 @@ import {
   rotatingImageNames,
   transparentImageName,
 } from './constants'
-import type { FakeImageApi, FakeTokenUsage, GenerationRequest } from './types'
+import type { FakeImageApi, FakeTokenUsage, RecordedGenerationRequest } from './types'
 
-const fixtureImagesPath = '/files/'
+const fixtureImageRoute = '/files/'
 
 function sendBody(
   response: ServerResponse,
@@ -49,9 +49,9 @@ async function readFixtureImages(): Promise<Map<string, Buffer>> {
 
 export async function startFakeImageApi(): Promise<FakeImageApi> {
   const fixtureImages = await readFixtureImages()
-  const generationRequests: GenerationRequest[] = []
-  const abortedGenerationRequests: GenerationRequest[] = []
-  const answeredGenerationRequests: GenerationRequest[] = []
+  const generationRequests: RecordedGenerationRequest[] = []
+  const abortedGenerationRequests: RecordedGenerationRequest[] = []
+  const answeredGenerationRequests: RecordedGenerationRequest[] = []
   let heldGenerations: Promise<void> | null = null
   let nextGenerationFailure: { status: number; message: string } | null = null
   let models = mixedModels
@@ -67,7 +67,7 @@ export async function startFakeImageApi(): Promise<FakeImageApi> {
   }
 
   function recordGenerationRequest(
-    generationRequest: GenerationRequest,
+    generationRequest: RecordedGenerationRequest,
     response: ServerResponse,
   ): void {
     generationRequests.push(generationRequest)
@@ -82,7 +82,7 @@ export async function startFakeImageApi(): Promise<FakeImageApi> {
 
   function generationImage(imageName: string): unknown {
     return urlImages
-      ? { url: `${baseUrl}${fixtureImagesPath}${imageName}` }
+      ? { url: `${baseUrl}${fixtureImageRoute}${imageName}` }
       : { b64_json: fixtureImages.get(imageName)?.toString('base64') }
   }
 
@@ -151,8 +151,8 @@ export async function startFakeImageApi(): Promise<FakeImageApi> {
       return
     }
 
-    const fixtureImage = request.url?.startsWith(fixtureImagesPath)
-      ? fixtureImages.get(request.url.slice(fixtureImagesPath.length))
+    const fixtureImage = request.url?.startsWith(fixtureImageRoute)
+      ? fixtureImages.get(request.url.slice(fixtureImageRoute.length))
       : undefined
 
     if (request.method === 'GET' && fixtureImage) {

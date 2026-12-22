@@ -1,4 +1,4 @@
-export type GenerationRequest = {
+export type RecordedGenerationRequest = {
   authorization: string | undefined
   body: Record<string, unknown>
 }
@@ -16,9 +16,9 @@ export type FakeTokenUsage = {
 
 export type FakeImageApi = {
   baseUrl: string
-  generationRequests: GenerationRequest[]
-  abortedGenerationRequests: GenerationRequest[]
-  answeredGenerationRequests: GenerationRequest[]
+  generationRequests: RecordedGenerationRequest[]
+  abortedGenerationRequests: RecordedGenerationRequest[]
+  answeredGenerationRequests: RecordedGenerationRequest[]
   holdGenerations: () => () => void
   failNextGeneration: (status: number, message: string) => void
   serveModels: (models: FakeListedModel[]) => void
