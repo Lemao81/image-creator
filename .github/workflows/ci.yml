@@ -24,11 +24,11 @@ jobs:
       - name: Set up the toolchain and dependencies
         uses: ./.github/actions/setup
 
-      - name: Biome
-        run: pnpm bm:check:ci
-
       - name: ESLint
         run: pnpm es:lint
+
+      - name: Biome
+        run: pnpm bm:check:ci
 
       - name: Type check
         run: pnpm typecheck
