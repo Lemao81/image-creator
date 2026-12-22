@@ -127,7 +127,7 @@ for (const [label, extension, encode] of [
   }
 }
 
-test('lossless is enabled only for webp', async ({ window, fakeImageApi }) => {
+test('choose webp enables lossless', async ({ window, fakeImageApi }) => {
   await openMainView(window, fakeImageApi)
   await expect(losslessField(window)).not.toBeChecked()
   await expect(losslessField(window)).toBeDisabled()
@@ -168,7 +168,7 @@ test('accept writes transparent lossless webp', async ({
   expect(await imageInfo(filePath)).toMatchObject({ format: 'webp' })
 })
 
-test('accept one candidate lossy then lossless', async ({
+test('accept lossy then lossless writes both files', async ({
   app,
   window,
   fakeImageApi,

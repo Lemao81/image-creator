@@ -44,8 +44,8 @@ export function registerIpcHandlers(fakeProvider: boolean): void {
   ipcMain.handle(IpcChannel.generate, (_, r: GenerationRequest) => generate(r, fakeProvider))
 
   ipcMain.handle(IpcChannel.cancelGeneration, () => cancelGeneration())
-  ipcMain.handle(IpcChannel.accept, (event, r: AcceptRequest) =>
-    accept(BrowserWindow.fromWebContents(event.sender), r),
+  ipcMain.handle(IpcChannel.accept, (e, r: AcceptRequest) =>
+    accept(BrowserWindow.fromWebContents(e.sender), r),
   )
 
   ipcMain.handle(IpcChannel.isFakeProvider, () => fakeProvider)
