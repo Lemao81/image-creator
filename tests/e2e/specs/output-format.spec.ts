@@ -6,16 +6,11 @@ import { generate, openMainView } from '../helpers/generation-helpers'
 import { icoEntries, imageInfo, pixelAt } from '../helpers/image-helpers'
 import { heightField, widthField } from '../helpers/output-size-helpers'
 import { saveDialogOptions, stubSaveDialog } from '../helpers/save-dialog-helpers'
+import { chooseOption } from '../helpers/select-field-helpers'
 import { storedSetting } from '../helpers/settings-helpers'
 
 function formatField(window: Page): Locator {
   return window.getByRole('combobox', { name: 'Output format' })
-}
-
-async function chooseFormat(window: Page, label: string): Promise<void> {
-  await formatField(window).click()
-  await window.getByRole('option', { name: label }).click()
-  await expect(formatField(window)).toContainText(label)
 }
 
 test('open output format lists the formats', async ({ window, fakeImageApi }) => {
@@ -37,7 +32,7 @@ for (const [label, format, extension] of [
     await stubSaveDialog(app, filePath)
     await openMainView(window, fakeImageApi)
     await generate(window, samplePrompt)
-    await chooseFormat(window, label)
+    await chooseOption(window, 'Output format', label)
 
     await window.getByRole('button', { name: 'Accept' }).click()
 
@@ -62,7 +57,7 @@ test('accept as jpeg flattens transparency', async ({ app, window, fakeImageApi,
   fakeImageApi.serveTransparentImages()
   await openMainView(window, fakeImageApi)
   await generate(window, samplePrompt)
-  await chooseFormat(window, 'JPEG')
+  await chooseOption(window, 'Output format', 'JPEG')
 
   await window.getByRole('button', { name: 'Accept' }).click()
 
@@ -78,17 +73,17 @@ test('choose jpeg for a transparent candidate shows the hint', async ({ window, 
   const hint = window.getByText('JPEG has no transparency')
   await openMainView(window, fakeImageApi)
   await generate(window, samplePrompt)
-  await chooseFormat(window, 'JPEG')
+  await chooseOption(window, 'Output format', 'JPEG')
   await expect(hint).toBeHidden()
 
   fakeImageApi.serveTransparentImages()
   await generate(window, 'A glass marble on nothing')
   await expect(hint).toBeVisible()
 
-  await chooseFormat(window, 'PNG')
+  await chooseOption(window, 'Output format', 'PNG')
   await expect(hint).toBeHidden()
 
-  await chooseFormat(window, 'JPEG')
+  await chooseOption(window, 'Output format', 'JPEG')
   await window.keyboard.press('ArrowLeft')
   await expect(window.getByRole('img', { name: samplePrompt })).toBeVisible()
   await expect(hint).toBeHidden()
@@ -99,7 +94,7 @@ test('choose ico clamps the output size', async ({ window, fakeImageApi, userDat
   await widthField(window).fill('1024')
   await heightField(window).fill('512')
 
-  await chooseFormat(window, 'ICO')
+  await chooseOption(window, 'Output format', 'ICO')
 
   await expect(widthField(window)).toHaveValue('256')
   await expect(heightField(window)).toHaveValue('256')
@@ -113,7 +108,7 @@ test('choose ico keeps a small width', async ({ window, fakeImageApi }) => {
   await widthField(window).fill('128')
   await heightField(window).fill('64')
 
-  await chooseFormat(window, 'ICO')
+  await chooseOption(window, 'Output format', 'ICO')
 
   await expect(widthField(window)).toHaveValue('128')
   await expect(heightField(window)).toHaveValue('128')
@@ -121,21 +116,21 @@ test('choose ico keeps a small width', async ({ window, fakeImageApi }) => {
 
 test('choose ico locks the height', async ({ window, fakeImageApi }) => {
   await openMainView(window, fakeImageApi)
-  await chooseFormat(window, 'ICO')
+  await chooseOption(window, 'Output format', 'ICO')
   await expect(heightField(window)).toBeDisabled()
   await expect(window.getByRole('button', { name: 'Height presets' })).toBeDisabled()
 
   await widthField(window).fill('48')
   await expect(heightField(window)).toHaveValue('48')
 
-  await chooseFormat(window, 'PNG')
+  await chooseOption(window, 'Output format', 'PNG')
   await expect(heightField(window)).toBeEnabled()
 })
 
 test('enter width above the ico limit blocks accept', async ({ window, fakeImageApi }) => {
   await openMainView(window, fakeImageApi)
   await generate(window, samplePrompt)
-  await chooseFormat(window, 'ICO')
+  await chooseOption(window, 'Output format', 'ICO')
 
   await widthField(window).fill('257')
   await expect(widthField(window)).toHaveAttribute('aria-invalid', 'true')
@@ -159,7 +154,7 @@ for (const [width, sizes] of [
     await stubSaveDialog(app, filePath)
     await openMainView(window, fakeImageApi)
     await generate(window, samplePrompt)
-    await chooseFormat(window, 'ICO')
+    await chooseOption(window, 'Output format', 'ICO')
     await widthField(window).fill(width)
 
     await window.getByRole('button', { name: 'Accept' }).click()
@@ -189,7 +184,7 @@ test('relaunch restores the output format', async ({
   relaunch,
 }) => {
   await openMainView(window, fakeImageApi)
-  await chooseFormat(window, 'WebP')
+  await chooseOption(window, 'Output format', 'WebP')
   await expect.poll(() => storedSetting(userDataDir, 'outputFormat')).toBe('webp')
 
   const { window: relaunched } = await relaunch()
