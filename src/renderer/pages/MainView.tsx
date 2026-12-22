@@ -8,14 +8,17 @@ import { PromptForm } from '@/components/PromptForm'
 import { SelectField } from '@/components/SelectField'
 import { TransparentBackgroundField } from '@/components/TransparentBackgroundField'
 import { FieldGroup } from '@/components/ui/field'
-import { useGenerationQuality } from '@/hooks/use-generation-quality'
-import { useOutputFormat } from '@/hooks/use-output-format'
 import { useOutputSize } from '@/hooks/use-output-size'
-import { useTransparentBackground } from '@/hooks/use-transparent-background'
+import { useRememberedSetting } from '@/hooks/use-remembered-setting'
 import type { SessionState } from '@/types'
 import { showOffset } from '@/utils/candidate-history-helpers'
 import { icoSizeInput } from '@/utils/helpers'
-import { defaultGenerationQuality, generationQualityLabels, outputFormatLabels } from '~/constants'
+import {
+  defaultGenerationQuality,
+  defaultOutputFormat,
+  generationQualityLabels,
+  outputFormatLabels,
+} from '~/constants'
 import type { Candidate, OutputFormat } from '~/types'
 
 type MainViewProps = {
@@ -32,10 +35,25 @@ function isTextField(target: EventTarget | null): boolean {
 
 export function MainView({ session, onOpenSettings }: MainViewProps): JSX.Element {
   const { prompt, setPrompt, candidateHistory, setCandidateHistory, generation } = session
-  const outputFormat = useOutputFormat()
-  const outputSize = useOutputSize(outputFormat.format)
-  const generationQuality = useGenerationQuality()
-  const transparentBackground = useTransparentBackground()
+  const outputFormat = useRememberedSetting(
+    window.bridge.loadOutputFormat,
+    window.bridge.storeOutputFormat,
+    defaultOutputFormat,
+  )
+
+  const outputSize = useOutputSize(outputFormat.value)
+  const generationQuality = useRememberedSetting(
+    window.bridge.loadGenerationQuality,
+    window.bridge.storeGenerationQuality,
+    defaultGenerationQuality,
+  )
+
+  const transparentBackground = useRememberedSetting(
+    window.bridge.loadTransparentBackground,
+    window.bridge.storeTransparentBackground,
+    false,
+  )
+
   const candidate = candidateHistory.candidates.at(candidateHistory.shown)
 
   useEffect(() => {
@@ -61,8 +79,8 @@ export function MainView({ session, onOpenSettings }: MainViewProps): JSX.Elemen
       await generation.generate({
         prompt: generationPrompt,
         outputSize: outputSize.size,
-        generationQuality: generationQuality.quality ?? defaultGenerationQuality,
-        transparentBackground: transparentBackground.enabled ?? false,
+        generationQuality: generationQuality.value ?? defaultGenerationQuality,
+        transparentBackground: transparentBackground.value ?? false,
       })
     }
   }
@@ -75,8 +93,8 @@ export function MainView({ session, onOpenSettings }: MainViewProps): JSX.Elemen
   }
 
   async function handleAccept(accepted: Candidate): Promise<void> {
-    if (outputSize.size && outputFormat.format) {
-      await window.bridge.accept(accepted, outputSize.size, outputFormat.format)
+    if (outputSize.size && outputFormat.value) {
+      await window.bridge.accept(accepted, outputSize.size, outputFormat.value)
     }
   }
 
@@ -96,31 +114,31 @@ export function MainView({ session, onOpenSettings }: MainViewProps): JSX.Elemen
           {outputSize.input && (
             <OutputSizeFields
               size={outputSize.input}
-              format={outputFormat.format}
+              format={outputFormat.value}
               onSizeChange={outputSize.change}
             />
           )}
-          {outputFormat.format && (
+          {outputFormat.value && (
             <SelectField
               id="output-format"
               label="Output format"
               optionLabels={outputFormatLabels}
-              value={outputFormat.format}
+              value={outputFormat.value}
               onValueChange={handleFormatChange}
             />
           )}
-          {generationQuality.quality && (
+          {generationQuality.value && (
             <SelectField
               id="generation-quality"
               label="Quality"
               optionLabels={generationQualityLabels}
-              value={generationQuality.quality}
+              value={generationQuality.value}
               onValueChange={generationQuality.change}
             />
           )}
-          {transparentBackground.enabled !== null && (
+          {transparentBackground.value !== null && (
             <TransparentBackgroundField
-              enabled={transparentBackground.enabled}
+              enabled={transparentBackground.value}
               onEnabledChange={transparentBackground.change}
             />
           )}
@@ -136,7 +154,7 @@ export function MainView({ session, onOpenSettings }: MainViewProps): JSX.Elemen
             shown={candidateHistory.shown}
             count={candidateHistory.candidates.length}
             outputSize={outputSize.size}
-            outputFormat={outputFormat.format}
+            outputFormat={outputFormat.value}
             onShow={(o) => setCandidateHistory((h) => showOffset(h, o))}
             onUsePrompt={setPrompt}
             onAccept={handleAccept}

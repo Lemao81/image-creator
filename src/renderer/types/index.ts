@@ -1,11 +1,5 @@
 import type { Dispatch, SetStateAction } from 'react'
-import type {
-  Candidate,
-  GenerationQuality,
-  GenerationRequest,
-  OutputFormat,
-  OutputSize,
-} from '~/types'
+import type { Candidate, GenerationRequest, OutputSize } from '~/types'
 
 export type CandidateHistory = {
   candidates: Candidate[]
@@ -38,19 +32,9 @@ export type OutputSizeState = {
   change: (input: OutputSizeInput) => void
 }
 
-export type OutputFormatState = {
-  format: OutputFormat | null
-  change: (format: OutputFormat) => void
-}
-
-export type GenerationQualityState = {
-  quality: GenerationQuality | null
-  change: (quality: GenerationQuality) => void
-}
-
-export type TransparentBackgroundState = {
-  enabled: boolean | null
-  change: (enabled: boolean) => void
+export type RememberedSettingState<T> = {
+  value: T | null
+  change: (value: T) => void
 }
 
 export type RequestState<Result> = {
