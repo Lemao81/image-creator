@@ -1,7 +1,7 @@
 import { type Dispatch, type SetStateAction, useRef, useState } from 'react'
 import type { CandidateHistory, GenerationState } from '@/types'
 import { appendCandidate } from '@/utils/candidate-history-helpers'
-import type { OutputSize } from '~/types'
+import type { GenerationRequest } from '~/types'
 
 export function useGeneration(
   setCandidateHistory: Dispatch<SetStateAction<CandidateHistory>>,
@@ -10,18 +10,14 @@ export function useGeneration(
   const [error, setError] = useState<string | null>(null)
   const runningStartTime = useRef<number | null>(null)
 
-  async function generate(
-    prompt: string,
-    outputSize: OutputSize,
-    transparentBackground: boolean,
-  ): Promise<void> {
+  async function generate(request: GenerationRequest): Promise<void> {
     const startTime = Date.now()
     runningStartTime.current = startTime
     setStartedAt(startTime)
     setError(null)
 
     try {
-      const result = await window.bridge.generate(prompt, outputSize, transparentBackground)
+      const result = await window.bridge.generate(request)
 
       if (runningStartTime.current !== startTime) {
         return

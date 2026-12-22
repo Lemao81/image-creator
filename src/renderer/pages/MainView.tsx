@@ -55,11 +55,11 @@ export function MainView({ session, onOpenSettings }: MainViewProps): JSX.Elemen
 
   async function handleGenerate(generationPrompt: string): Promise<void> {
     if (outputSize.size) {
-      await generation.generate(
-        generationPrompt,
-        outputSize.size,
-        transparentBackground.enabled ?? false,
-      )
+      await generation.generate({
+        prompt: generationPrompt,
+        outputSize: outputSize.size,
+        transparentBackground: transparentBackground.enabled ?? false,
+      })
     }
   }
 

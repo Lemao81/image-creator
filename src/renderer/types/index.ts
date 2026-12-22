@@ -1,5 +1,5 @@
 import type { Dispatch, SetStateAction } from 'react'
-import type { Candidate, OutputFormat, OutputSize } from '~/types'
+import type { Candidate, GenerationRequest, OutputFormat, OutputSize } from '~/types'
 
 export type CandidateHistory = {
   candidates: Candidate[]
@@ -9,11 +9,7 @@ export type CandidateHistory = {
 export type GenerationState = {
   startedAt: number | null
   error: string | null
-  generate: (
-    prompt: string,
-    outputSize: OutputSize,
-    transparentBackground: boolean,
-  ) => Promise<void>
+  generate: (request: GenerationRequest) => Promise<void>
   cancel: () => Promise<void>
 }
 

@@ -1,6 +1,7 @@
 import type {
   Candidate,
   ConnectionTestResult,
+  GenerationRequest,
   GenerationResult,
   ModelListAddResult,
   ModelListEntry,
@@ -19,11 +20,7 @@ export type Bridge = {
   addModelListEntry: (entry: ModelListEntry) => Promise<ModelListAddResult>
   removeModelListEntry: (name: string) => Promise<ModelListEntry[]>
   fetchLatestModels: (update: ProviderSettingsUpdate) => Promise<ModelListFetchResult>
-  generate: (
-    prompt: string,
-    outputSize: OutputSize,
-    transparentBackground: boolean,
-  ) => Promise<GenerationResult>
+  generate: (request: GenerationRequest) => Promise<GenerationResult>
   cancelGeneration: () => Promise<void>
   accept: (
     candidate: Candidate,

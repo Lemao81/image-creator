@@ -2,6 +2,7 @@ import { BrowserWindow, ipcMain } from 'electron'
 import { IpcChannel } from '~/constants'
 import type {
   Candidate,
+  GenerationRequest,
   ModelListEntry,
   OutputFormat,
   OutputSize,
@@ -48,10 +49,8 @@ export function registerIpcHandlers(fakeProvider: boolean): void {
     fetchLatestModels(update, fakeProvider),
   )
 
-  ipcMain.handle(
-    IpcChannel.generate,
-    (_event, prompt: string, outputSize: OutputSize, transparentBackground: boolean) =>
-      generate(prompt, outputSize, transparentBackground, fakeProvider),
+  ipcMain.handle(IpcChannel.generate, (_event, request: GenerationRequest) =>
+    generate(request, fakeProvider),
   )
 
   ipcMain.handle(IpcChannel.cancelGeneration, () => cancelGeneration())

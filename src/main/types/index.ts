@@ -1,5 +1,11 @@
 import type { Rectangle } from 'electron'
-import type { ModelListEntry, OutputFormat, OutputSize, TokenKind } from '~/types'
+import type {
+  GenerationRequest,
+  ModelListEntry,
+  OutputFormat,
+  OutputSize,
+  TokenKind,
+} from '~/types'
 
 export type StoredProviderSettings = {
   baseUrl: string
@@ -52,12 +58,7 @@ export type GeneratedImage = {
 }
 
 export type ImageProvider = {
-  generate: (
-    prompt: string,
-    outputSize: OutputSize,
-    transparentBackground: boolean,
-    signal: AbortSignal,
-  ) => Promise<GeneratedImage>
+  generate: (request: GenerationRequest, signal: AbortSignal) => Promise<GeneratedImage>
   testConnection: () => Promise<void>
   listModels: () => Promise<ListedModel[]>
 }

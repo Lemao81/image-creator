@@ -1,15 +1,13 @@
 import { resolveProvider } from '#/providers'
 import { estimateCost } from '#/utils/cost-estimate-helpers'
 import { errorMessage } from '#/utils/helpers'
-import type { GenerationResult, OutputSize } from '~/types'
+import type { GenerationRequest, GenerationResult } from '~/types'
 import { loadDecryptedProviderSettings } from './settings-store'
 
 let runningGeneration: AbortController | null = null
 
 export async function generate(
-  prompt: string,
-  outputSize: OutputSize,
-  transparentBackground: boolean,
+  request: GenerationRequest,
   fakeProvider: boolean,
 ): Promise<GenerationResult> {
   const controller = new AbortController()
@@ -17,16 +15,11 @@ export async function generate(
 
   try {
     const provider = await resolveProvider(fakeProvider, loadDecryptedProviderSettings)
-    const { image, model, usage } = await provider.generate(
-      prompt,
-      outputSize,
-      transparentBackground,
-      controller.signal,
-    )
+    const { image, model, usage } = await provider.generate(request, controller.signal)
 
     const candidate = {
       image,
-      prompt,
+      prompt: request.prompt,
       costEstimate: estimateCost(model, usage),
     }
 

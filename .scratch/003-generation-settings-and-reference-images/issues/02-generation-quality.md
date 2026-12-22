@@ -6,7 +6,7 @@
 
 **Status:** ready-for-agent
 
-- [ ] The inputs of a Generation travel as one request object from the renderer to the provider, without a change in behaviour.
+- [x] The inputs of a Generation travel as one request object from the renderer to the provider, without a change in behaviour.
 - [ ] The Quality field offers Auto, Low, Medium, High, Extra high and Max, in this order, for every model, and stands before Transparent background.
 - [ ] A fresh install, and an install whose settings file has no Generation quality, starts at Auto.
 - [ ] With Auto the request has no `quality`; every other level is sent as `low`, `medium`, `high`, `xhigh` or `max`.

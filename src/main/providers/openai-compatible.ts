@@ -8,7 +8,7 @@ import {
 import { tokenUsage } from '#/utils/cost-estimate-helpers'
 import { generationSize } from '#/utils/generation-size-helpers'
 import { endpoint } from '#/utils/helpers'
-import type { OutputSize } from '~/types'
+import type { GenerationRequest } from '~/types'
 
 async function apiError(response: Response): Promise<Error> {
   const message = await errorResponseMessage(response)
@@ -49,9 +49,7 @@ export function createOpenAiCompatibleProvider({
   apiKey,
 }: DecryptedProviderSettings): ImageProvider {
   async function generate(
-    prompt: string,
-    outputSize: OutputSize,
-    transparentBackground: boolean,
+    { prompt, outputSize, transparentBackground }: GenerationRequest,
     signal: AbortSignal,
   ): Promise<GeneratedImage> {
     const { width, height } = generationSize(model, outputSize)

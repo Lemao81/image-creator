@@ -61,4 +61,10 @@ export type OutputSize = {
 
 export type OutputFormat = 'png' | 'jpeg' | 'webp' | 'ico'
 
+export type GenerationRequest = {
+  prompt: string
+  outputSize: OutputSize
+  transparentBackground: boolean
+}
+
 export type GenerationResult = { ok: true; candidate: Candidate } | FailureResult
