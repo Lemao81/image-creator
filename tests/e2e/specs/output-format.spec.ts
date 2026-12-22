@@ -1,5 +1,5 @@
 import path from 'node:path'
-import type { Locator, Page } from '@playwright/test'
+import type { ElectronApplication, Locator, Page } from '@playwright/test'
 import type { Sharp } from 'sharp'
 import {
   fixtureImagePaths,
@@ -30,6 +30,19 @@ function losslessField(window: Page): Locator {
   return window.getByRole('checkbox', { name: 'Lossless' })
 }
 
+function acceptButton(window: Page): Locator {
+  return window.getByRole('button', { name: 'Accept' })
+}
+
+async function acceptToFile(
+  app: ElectronApplication,
+  window: Page,
+  filePath: string,
+): Promise<void> {
+  await stubSaveDialog(app, filePath)
+  await acceptButton(window).click()
+}
+
 function encodeJpeg(image: Sharp): Sharp {
   return image.flatten({ background: '#ffffff' }).jpeg({ quality: 90 })
 }
@@ -54,12 +67,11 @@ for (const [label, format, extension] of [
 ]) {
   test(`accept writes ${label}`, async ({ app, window, fakeImageApi, userDataDir }) => {
     const filePath = path.join(userDataDir, `accepted.${extension}`)
-    await stubSaveDialog(app, filePath)
     await openMainView(window, fakeImageApi)
     await generate(window, samplePrompt)
     await chooseOption(window, 'Output format', label)
 
-    await window.getByRole('button', { name: 'Accept' }).click()
+    await acceptToFile(app, window, filePath)
 
     await expect
       .poll(() => imageInfo(filePath))
@@ -78,13 +90,12 @@ for (const [label, format, extension] of [
 
 test('accept as jpeg flattens transparency', async ({ app, window, fakeImageApi, userDataDir }) => {
   const filePath = path.join(userDataDir, 'accepted.jpg')
-  await stubSaveDialog(app, filePath)
   fakeImageApi.serveTransparentImages()
   await openMainView(window, fakeImageApi)
   await generate(window, samplePrompt)
   await chooseOption(window, 'Output format', 'JPEG')
 
-  await window.getByRole('button', { name: 'Accept' }).click()
+  await acceptToFile(app, window, filePath)
 
   await expect.poll(() => imageInfo(filePath)).toMatchObject({ format: 'jpeg' })
   const [red, green, blue] = await pixelAt(filePath, 512, 512)
@@ -106,7 +117,6 @@ for (const [label, extension, encode] of [
       userDataDir,
     }) => {
       const filePath = path.join(userDataDir, `accepted.${extension}`)
-      await stubSaveDialog(app, filePath)
       if (transparent) {
         fakeImageApi.serveTransparentImages()
       }
@@ -115,7 +125,7 @@ for (const [label, extension, encode] of [
       await generate(window, samplePrompt)
       await chooseOption(window, 'Output format', label)
 
-      await window.getByRole('button', { name: 'Accept' }).click()
+      await acceptToFile(app, window, filePath)
 
       const expected = await encodedImage(
         transparent ? transparentImagePath : fixtureImagePaths[0],
@@ -155,14 +165,13 @@ test('accept writes transparent lossless webp', async ({
 }) => {
   const filePath = path.join(userDataDir, 'accepted.webp')
   const expected = await imagePixels(transparentImagePath)
-  await stubSaveDialog(app, filePath)
   fakeImageApi.serveTransparentImages()
   await openMainView(window, fakeImageApi)
   await generate(window, samplePrompt)
   await chooseOption(window, 'Output format', 'WebP')
   await losslessField(window).check()
 
-  await window.getByRole('button', { name: 'Accept' }).click()
+  await acceptToFile(app, window, filePath)
 
   await expect.poll(() => imagePixels(filePath)).toEqual(expected)
   expect(await imageInfo(filePath)).toMatchObject({ format: 'webp' })
@@ -182,13 +191,11 @@ test('accept lossy then lossless writes both files', async ({
   await generate(window, samplePrompt)
   await chooseOption(window, 'Output format', 'WebP')
 
-  await stubSaveDialog(app, lossyPath)
-  await window.getByRole('button', { name: 'Accept' }).click()
+  await acceptToFile(app, window, lossyPath)
   await expect.poll(() => fileBytes(lossyPath)).toEqual(expectedLossy)
 
   await losslessField(window).check()
-  await stubSaveDialog(app, losslessPath)
-  await window.getByRole('button', { name: 'Accept' }).click()
+  await acceptToFile(app, window, losslessPath)
   await expect.poll(() => imagePixels(losslessPath)).toEqual(expectedPixels)
   expect(await imageInfo(losslessPath)).toMatchObject({ format: 'webp' })
 })
@@ -209,15 +216,13 @@ for (const [label, extension] of [
     await openMainView(window, fakeImageApi)
     await generate(window, samplePrompt)
     await chooseOption(window, 'Output format', label)
-    await stubSaveDialog(app, untickedPath)
-    await window.getByRole('button', { name: 'Accept' }).click()
+    await acceptToFile(app, window, untickedPath)
     await expect.poll(() => fileBytes(untickedPath)).not.toBeNull()
 
     await chooseOption(window, 'Output format', 'WebP')
     await losslessField(window).check()
     await chooseOption(window, 'Output format', label)
-    await stubSaveDialog(app, tickedPath)
-    await window.getByRole('button', { name: 'Accept' }).click()
+    await acceptToFile(app, window, tickedPath)
 
     const unticked = await fileBytes(untickedPath)
     await expect.poll(() => fileBytes(tickedPath)).toEqual(unticked)
@@ -290,13 +295,13 @@ test('enter width above the ico limit blocks accept', async ({ window, fakeImage
   await widthField(window).fill('257')
   await expect(widthField(window)).toHaveAttribute('aria-invalid', 'true')
   await expect(window.getByRole('alert')).toHaveText('Enter a whole number from 1 to 256')
-  await expect(window.getByRole('button', { name: 'Accept' })).toBeDisabled()
+  await expect(acceptButton(window)).toBeDisabled()
 
   await window.getByRole('button', { name: 'Width presets' }).click()
   await expect(window.getByRole('menuitemradio')).toHaveText(['16', '32', '48', '64', '128', '256'])
   await window.getByRole('menuitemradio', { name: '256' }).click()
   await expect(window.getByRole('alert')).toBeHidden()
-  await expect(window.getByRole('button', { name: 'Accept' })).toBeEnabled()
+  await expect(acceptButton(window)).toBeEnabled()
 })
 
 for (const [width, sizes] of [
@@ -306,13 +311,12 @@ for (const [width, sizes] of [
 ] as const) {
   test(`accept writes ICO at ${width}`, async ({ app, window, fakeImageApi, userDataDir }) => {
     const filePath = path.join(userDataDir, 'accepted.ico')
-    await stubSaveDialog(app, filePath)
     await openMainView(window, fakeImageApi)
     await generate(window, samplePrompt)
     await chooseOption(window, 'Output format', 'ICO')
     await widthField(window).fill(width)
 
-    await window.getByRole('button', { name: 'Accept' }).click()
+    await acceptToFile(app, window, filePath)
 
     await expect
       .poll(() => icoEntries(filePath))
