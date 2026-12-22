@@ -27,7 +27,9 @@ function encode(
       return image.flatten({ background: '#ffffff' }).jpeg({ quality: compressionQuality })
     case 'webp':
       return image.webp(
-        lossless ? { lossless: true } : { quality: compressionQuality, smartSubsample: true },
+        lossless
+          ? { lossless: true, exact: true }
+          : { quality: compressionQuality, smartSubsample: true },
       )
   }
 }
