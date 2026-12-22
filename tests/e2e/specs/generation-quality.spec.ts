@@ -9,28 +9,27 @@ function qualityField(window: Page): Locator {
 }
 
 async function chooseQuality(window: Page, label: string): Promise<void> {
-  await qualityField(window).click()
+  const field = qualityField(window)
+  await field.click()
   await window.getByRole('option', { name: label, exact: true }).click()
-  await expect(qualityField(window)).toContainText(label)
+  await expect(field).toContainText(label)
 }
 
 test('open quality lists the levels', async ({ window, fakeImageApi }) => {
+  const field = qualityField(window)
+  const levels = window.getByRole('option')
   await openMainView(window, fakeImageApi)
-  await expect(qualityField(window)).toContainText('Auto')
+  await expect(field).toContainText('Auto')
 
-  await qualityField(window).click()
+  await field.click()
 
-  await expect(window.getByRole('option')).toHaveText([
-    'Auto',
-    'Low',
-    'Medium',
-    'High',
-    'Extra high',
-    'Max',
-  ])
+  await expect(levels).toHaveText(['Auto', 'Low', 'Medium', 'High', 'Extra high', 'Max'])
 })
 
-test('quality stands before transparent background', async ({ window, fakeImageApi }) => {
+test('open main view shows quality before transparent background', async ({
+  window,
+  fakeImageApi,
+}) => {
   await openMainView(window, fakeImageApi)
 
   const fieldLabels = window.locator('label')
@@ -78,5 +77,6 @@ test('relaunch restores the quality', async ({ window, fakeImageApi, userDataDir
   await expect.poll(() => storedSetting(userDataDir, 'generationQuality')).toBe('xhigh')
 
   const { window: relaunched } = await relaunch()
-  await expect(qualityField(relaunched)).toContainText('Extra high')
+  const restoredQuality = qualityField(relaunched)
+  await expect(restoredQuality).toContainText('Extra high')
 })
