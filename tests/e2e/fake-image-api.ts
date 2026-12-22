@@ -51,16 +51,16 @@ export async function startFakeImageApi(): Promise<FakeImageApi> {
   let transparentImages = false
   let urlImages = false
 
-  async function handleGeneration(
-    request: IncomingMessage,
-    response: ServerResponse,
-  ): Promise<void> {
-    const body = (await json(request)) as Record<string, unknown>
-    const generationRequest = { authorization: request.headers.authorization, body }
-    const imageName = transparentImages
+  function nextImageName(): string {
+    return transparentImages
       ? transparentImageName
       : rotatingImageNames[generationRequests.length % rotatingImageNames.length]
+  }
 
+  function recordGenerationRequest(
+    generationRequest: GenerationRequest,
+    response: ServerResponse,
+  ): void {
     generationRequests.push(generationRequest)
     response.on('close', () => {
       if (!response.writableFinished) {
@@ -69,6 +69,22 @@ export async function startFakeImageApi(): Promise<FakeImageApi> {
     })
 
     response.on('finish', () => answeredGenerationRequests.push(generationRequest))
+  }
+
+  function generationImage(imageName: string): unknown {
+    return urlImages
+      ? { url: `${baseUrl}${fixtureImagesPath}${imageName}` }
+      : { b64_json: fixtureImages.get(imageName)?.toString('base64') }
+  }
+
+  async function handleGeneration(
+    request: IncomingMessage,
+    response: ServerResponse,
+  ): Promise<void> {
+    const body = (await json(request)) as Record<string, unknown>
+    const generationRequest = { authorization: request.headers.authorization, body }
+    const imageName = nextImageName()
+    recordGenerationRequest(generationRequest, response)
 
     await heldGenerations
     if (response.destroyed) {
@@ -83,13 +99,9 @@ export async function startFakeImageApi(): Promise<FakeImageApi> {
       return
     }
 
-    const image = urlImages
-      ? { url: `${baseUrl}${fixtureImagesPath}${imageName}` }
-      : { b64_json: fixtureImages.get(imageName)?.toString('base64') }
-
     sendJson(response, {
       created: Math.floor(Date.now() / 1000),
-      data: [image],
+      data: [generationImage(imageName)],
       ...(tokenUsage && { usage: responseUsage(tokenUsage) }),
     })
   }
