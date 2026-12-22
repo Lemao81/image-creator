@@ -35,25 +35,10 @@ function isTextField(target: EventTarget | null): boolean {
 
 export function MainView({ session, onOpenSettings }: MainViewProps): JSX.Element {
   const { prompt, setPrompt, candidateHistory, setCandidateHistory, generation } = session
-  const outputFormat = useRememberedSetting(
-    window.bridge.loadOutputFormat,
-    window.bridge.storeOutputFormat,
-    defaultOutputFormat,
-  )
-
+  const outputFormat = useRememberedSetting('outputFormat', defaultOutputFormat)
   const outputSize = useOutputSize(outputFormat.value)
-  const generationQuality = useRememberedSetting(
-    window.bridge.loadGenerationQuality,
-    window.bridge.storeGenerationQuality,
-    defaultGenerationQuality,
-  )
-
-  const transparentBackground = useRememberedSetting(
-    window.bridge.loadTransparentBackground,
-    window.bridge.storeTransparentBackground,
-    false,
-  )
-
+  const generationQuality = useRememberedSetting('generationQuality', defaultGenerationQuality)
+  const transparentBackground = useRememberedSetting('transparentBackground', false)
   const candidate = candidateHistory.candidates.at(candidateHistory.shown)
 
   useEffect(() => {

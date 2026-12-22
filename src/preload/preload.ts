@@ -14,14 +14,8 @@ const bridge: Bridge = {
   cancelGeneration: () => ipcRenderer.invoke(IpcChannel.cancelGeneration),
   accept: (c, s, f) => ipcRenderer.invoke(IpcChannel.accept, c, s, f),
   isFakeProvider: () => ipcRenderer.invoke(IpcChannel.isFakeProvider),
-  loadOutputSize: () => ipcRenderer.invoke(IpcChannel.loadOutputSize),
-  storeOutputSize: (s) => ipcRenderer.invoke(IpcChannel.storeOutputSize, s),
-  loadOutputFormat: () => ipcRenderer.invoke(IpcChannel.loadOutputFormat),
-  storeOutputFormat: (f) => ipcRenderer.invoke(IpcChannel.storeOutputFormat, f),
-  loadGenerationQuality: () => ipcRenderer.invoke(IpcChannel.loadGenerationQuality),
-  storeGenerationQuality: (q) => ipcRenderer.invoke(IpcChannel.storeGenerationQuality, q),
-  loadTransparentBackground: () => ipcRenderer.invoke(IpcChannel.loadTransparentBackground),
-  storeTransparentBackground: (t) => ipcRenderer.invoke(IpcChannel.storeTransparentBackground, t),
+  loadRememberedSetting: (k) => ipcRenderer.invoke(IpcChannel.loadRememberedSetting, k),
+  storeRememberedSetting: (k, v) => ipcRenderer.invoke(IpcChannel.storeRememberedSetting, k, v),
 }
 
 contextBridge.exposeInMainWorld('bridge', bridge)

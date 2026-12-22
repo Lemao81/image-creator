@@ -63,6 +63,15 @@ export type OutputFormat = 'png' | 'jpeg' | 'webp' | 'ico'
 
 export type GenerationQuality = 'auto' | 'low' | 'medium' | 'high' | 'xhigh' | 'max'
 
+export type RememberedSettings = {
+  outputSize: OutputSize
+  outputFormat: OutputFormat
+  generationQuality: GenerationQuality
+  transparentBackground: boolean
+}
+
+export type RememberedSettingKey = keyof RememberedSettings
+
 export type GenerationRequest = {
   prompt: string
   outputSize: OutputSize

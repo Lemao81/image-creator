@@ -1,25 +1,25 @@
 import { useEffect, useState } from 'react'
 import type { RememberedSettingState } from '@/types'
+import type { RememberedSettingKey, RememberedSettings } from '~/types'
 
-export function useRememberedSetting<T>(
-  load: () => Promise<T | null>,
-  store: (value: T) => Promise<void>,
-  fallback: T,
-): RememberedSettingState<T> {
-  const [value, setValue] = useState<T | null>(null)
+export function useRememberedSetting<Key extends RememberedSettingKey>(
+  key: Key,
+  fallback: RememberedSettings[Key],
+): RememberedSettingState<RememberedSettings[Key]> {
+  const [value, setValue] = useState<RememberedSettings[Key] | null>(null)
 
   useEffect(() => {
     async function restoreSetting(): Promise<void> {
-      const stored = await load()
+      const stored = await window.bridge.loadRememberedSetting(key)
       setValue(stored ?? fallback)
     }
 
     restoreSetting().catch(console.error)
-  }, [load, fallback])
+  }, [key, fallback])
 
-  function change(next: T): void {
+  function change(next: RememberedSettings[Key]): void {
     setValue(next)
-    store(next).catch(console.error)
+    window.bridge.storeRememberedSetting(key, next).catch(console.error)
   }
 
   return { value, change }

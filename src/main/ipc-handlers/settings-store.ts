@@ -1,7 +1,7 @@
 import { readFile, writeFile } from 'node:fs/promises'
 import path from 'node:path'
 import { app, type Rectangle, safeStorage } from 'electron'
-import { startingModelList } from '#/constants'
+import { rememberedSettingKeys, startingModelList } from '#/constants'
 import type {
   DecryptedProviderSettings,
   ListedModel,
@@ -11,14 +11,13 @@ import type {
 import { replaceFile } from '#/utils/file-helpers'
 import { missingModelNames } from '#/utils/model-list-helpers'
 import type {
-  GenerationQuality,
   ModelListAddResult,
   ModelListEntry,
   ModelListFetchResult,
-  OutputFormat,
-  OutputSize,
   ProviderSettings,
   ProviderSettingsUpdate,
+  RememberedSettingKey,
+  RememberedSettings,
 } from '~/types'
 
 function settingsFilePath(): string {
@@ -78,6 +77,12 @@ function toProviderSettings(stored: StoredProviderSettings): ProviderSettings {
     baseUrl: stored.baseUrl,
     model: stored.model,
     hasApiKey: stored.encryptedApiKey !== undefined,
+  }
+}
+
+function assertRememberedSettingKey(key: string): void {
+  if (!Object.hasOwn(rememberedSettingKeys, key)) {
+    throw new Error(`${key} is not a remembered setting`)
   }
 }
 
@@ -190,44 +195,21 @@ export async function storeSaveFolder(saveFolder: string): Promise<void> {
   await updateSettings((s) => ({ ...s, saveFolder }))
 }
 
-export async function loadOutputSize(): Promise<OutputSize | null> {
-  const { outputSize } = await readSettings()
+export async function loadRememberedSetting<Key extends RememberedSettingKey>(
+  key: Key,
+): Promise<RememberedSettings[Key] | null> {
+  assertRememberedSettingKey(key)
+  const settings: Partial<RememberedSettings> = await readSettings()
 
-  return outputSize ?? null
+  return settings[key] ?? null
 }
 
-export async function storeOutputSize(outputSize: OutputSize): Promise<void> {
-  await updateSettings((s) => ({ ...s, outputSize }))
-}
-
-export async function loadOutputFormat(): Promise<OutputFormat | null> {
-  const { outputFormat } = await readSettings()
-
-  return outputFormat ?? null
-}
-
-export async function storeOutputFormat(outputFormat: OutputFormat): Promise<void> {
-  await updateSettings((s) => ({ ...s, outputFormat }))
-}
-
-export async function loadGenerationQuality(): Promise<GenerationQuality | null> {
-  const { generationQuality } = await readSettings()
-
-  return generationQuality ?? null
-}
-
-export async function storeGenerationQuality(generationQuality: GenerationQuality): Promise<void> {
-  await updateSettings((s) => ({ ...s, generationQuality }))
-}
-
-export async function loadTransparentBackground(): Promise<boolean | null> {
-  const { transparentBackground } = await readSettings()
-
-  return transparentBackground ?? null
-}
-
-export async function storeTransparentBackground(transparentBackground: boolean): Promise<void> {
-  await updateSettings((s) => ({ ...s, transparentBackground }))
+export async function storeRememberedSetting<Key extends RememberedSettingKey>(
+  key: Key,
+  value: RememberedSettings[Key],
+): Promise<void> {
+  assertRememberedSettingKey(key)
+  await updateSettings((s) => ({ ...s, [key]: value }))
 }
 
 export async function loadWindowBounds(): Promise<Rectangle | null> {

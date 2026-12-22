@@ -1,6 +1,6 @@
 import type { Size } from 'electron'
 import type { CustomSizeRules, GenerationSize, OutputFormatFile, TokenPrices } from '#/types'
-import type { ModelListEntry, OutputFormat } from '~/types'
+import type { ModelListEntry, OutputFormat, RememberedSettingKey } from '~/types'
 
 export const startingWindowSize: Size = { width: 1200, height: 1200 }
 
@@ -58,3 +58,10 @@ export const outputFormatFiles: Record<OutputFormat, OutputFormatFile> = {
 export const lockedFileErrorCodes = ['EPERM', 'EACCES', 'EBUSY']
 
 export const replaceRetryDelaysMs = [10, 20, 40, 80, 160, 200]
+
+export const rememberedSettingKeys: Record<RememberedSettingKey, true> = {
+  outputSize: true,
+  outputFormat: true,
+  generationQuality: true,
+  transparentBackground: true,
+}

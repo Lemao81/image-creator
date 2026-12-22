@@ -10,7 +10,7 @@ export function useOutputSize(format: OutputFormat | null): OutputSizeState {
 
   useEffect(() => {
     async function restoreOutputSize(): Promise<void> {
-      const stored = await window.bridge.loadOutputSize()
+      const stored = await window.bridge.loadRememberedSetting('outputSize')
       const size = stored ?? defaultOutputSize
       setInput({ width: String(size.width), height: String(size.height) })
     }
@@ -22,7 +22,7 @@ export function useOutputSize(format: OutputFormat | null): OutputSizeState {
     setInput(next)
     const parsed = parseOutputSize(next, limit)
     if (parsed) {
-      window.bridge.storeOutputSize(parsed).catch(console.error)
+      window.bridge.storeRememberedSetting('outputSize', parsed).catch(console.error)
     }
   }
 

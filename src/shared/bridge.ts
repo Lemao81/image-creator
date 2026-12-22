@@ -1,7 +1,6 @@
 import type {
   Candidate,
   ConnectionTestResult,
-  GenerationQuality,
   GenerationRequest,
   GenerationResult,
   ModelListAddResult,
@@ -11,6 +10,8 @@ import type {
   OutputSize,
   ProviderSettings,
   ProviderSettingsUpdate,
+  RememberedSettingKey,
+  RememberedSettings,
 } from './types'
 
 export type Bridge = {
@@ -29,12 +30,11 @@ export type Bridge = {
     outputFormat: OutputFormat,
   ) => Promise<void>
   isFakeProvider: () => Promise<boolean>
-  loadOutputSize: () => Promise<OutputSize | null>
-  storeOutputSize: (size: OutputSize) => Promise<void>
-  loadOutputFormat: () => Promise<OutputFormat | null>
-  storeOutputFormat: (format: OutputFormat) => Promise<void>
-  loadGenerationQuality: () => Promise<GenerationQuality | null>
-  storeGenerationQuality: (quality: GenerationQuality) => Promise<void>
-  loadTransparentBackground: () => Promise<boolean | null>
-  storeTransparentBackground: (transparentBackground: boolean) => Promise<void>
+  loadRememberedSetting: <Key extends RememberedSettingKey>(
+    key: Key,
+  ) => Promise<RememberedSettings[Key] | null>
+  storeRememberedSetting: <Key extends RememberedSettingKey>(
+    key: Key,
+    value: RememberedSettings[Key],
+  ) => Promise<void>
 }

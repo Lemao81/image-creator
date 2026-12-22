@@ -1,12 +1,5 @@
 import type { Rectangle } from 'electron'
-import type {
-  GenerationQuality,
-  GenerationRequest,
-  ModelListEntry,
-  OutputFormat,
-  OutputSize,
-  TokenKind,
-} from '~/types'
+import type { GenerationRequest, ModelListEntry, RememberedSettings, TokenKind } from '~/types'
 
 export type StoredProviderSettings = {
   baseUrl: string
@@ -14,14 +7,10 @@ export type StoredProviderSettings = {
   encryptedApiKey?: string
 }
 
-export type StoredSettings = {
+export type StoredSettings = Partial<RememberedSettings> & {
   provider?: StoredProviderSettings
   modelList?: ModelListEntry[]
   saveFolder?: string
-  outputSize?: OutputSize
-  outputFormat?: OutputFormat
-  generationQuality?: GenerationQuality
-  transparentBackground?: boolean
   windowBounds?: Rectangle
 }
 
