@@ -19,8 +19,8 @@ One request to the image API for a **Prompt** and any **Reference images**, yiel
 _Avoid_: Run, job, render
 
 **Generation quality**:
-How much rendering effort the image API is asked to spend on a **Generation**; it says nothing about how the **Output file** is compressed.
-_Avoid_: Image quality, detail level, compression quality
+How much rendering effort the image API is asked to spend on a **Generation**; it says nothing about the **Compression quality** of the **Output file**.
+_Avoid_: Image quality, detail level
 
 **Candidate**:
 An image returned by a Generation that has not been saved; it remembers the Prompt it came from.
@@ -51,6 +51,14 @@ _Avoid_: Resolution, dimensions, generation size
 **Output format**:
 The file type of the Output file: PNG, JPEG, WebP or ICO.
 _Avoid_: Image type, extension
+
+**Compression quality**:
+How much detail a JPEG **Output file**, or a WebP one written without **Lossless**, keeps when it is compressed; set by the app, not by the user.
+_Avoid_: Quality, encoder quality, output quality
+
+**Lossless**:
+The user's choice to write a WebP **Output file** with exactly the pixels of the cropped and resized **Candidate**, transparency included; ignored for every other **Output format**.
+_Avoid_: Exact, uncompressed, maximum quality
 
 ### Configuration
 

@@ -110,7 +110,7 @@ for (const [label, extension, encode] of [
   ['WebP', 'webp', encodeLossyWebp],
 ] as const) {
   for (const transparent of [false, true]) {
-    test(`accept encodes ${transparent ? 'transparent ' : ''}${label} at quality 90`, async ({
+    test(`accept encodes ${transparent ? 'transparent ' : ''}${label} at compression quality 90`, async ({
       app,
       window,
       fakeImageApi,

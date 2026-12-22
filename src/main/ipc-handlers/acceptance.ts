@@ -2,7 +2,7 @@ import { writeFile } from 'node:fs/promises'
 import path from 'node:path'
 import { type BrowserWindow, dialog, type SaveDialogOptions } from 'electron'
 import sharp, { type Sharp } from 'sharp'
-import { lossyOutputQuality, outputFormatFiles } from '#/constants'
+import { compressionQuality, outputFormatFiles } from '#/constants'
 import { filenameSlug } from '#/utils/helpers'
 import { icoFile, icoSizes } from '#/utils/ico-helpers'
 import type { AcceptRequest, Candidate, OutputFormat, OutputSize } from '~/types'
@@ -24,10 +24,10 @@ function encode(
     case 'png':
       return image.png()
     case 'jpeg':
-      return image.flatten({ background: '#ffffff' }).jpeg({ quality: lossyOutputQuality })
+      return image.flatten({ background: '#ffffff' }).jpeg({ quality: compressionQuality })
     case 'webp':
       return image.webp(
-        lossless ? { lossless: true } : { quality: lossyOutputQuality, smartSubsample: true },
+        lossless ? { lossless: true } : { quality: compressionQuality, smartSubsample: true },
       )
   }
 }
