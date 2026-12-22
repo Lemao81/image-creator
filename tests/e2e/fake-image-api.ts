@@ -15,8 +15,17 @@ import type { FakeImageApi, FakeTokenUsage, GenerationRequest } from './types'
 
 const fixtureImagesPath = '/files/'
 
+function sendBody(
+  response: ServerResponse,
+  contentType: string,
+  body: string | Buffer,
+  status = 200,
+): void {
+  response.writeHead(status, { 'Content-Type': contentType }).end(body)
+}
+
 function sendJson(response: ServerResponse, body: unknown, status = 200): void {
-  response.writeHead(status, { 'Content-Type': 'application/json' }).end(JSON.stringify(body))
+  sendBody(response, 'application/json', JSON.stringify(body), status)
 }
 
 function responseUsage({ textInput, imageInput, imageOutput }: FakeTokenUsage): unknown {
@@ -108,7 +117,7 @@ export async function startFakeImageApi(): Promise<FakeImageApi> {
 
   function handleModels(request: IncomingMessage, response: ServerResponse): void {
     if (webPage) {
-      response.writeHead(200, { 'Content-Type': 'text/html' }).end('<!doctype html>')
+      sendBody(response, 'text/html', '<!doctype html>')
 
       return
     }
@@ -126,7 +135,7 @@ export async function startFakeImageApi(): Promise<FakeImageApi> {
   }
 
   function handleFixtureImage(response: ServerResponse, image: Buffer): void {
-    response.writeHead(200, { 'Content-Type': 'image/png' }).end(image)
+    sendBody(response, 'image/png', image)
   }
 
   async function handle(request: IncomingMessage, response: ServerResponse): Promise<void> {
