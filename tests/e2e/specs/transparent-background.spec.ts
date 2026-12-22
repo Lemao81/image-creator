@@ -15,7 +15,7 @@ test('check transparent background sends the option', async ({ window, fakeImage
   await generate(window, prompt)
 
   await transparentBackground(window).check()
-  await generate(window, prompt)
+  await generate(window, `${prompt}, transparent`)
 
   const [opaqueRequest, transparentRequest] = fakeImageApi.generationRequests
   expect(opaqueRequest.body).not.toHaveProperty('background')
