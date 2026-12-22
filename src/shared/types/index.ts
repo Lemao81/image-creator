@@ -61,6 +61,13 @@ export type OutputSize = {
 
 export type OutputFormat = 'png' | 'jpeg' | 'webp' | 'ico'
 
+export type AcceptRequest = {
+  candidate: Candidate
+  outputSize: OutputSize
+  outputFormat: OutputFormat
+  lossless: boolean
+}
+
 export type GenerationQuality = 'auto' | 'low' | 'medium' | 'high' | 'xhigh' | 'max'
 
 export type RememberedSettings = {

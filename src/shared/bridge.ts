@@ -1,13 +1,11 @@
 import type {
-  Candidate,
+  AcceptRequest,
   ConnectionTestResult,
   GenerationRequest,
   GenerationResult,
   ModelListAddResult,
   ModelListEntry,
   ModelListFetchResult,
-  OutputFormat,
-  OutputSize,
   ProviderSettings,
   ProviderSettingsUpdate,
   RememberedSettingKey,
@@ -24,12 +22,7 @@ export type Bridge = {
   fetchLatestModels: (update: ProviderSettingsUpdate) => Promise<ModelListFetchResult>
   generate: (request: GenerationRequest) => Promise<GenerationResult>
   cancelGeneration: () => Promise<void>
-  accept: (
-    candidate: Candidate,
-    outputSize: OutputSize,
-    outputFormat: OutputFormat,
-    lossless: boolean,
-  ) => Promise<void>
+  accept: (request: AcceptRequest) => Promise<void>
   isFakeProvider: () => Promise<boolean>
   loadRememberedSetting: <Key extends RememberedSettingKey>(
     key: Key,

@@ -80,12 +80,12 @@ export function MainView({ session, onOpenSettings }: MainViewProps): JSX.Elemen
 
   async function handleAccept(accepted: Candidate): Promise<void> {
     if (outputSize.size && outputFormat.value) {
-      await window.bridge.accept(
-        accepted,
-        outputSize.size,
-        outputFormat.value,
-        lossless.value ?? false,
-      )
+      await window.bridge.accept({
+        candidate: accepted,
+        outputSize: outputSize.size,
+        outputFormat: outputFormat.value,
+        lossless: lossless.value ?? false,
+      })
     }
   }
 

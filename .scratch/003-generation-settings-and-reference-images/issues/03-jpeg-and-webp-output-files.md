@@ -4,7 +4,7 @@
 
 **Blocked by:** None (can start immediately)
 
-**Status:** ready-for-agent
+**Status:** resolved
 
 - [x] A JPEG Output file is written at quality 90, still flattened onto white.
 - [x] A WebP Output file is written at quality 90 with smart chroma subsampling when Lossless is unticked.

@@ -5,7 +5,7 @@ import sharp, { type Sharp } from 'sharp'
 import { lossyOutputQuality, outputFormatFiles } from '#/constants'
 import { filenameSlug } from '#/utils/helpers'
 import { icoFile, icoSizes } from '#/utils/ico-helpers'
-import type { Candidate, OutputFormat, OutputSize } from '~/types'
+import type { AcceptRequest, Candidate, OutputFormat, OutputSize } from '~/types'
 import { loadSaveFolder, storeSaveFolder } from './settings-store'
 
 function resized(candidate: Candidate, outputSize: OutputSize): Sharp {
@@ -43,12 +43,12 @@ async function icoImage(candidate: Candidate, outputSize: number): Promise<Buffe
   return icoFile(images)
 }
 
-function outputImage(
-  candidate: Candidate,
-  outputSize: OutputSize,
-  outputFormat: OutputFormat,
-  lossless: boolean,
-): Promise<Buffer> {
+function outputImage({
+  candidate,
+  outputSize,
+  outputFormat,
+  lossless,
+}: AcceptRequest): Promise<Buffer> {
   if (outputFormat === 'ico') {
     return icoImage(candidate, outputSize.width)
   }
@@ -56,15 +56,9 @@ function outputImage(
   return encode(resized(candidate, outputSize), outputFormat, lossless).toBuffer()
 }
 
-export async function accept(
-  window: BrowserWindow | null,
-  candidate: Candidate,
-  outputSize: OutputSize,
-  outputFormat: OutputFormat,
-  lossless: boolean,
-): Promise<void> {
-  const { extension, filterName } = outputFormatFiles[outputFormat]
-  const filename = `${filenameSlug(candidate.prompt)}.${extension}`
+export async function accept(window: BrowserWindow | null, request: AcceptRequest): Promise<void> {
+  const { extension, filterName } = outputFormatFiles[request.outputFormat]
+  const filename = `${filenameSlug(request.candidate.prompt)}.${extension}`
   const saveFolder = await loadSaveFolder()
   const options: SaveDialogOptions = {
     defaultPath: saveFolder ? path.join(saveFolder, filename) : filename,
@@ -80,6 +74,6 @@ export async function accept(
   }
 
   await storeSaveFolder(path.dirname(filePath))
-  const output = await outputImage(candidate, outputSize, outputFormat, lossless)
+  const output = await outputImage(request)
   await writeFile(filePath, output)
 }

@@ -1,11 +1,9 @@
 import { BrowserWindow, ipcMain } from 'electron'
 import { IpcChannel } from '~/constants'
 import type {
-  Candidate,
+  AcceptRequest,
   GenerationRequest,
   ModelListEntry,
-  OutputFormat,
-  OutputSize,
   ProviderSettingsUpdate,
   RememberedSettingKey,
   RememberedSettings,
@@ -46,22 +44,8 @@ export function registerIpcHandlers(fakeProvider: boolean): void {
   ipcMain.handle(IpcChannel.generate, (_, r: GenerationRequest) => generate(r, fakeProvider))
 
   ipcMain.handle(IpcChannel.cancelGeneration, () => cancelGeneration())
-  ipcMain.handle(
-    IpcChannel.accept,
-    (
-      event,
-      candidate: Candidate,
-      outputSize: OutputSize,
-      outputFormat: OutputFormat,
-      lossless: boolean,
-    ) =>
-      accept(
-        BrowserWindow.fromWebContents(event.sender),
-        candidate,
-        outputSize,
-        outputFormat,
-        lossless,
-      ),
+  ipcMain.handle(IpcChannel.accept, (event, r: AcceptRequest) =>
+    accept(BrowserWindow.fromWebContents(event.sender), r),
   )
 
   ipcMain.handle(IpcChannel.isFakeProvider, () => fakeProvider)
