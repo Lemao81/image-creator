@@ -5,9 +5,7 @@ export const rotatingImageNames = ['candidate.png', 'other-candidate.png']
 
 export const transparentImageName = 'transparent-candidate.png'
 
-export const fixtureImageNames = [...rotatingImageNames, transparentImageName]
-
-export const fixtureImagePaths = fixtureImageNames.map((n) =>
+export const fixtureImagePaths = [...rotatingImageNames, transparentImageName].map((n) =>
   path.join(__dirname, '..', '..', '..', 'fixtures', 'images', n),
 )
 

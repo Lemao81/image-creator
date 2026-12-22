@@ -1,17 +1,19 @@
 import { readFile } from 'node:fs/promises'
 import { createServer, type IncomingMessage, type ServerResponse } from 'node:http'
 import type { AddressInfo } from 'node:net'
+import path from 'node:path'
 import { json } from 'node:stream/consumers'
 import {
   defaultTokenUsage,
   fakeApiKey,
-  fixtureImageNames,
   fixtureImagePaths,
   mixedModels,
   rotatingImageNames,
   transparentImageName,
 } from './constants'
 import type { FakeImageApi, FakeTokenUsage, GenerationRequest } from './types'
+
+const fixtureImagesPath = '/files/'
 
 function sendJson(response: ServerResponse, body: unknown, status = 200): void {
   response.writeHead(status, { 'Content-Type': 'application/json' }).end(JSON.stringify(body))
@@ -28,8 +30,16 @@ function responseUsage({ textInput, imageInput, imageOutput }: FakeTokenUsage): 
   }
 }
 
+async function readFixtureImages(): Promise<Map<string, Buffer>> {
+  const entries = await Promise.all(
+    fixtureImagePaths.map(async (p) => [path.basename(p), await readFile(p)] as const),
+  )
+
+  return new Map(entries)
+}
+
 export async function startFakeImageApi(): Promise<FakeImageApi> {
-  const fixtureImages = await Promise.all(fixtureImagePaths.map((p) => readFile(p)))
+  const fixtureImages = await readFixtureImages()
   const generationRequests: GenerationRequest[] = []
   const abortedGenerationRequests: GenerationRequest[] = []
   const answeredGenerationRequests: GenerationRequest[] = []
@@ -51,7 +61,6 @@ export async function startFakeImageApi(): Promise<FakeImageApi> {
       ? transparentImageName
       : rotatingImageNames[generationRequests.length % rotatingImageNames.length]
 
-    const fixtureIndex = fixtureImageNames.indexOf(imageName)
     generationRequests.push(generationRequest)
     response.on('close', () => {
       if (!response.writableFinished) {
@@ -75,8 +84,8 @@ export async function startFakeImageApi(): Promise<FakeImageApi> {
     }
 
     const image = urlImages
-      ? { url: `${baseUrl}/files/${imageName}` }
-      : { b64_json: fixtureImages[fixtureIndex].toString('base64') }
+      ? { url: `${baseUrl}${fixtureImagesPath}${imageName}` }
+      : { b64_json: fixtureImages.get(imageName)?.toString('base64') }
 
     sendJson(response, {
       created: Math.floor(Date.now() / 1000),
@@ -104,8 +113,8 @@ export async function startFakeImageApi(): Promise<FakeImageApi> {
     })
   }
 
-  function handleFixtureImage(response: ServerResponse, fixtureImageIndex: number): void {
-    response.writeHead(200, { 'Content-Type': 'image/png' }).end(fixtureImages[fixtureImageIndex])
+  function handleFixtureImage(response: ServerResponse, image: Buffer): void {
+    response.writeHead(200, { 'Content-Type': 'image/png' }).end(image)
   }
 
   async function handle(request: IncomingMessage, response: ServerResponse): Promise<void> {
@@ -121,9 +130,12 @@ export async function startFakeImageApi(): Promise<FakeImageApi> {
       return
     }
 
-    const fixtureImageIndex = fixtureImageNames.findIndex((n) => request.url === `/files/${n}`)
-    if (request.method === 'GET' && fixtureImageIndex !== -1) {
-      handleFixtureImage(response, fixtureImageIndex)
+    const fixtureImage = request.url?.startsWith(fixtureImagesPath)
+      ? fixtureImages.get(request.url.slice(fixtureImagesPath.length))
+      : undefined
+
+    if (request.method === 'GET' && fixtureImage) {
+      handleFixtureImage(response, fixtureImage)
 
       return
     }
