@@ -48,8 +48,20 @@ export function registerIpcHandlers(fakeProvider: boolean): void {
   ipcMain.handle(IpcChannel.cancelGeneration, () => cancelGeneration())
   ipcMain.handle(
     IpcChannel.accept,
-    (event, candidate: Candidate, outputSize: OutputSize, outputFormat: OutputFormat) =>
-      accept(BrowserWindow.fromWebContents(event.sender), candidate, outputSize, outputFormat),
+    (
+      event,
+      candidate: Candidate,
+      outputSize: OutputSize,
+      outputFormat: OutputFormat,
+      lossless: boolean,
+    ) =>
+      accept(
+        BrowserWindow.fromWebContents(event.sender),
+        candidate,
+        outputSize,
+        outputFormat,
+        lossless,
+      ),
   )
 
   ipcMain.handle(IpcChannel.isFakeProvider, () => fakeProvider)

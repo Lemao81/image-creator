@@ -28,6 +28,7 @@ export type Bridge = {
     candidate: Candidate,
     outputSize: OutputSize,
     outputFormat: OutputFormat,
+    lossless: boolean,
   ) => Promise<void>
   isFakeProvider: () => Promise<boolean>
   loadRememberedSetting: <Key extends RememberedSettingKey>(

@@ -9,7 +9,14 @@ import {
 } from '../constants'
 import { expect, test } from '../fixtures'
 import { generate, openMainView } from '../helpers/generation-helpers'
-import { encodedImage, fileBytes, icoEntries, imageInfo, pixelAt } from '../helpers/image-helpers'
+import {
+  encodedImage,
+  fileBytes,
+  icoEntries,
+  imageInfo,
+  imagePixels,
+  pixelAt,
+} from '../helpers/image-helpers'
 import { heightField, widthField } from '../helpers/output-size-helpers'
 import { saveDialogOptions, stubSaveDialog } from '../helpers/save-dialog-helpers'
 import { chooseOption } from '../helpers/select-field-helpers'
@@ -17,6 +24,18 @@ import { storedSetting } from '../helpers/settings-helpers'
 
 function formatField(window: Page): Locator {
   return window.getByRole('combobox', { name: 'Output format' })
+}
+
+function losslessField(window: Page): Locator {
+  return window.getByRole('checkbox', { name: 'Lossless' })
+}
+
+function encodeJpeg(image: Sharp): Sharp {
+  return image.flatten({ background: '#ffffff' }).jpeg({ quality: 90 })
+}
+
+function encodeLossyWebp(image: Sharp): Sharp {
+  return image.webp({ quality: 90, smartSubsample: true })
 }
 
 test('open output format lists the formats', async ({ window, fakeImageApi }) => {
@@ -76,8 +95,8 @@ test('accept as jpeg flattens transparency', async ({ app, window, fakeImageApi,
 })
 
 for (const [label, extension, encode] of [
-  ['JPEG', 'jpg', (i: Sharp) => i.flatten({ background: '#ffffff' }).jpeg({ quality: 90 })],
-  ['WebP', 'webp', (i: Sharp) => i.webp({ quality: 90, smartSubsample: true })],
+  ['JPEG', 'jpg', encodeJpeg],
+  ['WebP', 'webp', encodeLossyWebp],
 ] as const) {
   for (const transparent of [false, true]) {
     test(`accept encodes ${transparent ? 'transparent ' : ''}${label} at quality 90`, async ({
@@ -106,6 +125,103 @@ for (const [label, extension, encode] of [
       await expect.poll(() => fileBytes(filePath)).toEqual(expected)
     })
   }
+}
+
+test('lossless is enabled only for webp', async ({ window, fakeImageApi }) => {
+  await openMainView(window, fakeImageApi)
+  await expect(losslessField(window)).not.toBeChecked()
+  await expect(losslessField(window)).toBeDisabled()
+
+  await chooseOption(window, 'Output format', 'WebP')
+  await expect(losslessField(window)).toBeEnabled()
+  await losslessField(window).check()
+
+  for (const label of ['PNG', 'JPEG', 'ICO']) {
+    await chooseOption(window, 'Output format', label)
+    await expect(losslessField(window)).toBeDisabled()
+    await expect(losslessField(window)).toBeChecked()
+  }
+
+  await chooseOption(window, 'Output format', 'WebP')
+  await expect(losslessField(window)).toBeEnabled()
+  await expect(losslessField(window)).toBeChecked()
+})
+
+test('accept writes transparent lossless webp', async ({
+  app,
+  window,
+  fakeImageApi,
+  userDataDir,
+}) => {
+  const filePath = path.join(userDataDir, 'accepted.webp')
+  const expected = await imagePixels(transparentImagePath)
+  await stubSaveDialog(app, filePath)
+  fakeImageApi.serveTransparentImages()
+  await openMainView(window, fakeImageApi)
+  await generate(window, samplePrompt)
+  await chooseOption(window, 'Output format', 'WebP')
+  await losslessField(window).check()
+
+  await window.getByRole('button', { name: 'Accept' }).click()
+
+  await expect.poll(() => imagePixels(filePath)).toEqual(expected)
+  expect(await imageInfo(filePath)).toMatchObject({ format: 'webp' })
+})
+
+test('accept one candidate lossy then lossless', async ({
+  app,
+  window,
+  fakeImageApi,
+  userDataDir,
+}) => {
+  const lossyPath = path.join(userDataDir, 'lossy.webp')
+  const losslessPath = path.join(userDataDir, 'lossless.webp')
+  const expectedLossy = await encodedImage(fixtureImagePaths[0], encodeLossyWebp)
+  const expectedPixels = await imagePixels(fixtureImagePaths[0])
+  await openMainView(window, fakeImageApi)
+  await generate(window, samplePrompt)
+  await chooseOption(window, 'Output format', 'WebP')
+
+  await stubSaveDialog(app, lossyPath)
+  await window.getByRole('button', { name: 'Accept' }).click()
+  await expect.poll(() => fileBytes(lossyPath)).toEqual(expectedLossy)
+
+  await losslessField(window).check()
+  await stubSaveDialog(app, losslessPath)
+  await window.getByRole('button', { name: 'Accept' }).click()
+  await expect.poll(() => imagePixels(losslessPath)).toEqual(expectedPixels)
+  expect(await imageInfo(losslessPath)).toMatchObject({ format: 'webp' })
+})
+
+for (const [label, extension] of [
+  ['PNG', 'png'],
+  ['JPEG', 'jpg'],
+  ['ICO', 'ico'],
+]) {
+  test(`ticked lossless leaves ${label} unchanged`, async ({
+    app,
+    window,
+    fakeImageApi,
+    userDataDir,
+  }) => {
+    const untickedPath = path.join(userDataDir, `unticked.${extension}`)
+    const tickedPath = path.join(userDataDir, `ticked.${extension}`)
+    await openMainView(window, fakeImageApi)
+    await generate(window, samplePrompt)
+    await chooseOption(window, 'Output format', label)
+    await stubSaveDialog(app, untickedPath)
+    await window.getByRole('button', { name: 'Accept' }).click()
+    await expect.poll(() => fileBytes(untickedPath)).not.toBeNull()
+
+    await chooseOption(window, 'Output format', 'WebP')
+    await losslessField(window).check()
+    await chooseOption(window, 'Output format', label)
+    await stubSaveDialog(app, tickedPath)
+    await window.getByRole('button', { name: 'Accept' }).click()
+
+    const unticked = await fileBytes(untickedPath)
+    await expect.poll(() => fileBytes(tickedPath)).toEqual(unticked)
+  })
 }
 
 test('choose jpeg for a transparent candidate shows the hint', async ({ window, fakeImageApi }) => {
@@ -228,4 +344,15 @@ test('relaunch restores the output format', async ({
 
   const { window: relaunched } = await relaunch()
   await expect(formatField(relaunched)).toContainText('WebP')
+})
+
+test('relaunch restores lossless', async ({ window, fakeImageApi, userDataDir, relaunch }) => {
+  await openMainView(window, fakeImageApi)
+  await chooseOption(window, 'Output format', 'WebP')
+  await losslessField(window).check()
+  await expect.poll(() => storedSetting(userDataDir, 'lossless')).toBe(true)
+
+  const { window: relaunched } = await relaunch()
+  await expect(losslessField(relaunched)).toBeChecked()
+  await expect(losslessField(relaunched)).toBeEnabled()
 })

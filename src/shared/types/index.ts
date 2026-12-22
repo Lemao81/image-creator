@@ -68,6 +68,7 @@ export type RememberedSettings = {
   outputFormat: OutputFormat
   generationQuality: GenerationQuality
   transparentBackground: boolean
+  lossless: boolean
 }
 
 export type RememberedSettingKey = keyof RememberedSettings

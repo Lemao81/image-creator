@@ -15,14 +15,20 @@ function resized(candidate: Candidate, outputSize: OutputSize): Sharp {
   })
 }
 
-function encode(image: Sharp, outputFormat: Exclude<OutputFormat, 'ico'>): Sharp {
+function encode(
+  image: Sharp,
+  outputFormat: Exclude<OutputFormat, 'ico'>,
+  lossless: boolean,
+): Sharp {
   switch (outputFormat) {
     case 'png':
       return image.png()
     case 'jpeg':
       return image.flatten({ background: '#ffffff' }).jpeg({ quality: lossyOutputQuality })
     case 'webp':
-      return image.webp({ quality: lossyOutputQuality, smartSubsample: true })
+      return image.webp(
+        lossless ? { lossless: true } : { quality: lossyOutputQuality, smartSubsample: true },
+      )
   }
 }
 
@@ -41,12 +47,13 @@ function outputImage(
   candidate: Candidate,
   outputSize: OutputSize,
   outputFormat: OutputFormat,
+  lossless: boolean,
 ): Promise<Buffer> {
   if (outputFormat === 'ico') {
     return icoImage(candidate, outputSize.width)
   }
 
-  return encode(resized(candidate, outputSize), outputFormat).toBuffer()
+  return encode(resized(candidate, outputSize), outputFormat, lossless).toBuffer()
 }
 
 export async function accept(
@@ -54,6 +61,7 @@ export async function accept(
   candidate: Candidate,
   outputSize: OutputSize,
   outputFormat: OutputFormat,
+  lossless: boolean,
 ): Promise<void> {
   const { extension, filterName } = outputFormatFiles[outputFormat]
   const filename = `${filenameSlug(candidate.prompt)}.${extension}`
@@ -72,6 +80,6 @@ export async function accept(
   }
 
   await storeSaveFolder(path.dirname(filePath))
-  const output = await outputImage(candidate, outputSize, outputFormat)
+  const output = await outputImage(candidate, outputSize, outputFormat, lossless)
   await writeFile(filePath, output)
 }

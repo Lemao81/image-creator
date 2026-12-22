@@ -1,12 +1,12 @@
 import { type JSX, useEffect } from 'react'
 import { CandidateViewer } from '@/components/CandidateViewer'
+import { CheckboxField } from '@/components/CheckboxField'
 import { MainHeader } from '@/components/MainHeader'
 import { MessageAlert } from '@/components/MessageAlert'
 import { NoCandidate } from '@/components/NoCandidate'
 import { OutputSizeFields } from '@/components/OutputSizeFields'
 import { PromptForm } from '@/components/PromptForm'
 import { SelectField } from '@/components/SelectField'
-import { TransparentBackgroundField } from '@/components/TransparentBackgroundField'
 import { FieldGroup } from '@/components/ui/field'
 import { useOutputSize } from '@/hooks/use-output-size'
 import { useRememberedSetting } from '@/hooks/use-remembered-setting'
@@ -39,6 +39,7 @@ export function MainView({ session, onOpenSettings }: MainViewProps): JSX.Elemen
   const outputSize = useOutputSize(outputFormat.value)
   const generationQuality = useRememberedSetting('generationQuality', defaultGenerationQuality)
   const transparentBackground = useRememberedSetting('transparentBackground', false)
+  const lossless = useRememberedSetting('lossless', false)
   const candidate = candidateHistory.candidates.at(candidateHistory.shown)
 
   useEffect(() => {
@@ -79,7 +80,12 @@ export function MainView({ session, onOpenSettings }: MainViewProps): JSX.Elemen
 
   async function handleAccept(accepted: Candidate): Promise<void> {
     if (outputSize.size && outputFormat.value) {
-      await window.bridge.accept(accepted, outputSize.size, outputFormat.value)
+      await window.bridge.accept(
+        accepted,
+        outputSize.size,
+        outputFormat.value,
+        lossless.value ?? false,
+      )
     }
   }
 
@@ -112,6 +118,15 @@ export function MainView({ session, onOpenSettings }: MainViewProps): JSX.Elemen
               onValueChange={handleFormatChange}
             />
           )}
+          {lossless.value !== null && (
+            <CheckboxField
+              id="lossless"
+              label="Lossless"
+              checked={lossless.value}
+              disabled={outputFormat.value !== 'webp'}
+              onCheckedChange={lossless.change}
+            />
+          )}
           {generationQuality.value && (
             <SelectField
               id="generation-quality"
@@ -122,9 +137,11 @@ export function MainView({ session, onOpenSettings }: MainViewProps): JSX.Elemen
             />
           )}
           {transparentBackground.value !== null && (
-            <TransparentBackgroundField
-              enabled={transparentBackground.value}
-              onEnabledChange={transparentBackground.change}
+            <CheckboxField
+              id="transparent-background"
+              label="Transparent background"
+              checked={transparentBackground.value}
+              onCheckedChange={transparentBackground.change}
             />
           )}
         </FieldGroup>

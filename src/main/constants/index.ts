@@ -66,4 +66,5 @@ export const rememberedSettingKeys: Record<RememberedSettingKey, true> = {
   outputFormat: true,
   generationQuality: true,
   transparentBackground: true,
+  lossless: true,
 }
