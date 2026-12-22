@@ -165,7 +165,14 @@ export async function startFakeImageApi(): Promise<FakeImageApi> {
   }
 
   const server = createServer((request, response) => {
-    handle(request, response).catch(() => response.writeHead(500).end())
+    handle(request, response).catch((error: unknown) => {
+      console.error(`Fake image API failed on ${request.method} ${request.url}:`, error)
+      if (!response.headersSent) {
+        response.writeHead(500)
+      }
+
+      response.end()
+    })
   })
 
   await new Promise<void>((resolve, reject) => {
