@@ -41,74 +41,89 @@ export async function startFakeImageApi(): Promise<FakeImageApi> {
   let transparentImages = false
   let urlImages = false
 
+  async function handleGeneration(
+    request: IncomingMessage,
+    response: ServerResponse,
+  ): Promise<void> {
+    const body = (await json(request)) as Record<string, unknown>
+    const generationRequest = { authorization: request.headers.authorization, body }
+    const imageName = transparentImages
+      ? transparentImageName
+      : rotatingImageNames[generationRequests.length % rotatingImageNames.length]
+
+    const fixtureIndex = fixtureImageNames.indexOf(imageName)
+    generationRequests.push(generationRequest)
+    response.on('close', () => {
+      if (!response.writableFinished) {
+        abortedGenerationRequests.push(generationRequest)
+      }
+    })
+
+    response.on('finish', () => answeredGenerationRequests.push(generationRequest))
+
+    await heldGenerations
+    if (response.destroyed) {
+      return
+    }
+
+    if (nextGenerationFailure) {
+      const { status, message } = nextGenerationFailure
+      nextGenerationFailure = null
+      sendJson(response, { error: { message } }, status)
+
+      return
+    }
+
+    const image = urlImages
+      ? { url: `${baseUrl}/files/${imageName}` }
+      : { b64_json: fixtureImages[fixtureIndex].toString('base64') }
+
+    sendJson(response, {
+      created: Math.floor(Date.now() / 1000),
+      data: [image],
+      ...(tokenUsage && { usage: responseUsage(tokenUsage) }),
+    })
+  }
+
+  function handleModels(request: IncomingMessage, response: ServerResponse): void {
+    if (webPage) {
+      response.writeHead(200, { 'Content-Type': 'text/html' }).end('<!doctype html>')
+
+      return
+    }
+
+    if (request.headers.authorization !== `Bearer ${fakeApiKey}`) {
+      sendJson(response, { error: { message: 'Incorrect API key provided' } }, 401)
+
+      return
+    }
+
+    sendJson(response, {
+      object: 'list',
+      data: models.map((m) => ({ ...m, object: 'model' })),
+    })
+  }
+
+  function handleFixtureImage(response: ServerResponse, fixtureImageIndex: number): void {
+    response.writeHead(200, { 'Content-Type': 'image/png' }).end(fixtureImages[fixtureImageIndex])
+  }
+
   async function handle(request: IncomingMessage, response: ServerResponse): Promise<void> {
     if (request.method === 'POST' && request.url === '/images/generations') {
-      const body = (await json(request)) as Record<string, unknown>
-      const generationRequest = { authorization: request.headers.authorization, body }
-      const imageName = transparentImages
-        ? transparentImageName
-        : rotatingImageNames[generationRequests.length % rotatingImageNames.length]
-
-      const fixtureIndex = fixtureImageNames.indexOf(imageName)
-      generationRequests.push(generationRequest)
-      response.on('close', () => {
-        if (!response.writableFinished) {
-          abortedGenerationRequests.push(generationRequest)
-        }
-      })
-
-      response.on('finish', () => answeredGenerationRequests.push(generationRequest))
-
-      await heldGenerations
-      if (response.destroyed) {
-        return
-      }
-
-      if (nextGenerationFailure) {
-        const { status, message } = nextGenerationFailure
-        nextGenerationFailure = null
-        sendJson(response, { error: { message } }, status)
-
-        return
-      }
-
-      const image = urlImages
-        ? { url: `${baseUrl}/files/${imageName}` }
-        : { b64_json: fixtureImages[fixtureIndex].toString('base64') }
-
-      sendJson(response, {
-        created: Math.floor(Date.now() / 1000),
-        data: [image],
-        ...(tokenUsage && { usage: responseUsage(tokenUsage) }),
-      })
+      await handleGeneration(request, response)
 
       return
     }
 
     if (request.method === 'GET' && request.url === '/models') {
-      if (webPage) {
-        response.writeHead(200, { 'Content-Type': 'text/html' }).end('<!doctype html>')
-
-        return
-      }
-
-      if (request.headers.authorization !== `Bearer ${fakeApiKey}`) {
-        sendJson(response, { error: { message: 'Incorrect API key provided' } }, 401)
-
-        return
-      }
-
-      sendJson(response, {
-        object: 'list',
-        data: models.map((m) => ({ ...m, object: 'model' })),
-      })
+      handleModels(request, response)
 
       return
     }
 
     const fixtureImageIndex = fixtureImageNames.findIndex((n) => request.url === `/files/${n}`)
     if (request.method === 'GET' && fixtureImageIndex !== -1) {
-      response.writeHead(200, { 'Content-Type': 'image/png' }).end(fixtureImages[fixtureImageIndex])
+      handleFixtureImage(response, fixtureImageIndex)
 
       return
     }
