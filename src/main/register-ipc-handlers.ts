@@ -31,28 +31,26 @@ import {
 
 export function registerIpcHandlers(fakeProvider: boolean): void {
   ipcMain.handle(IpcChannel.loadProviderSettings, () => loadProviderSettings())
-  ipcMain.handle(IpcChannel.saveProviderSettings, (_event, update: ProviderSettingsUpdate) =>
+  ipcMain.handle(IpcChannel.saveProviderSettings, (_, update: ProviderSettingsUpdate) =>
     saveProviderSettings(update),
   )
 
-  ipcMain.handle(IpcChannel.testConnection, (_event, update: ProviderSettingsUpdate) =>
+  ipcMain.handle(IpcChannel.testConnection, (_, update: ProviderSettingsUpdate) =>
     testConnection(update, fakeProvider),
   )
 
   ipcMain.handle(IpcChannel.loadModelList, () => loadModelList())
-  ipcMain.handle(IpcChannel.addModelListEntry, (_event, entry: ModelListEntry) =>
+  ipcMain.handle(IpcChannel.addModelListEntry, (_, entry: ModelListEntry) =>
     addModelListEntry(entry),
   )
 
-  ipcMain.handle(IpcChannel.removeModelListEntry, (_event, name: string) =>
-    removeModelListEntry(name),
-  )
+  ipcMain.handle(IpcChannel.removeModelListEntry, (_, name: string) => removeModelListEntry(name))
 
-  ipcMain.handle(IpcChannel.fetchLatestModels, (_event, update: ProviderSettingsUpdate) =>
+  ipcMain.handle(IpcChannel.fetchLatestModels, (_, update: ProviderSettingsUpdate) =>
     fetchLatestModels(update, fakeProvider),
   )
 
-  ipcMain.handle(IpcChannel.generate, (_event, request: GenerationRequest) =>
+  ipcMain.handle(IpcChannel.generate, (_, request: GenerationRequest) =>
     generate(request, fakeProvider),
   )
 
@@ -66,20 +64,20 @@ export function registerIpcHandlers(fakeProvider: boolean): void {
   ipcMain.handle(IpcChannel.isFakeProvider, () => fakeProvider)
 
   ipcMain.handle(IpcChannel.loadOutputSize, () => loadOutputSize())
-  ipcMain.handle(IpcChannel.storeOutputSize, (_event, size: OutputSize) => storeOutputSize(size))
+  ipcMain.handle(IpcChannel.storeOutputSize, (_, size: OutputSize) => storeOutputSize(size))
 
   ipcMain.handle(IpcChannel.loadOutputFormat, () => loadOutputFormat())
-  ipcMain.handle(IpcChannel.storeOutputFormat, (_event, format: OutputFormat) =>
+  ipcMain.handle(IpcChannel.storeOutputFormat, (_, format: OutputFormat) =>
     storeOutputFormat(format),
   )
 
   ipcMain.handle(IpcChannel.loadGenerationQuality, () => loadGenerationQuality())
-  ipcMain.handle(IpcChannel.storeGenerationQuality, (_event, quality: GenerationQuality) =>
+  ipcMain.handle(IpcChannel.storeGenerationQuality, (_, quality: GenerationQuality) =>
     storeGenerationQuality(quality),
   )
 
   ipcMain.handle(IpcChannel.loadTransparentBackground, () => loadTransparentBackground())
-  ipcMain.handle(IpcChannel.storeTransparentBackground, (_event, transparentBackground: boolean) =>
+  ipcMain.handle(IpcChannel.storeTransparentBackground, (_, transparentBackground: boolean) =>
     storeTransparentBackground(transparentBackground),
   )
 }

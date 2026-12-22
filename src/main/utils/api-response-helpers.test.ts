@@ -37,7 +37,7 @@ test.each([
   ['image token count', { ...usage, input_tokens_details: { text_tokens: 20 } }],
   ['output token count', { input_tokens_details: usage.input_tokens_details }],
   ['numeric token count', { ...usage, output_tokens: '1056' }],
-])('missing %s keeps the image without usage', async (_missing, incompleteUsage) => {
+])('missing %s keeps the image without usage', async (_, incompleteUsage) => {
   const body = JSON.stringify({ data: [image], usage: incompleteUsage })
   const response = await parseImagesResponse(new Response(body))
 
@@ -60,7 +60,7 @@ test.each([
   ['web page', '<!doctype html>', 'not JSON'],
   ['missing data', '{}', 'data: expected array, received undefined'],
   ['bare list', '[]', 'expected object, received array'],
-])('%s throws an unexpected-response error', async (_name, body, problem) => {
+])('%s throws an unexpected-response error', async (_, body, problem) => {
   const message = `Image API sent an unexpected response: ${problem}`
 
   await expect(parseImagesResponse(new Response(body))).rejects.toThrow(new Error(message))
