@@ -49,7 +49,7 @@ export function createOpenAiCompatibleProvider({
   apiKey,
 }: DecryptedProviderSettings): ImageProvider {
   async function generate(
-    { prompt, outputSize, transparentBackground }: GenerationRequest,
+    { prompt, outputSize, generationQuality, transparentBackground }: GenerationRequest,
     signal: AbortSignal,
   ): Promise<GeneratedImage> {
     const { width, height } = generationSize(model, outputSize)
@@ -61,6 +61,7 @@ export function createOpenAiCompatibleProvider({
         prompt,
         n: 1,
         size: `${width}x${height}`,
+        ...(generationQuality !== 'auto' && { quality: generationQuality }),
         ...(transparentBackground && { background: 'transparent' }),
       }),
       signal,

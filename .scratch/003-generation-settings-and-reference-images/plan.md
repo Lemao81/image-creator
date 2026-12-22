@@ -8,7 +8,7 @@
 ## [02 Generation quality](issues/02-generation-quality.md)
 
 - [x] 2.1 Pass the inputs of a Generation as one request object from the renderer to the provider
-- [ ] 2.2 Choose the Generation quality in the main view, send it with each Generation and remember it, with end-to-end tests
+- [x] 2.2 Choose the Generation quality in the main view, send it with each Generation and remember it, with end-to-end tests
 
 ## [03 Better JPEG and WebP Output files](issues/03-jpeg-and-webp-output-files.md)
 

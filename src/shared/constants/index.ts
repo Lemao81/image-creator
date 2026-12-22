@@ -1,4 +1,4 @@
-import type { OutputFormat, OutputSize } from '~/types'
+import type { GenerationQuality, OutputFormat, OutputSize } from '~/types'
 
 export const IpcChannel = {
   loadProviderSettings: 'provider-settings:load',
@@ -16,6 +16,8 @@ export const IpcChannel = {
   storeOutputSize: 'output-size:store',
   loadOutputFormat: 'output-format:load',
   storeOutputFormat: 'output-format:store',
+  loadGenerationQuality: 'generation-quality:load',
+  storeGenerationQuality: 'generation-quality:store',
   loadTransparentBackground: 'transparent-background:load',
   storeTransparentBackground: 'transparent-background:store',
 } as const
@@ -36,3 +38,14 @@ export const outputFormatLabels: Record<OutputFormat, string> = {
 }
 
 export const defaultOutputFormat: OutputFormat = 'png'
+
+export const generationQualityLabels: Record<GenerationQuality, string> = {
+  auto: 'Auto',
+  low: 'Low',
+  medium: 'Medium',
+  high: 'High',
+  xhigh: 'Extra high',
+  max: 'Max',
+}
+
+export const defaultGenerationQuality: GenerationQuality = 'auto'

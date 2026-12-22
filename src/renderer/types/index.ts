@@ -1,5 +1,11 @@
 import type { Dispatch, SetStateAction } from 'react'
-import type { Candidate, GenerationRequest, OutputFormat, OutputSize } from '~/types'
+import type {
+  Candidate,
+  GenerationQuality,
+  GenerationRequest,
+  OutputFormat,
+  OutputSize,
+} from '~/types'
 
 export type CandidateHistory = {
   candidates: Candidate[]
@@ -35,6 +41,11 @@ export type OutputSizeState = {
 export type OutputFormatState = {
   format: OutputFormat | null
   change: (format: OutputFormat) => void
+}
+
+export type GenerationQualityState = {
+  quality: GenerationQuality | null
+  change: (quality: GenerationQuality) => void
 }
 
 export type TransparentBackgroundState = {

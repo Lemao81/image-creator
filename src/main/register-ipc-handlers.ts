@@ -2,6 +2,7 @@ import { BrowserWindow, ipcMain } from 'electron'
 import { IpcChannel } from '~/constants'
 import type {
   Candidate,
+  GenerationQuality,
   GenerationRequest,
   ModelListEntry,
   OutputFormat,
@@ -14,6 +15,7 @@ import { cancelGeneration, generate } from './ipc-handlers/generation'
 import { fetchLatestModels } from './ipc-handlers/model-list-fetch'
 import {
   addModelListEntry,
+  loadGenerationQuality,
   loadModelList,
   loadOutputFormat,
   loadOutputSize,
@@ -21,6 +23,7 @@ import {
   loadTransparentBackground,
   removeModelListEntry,
   saveProviderSettings,
+  storeGenerationQuality,
   storeOutputFormat,
   storeOutputSize,
   storeTransparentBackground,
@@ -68,6 +71,11 @@ export function registerIpcHandlers(fakeProvider: boolean): void {
   ipcMain.handle(IpcChannel.loadOutputFormat, () => loadOutputFormat())
   ipcMain.handle(IpcChannel.storeOutputFormat, (_event, format: OutputFormat) =>
     storeOutputFormat(format),
+  )
+
+  ipcMain.handle(IpcChannel.loadGenerationQuality, () => loadGenerationQuality())
+  ipcMain.handle(IpcChannel.storeGenerationQuality, (_event, quality: GenerationQuality) =>
+    storeGenerationQuality(quality),
   )
 
   ipcMain.handle(IpcChannel.loadTransparentBackground, () => loadTransparentBackground())

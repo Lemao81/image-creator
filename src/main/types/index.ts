@@ -1,5 +1,6 @@
 import type { Rectangle } from 'electron'
 import type {
+  GenerationQuality,
   GenerationRequest,
   ModelListEntry,
   OutputFormat,
@@ -19,6 +20,7 @@ export type StoredSettings = {
   saveFolder?: string
   outputSize?: OutputSize
   outputFormat?: OutputFormat
+  generationQuality?: GenerationQuality
   transparentBackground?: boolean
   windowBounds?: Rectangle
 }

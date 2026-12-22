@@ -1,5 +1,6 @@
 import { type JSX, useEffect } from 'react'
 import { CandidateViewer } from '@/components/CandidateViewer'
+import { GenerationQualityField } from '@/components/GenerationQualityField'
 import { MainHeader } from '@/components/MainHeader'
 import { MessageAlert } from '@/components/MessageAlert'
 import { NoCandidate } from '@/components/NoCandidate'
@@ -8,12 +9,14 @@ import { OutputSizeFields } from '@/components/OutputSizeFields'
 import { PromptForm } from '@/components/PromptForm'
 import { TransparentBackgroundField } from '@/components/TransparentBackgroundField'
 import { FieldGroup } from '@/components/ui/field'
+import { useGenerationQuality } from '@/hooks/use-generation-quality'
 import { useOutputFormat } from '@/hooks/use-output-format'
 import { useOutputSize } from '@/hooks/use-output-size'
 import { useTransparentBackground } from '@/hooks/use-transparent-background'
 import type { SessionState } from '@/types'
 import { showOffset } from '@/utils/candidate-history-helpers'
 import { icoSizeInput } from '@/utils/helpers'
+import { defaultGenerationQuality } from '~/constants'
 import type { Candidate, OutputFormat } from '~/types'
 
 type MainViewProps = {
@@ -32,6 +35,7 @@ export function MainView({ session, onOpenSettings }: MainViewProps): JSX.Elemen
   const { prompt, setPrompt, candidateHistory, setCandidateHistory, generation } = session
   const outputFormat = useOutputFormat()
   const outputSize = useOutputSize(outputFormat.format)
+  const generationQuality = useGenerationQuality()
   const transparentBackground = useTransparentBackground()
   const candidate = candidateHistory.candidates.at(candidateHistory.shown)
 
@@ -58,6 +62,7 @@ export function MainView({ session, onOpenSettings }: MainViewProps): JSX.Elemen
       await generation.generate({
         prompt: generationPrompt,
         outputSize: outputSize.size,
+        generationQuality: generationQuality.quality ?? defaultGenerationQuality,
         transparentBackground: transparentBackground.enabled ?? false,
       })
     }
@@ -98,6 +103,12 @@ export function MainView({ session, onOpenSettings }: MainViewProps): JSX.Elemen
           )}
           {outputFormat.format && (
             <OutputFormatField format={outputFormat.format} onFormatChange={handleFormatChange} />
+          )}
+          {generationQuality.quality && (
+            <GenerationQualityField
+              quality={generationQuality.quality}
+              onQualityChange={generationQuality.change}
+            />
           )}
           {transparentBackground.enabled !== null && (
             <TransparentBackgroundField

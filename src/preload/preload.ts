@@ -18,6 +18,8 @@ const bridge: Bridge = {
   storeOutputSize: (s) => ipcRenderer.invoke(IpcChannel.storeOutputSize, s),
   loadOutputFormat: () => ipcRenderer.invoke(IpcChannel.loadOutputFormat),
   storeOutputFormat: (f) => ipcRenderer.invoke(IpcChannel.storeOutputFormat, f),
+  loadGenerationQuality: () => ipcRenderer.invoke(IpcChannel.loadGenerationQuality),
+  storeGenerationQuality: (q) => ipcRenderer.invoke(IpcChannel.storeGenerationQuality, q),
   loadTransparentBackground: () => ipcRenderer.invoke(IpcChannel.loadTransparentBackground),
   storeTransparentBackground: (t) => ipcRenderer.invoke(IpcChannel.storeTransparentBackground, t),
 }

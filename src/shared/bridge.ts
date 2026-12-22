@@ -1,6 +1,7 @@
 import type {
   Candidate,
   ConnectionTestResult,
+  GenerationQuality,
   GenerationRequest,
   GenerationResult,
   ModelListAddResult,
@@ -32,6 +33,8 @@ export type Bridge = {
   storeOutputSize: (size: OutputSize) => Promise<void>
   loadOutputFormat: () => Promise<OutputFormat | null>
   storeOutputFormat: (format: OutputFormat) => Promise<void>
+  loadGenerationQuality: () => Promise<GenerationQuality | null>
+  storeGenerationQuality: (quality: GenerationQuality) => Promise<void>
   loadTransparentBackground: () => Promise<boolean | null>
   storeTransparentBackground: (transparentBackground: boolean) => Promise<void>
 }

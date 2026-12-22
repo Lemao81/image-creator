@@ -11,6 +11,7 @@ import type {
 import { replaceFile } from '#/utils/file-helpers'
 import { missingModelNames } from '#/utils/model-list-helpers'
 import type {
+  GenerationQuality,
   ModelListAddResult,
   ModelListEntry,
   ModelListFetchResult,
@@ -207,6 +208,16 @@ export async function loadOutputFormat(): Promise<OutputFormat | null> {
 
 export async function storeOutputFormat(outputFormat: OutputFormat): Promise<void> {
   await updateSettings((s) => ({ ...s, outputFormat }))
+}
+
+export async function loadGenerationQuality(): Promise<GenerationQuality | null> {
+  const { generationQuality } = await readSettings()
+
+  return generationQuality ?? null
+}
+
+export async function storeGenerationQuality(generationQuality: GenerationQuality): Promise<void> {
+  await updateSettings((s) => ({ ...s, generationQuality }))
 }
 
 export async function loadTransparentBackground(): Promise<boolean | null> {

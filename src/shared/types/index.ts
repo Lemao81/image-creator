@@ -61,9 +61,12 @@ export type OutputSize = {
 
 export type OutputFormat = 'png' | 'jpeg' | 'webp' | 'ico'
 
+export type GenerationQuality = 'auto' | 'low' | 'medium' | 'high' | 'xhigh' | 'max'
+
 export type GenerationRequest = {
   prompt: string
   outputSize: OutputSize
+  generationQuality: GenerationQuality
   transparentBackground: boolean
 }
 

@@ -4,15 +4,15 @@
 
 **Blocked by:** None (can start immediately)
 
-**Status:** ready-for-agent
+**Status:** resolved
 
 - [x] The inputs of a Generation travel as one request object from the renderer to the provider, without a change in behaviour.
-- [ ] The Quality field offers Auto, Low, Medium, High, Extra high and Max, in this order, for every model, and stands before Transparent background.
-- [ ] A fresh install, and an install whose settings file has no Generation quality, starts at Auto.
-- [ ] With Auto the request has no `quality`; every other level is sent as `low`, `medium`, `high`, `xhigh` or `max`.
-- [ ] The choice is saved right away and restored after a relaunch.
-- [ ] When the image API refuses a level, the failed Generation shows the API's message.
-- [ ] End-to-end tests cover the offered levels, a request with Auto and with another level, and the relaunch.
+- [x] The Quality field offers Auto, Low, Medium, High, Extra high and Max, in this order, for every model, and stands before Transparent background.
+- [x] A fresh install, and an install whose settings file has no Generation quality, starts at Auto.
+- [x] With Auto the request has no `quality`; every other level is sent as `low`, `medium`, `high`, `xhigh` or `max`.
+- [x] The choice is saved right away and restored after a relaunch.
+- [x] When the image API refuses a level, the failed Generation shows the API's message.
+- [x] End-to-end tests cover the offered levels, a request with Auto and with another level, and the relaunch.
 
 ## Steps
 
