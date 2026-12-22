@@ -134,7 +134,14 @@ export async function startFakeImageApi(): Promise<FakeImageApi> {
     })
   }
 
-  function handleFixtureImage(response: ServerResponse, image: Buffer): void {
+  function handleFixtureImage(url: string, response: ServerResponse): void {
+    const image = fixtureImages.get(url.slice(fixtureImageRoute.length))
+    if (!image) {
+      response.writeHead(404).end()
+
+      return
+    }
+
     sendBody(response, 'image/png', image)
   }
 
@@ -151,12 +158,8 @@ export async function startFakeImageApi(): Promise<FakeImageApi> {
       return
     }
 
-    const fixtureImage = request.url?.startsWith(fixtureImageRoute)
-      ? fixtureImages.get(request.url.slice(fixtureImageRoute.length))
-      : undefined
-
-    if (request.method === 'GET' && fixtureImage) {
-      handleFixtureImage(response, fixtureImage)
+    if (request.method === 'GET' && request.url?.startsWith(fixtureImageRoute)) {
+      handleFixtureImage(request.url, response)
 
       return
     }
