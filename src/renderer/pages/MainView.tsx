@@ -1,12 +1,11 @@
 import { type JSX, useEffect } from 'react'
 import { CandidateViewer } from '@/components/CandidateViewer'
-import { GenerationQualityField } from '@/components/GenerationQualityField'
 import { MainHeader } from '@/components/MainHeader'
 import { MessageAlert } from '@/components/MessageAlert'
 import { NoCandidate } from '@/components/NoCandidate'
-import { OutputFormatField } from '@/components/OutputFormatField'
 import { OutputSizeFields } from '@/components/OutputSizeFields'
 import { PromptForm } from '@/components/PromptForm'
+import { SelectField } from '@/components/SelectField'
 import { TransparentBackgroundField } from '@/components/TransparentBackgroundField'
 import { FieldGroup } from '@/components/ui/field'
 import { useGenerationQuality } from '@/hooks/use-generation-quality'
@@ -16,7 +15,7 @@ import { useTransparentBackground } from '@/hooks/use-transparent-background'
 import type { SessionState } from '@/types'
 import { showOffset } from '@/utils/candidate-history-helpers'
 import { icoSizeInput } from '@/utils/helpers'
-import { defaultGenerationQuality } from '~/constants'
+import { defaultGenerationQuality, generationQualityLabels, outputFormatLabels } from '~/constants'
 import type { Candidate, OutputFormat } from '~/types'
 
 type MainViewProps = {
@@ -102,12 +101,21 @@ export function MainView({ session, onOpenSettings }: MainViewProps): JSX.Elemen
             />
           )}
           {outputFormat.format && (
-            <OutputFormatField format={outputFormat.format} onFormatChange={handleFormatChange} />
+            <SelectField
+              id="output-format"
+              label="Output format"
+              optionLabels={outputFormatLabels}
+              value={outputFormat.format}
+              onValueChange={handleFormatChange}
+            />
           )}
           {generationQuality.quality && (
-            <GenerationQualityField
-              quality={generationQuality.quality}
-              onQualityChange={generationQuality.change}
+            <SelectField
+              id="generation-quality"
+              label="Quality"
+              optionLabels={generationQualityLabels}
+              value={generationQuality.quality}
+              onValueChange={generationQuality.change}
             />
           )}
           {transparentBackground.enabled !== null && (
