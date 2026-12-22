@@ -1,9 +1,15 @@
 import path from 'node:path'
 import type { Locator, Page } from '@playwright/test'
-import { samplePrompt, samplePromptSlug } from '../constants'
+import type { Sharp } from 'sharp'
+import {
+  fixtureImagePaths,
+  samplePrompt,
+  samplePromptSlug,
+  transparentImagePath,
+} from '../constants'
 import { expect, test } from '../fixtures'
 import { generate, openMainView } from '../helpers/generation-helpers'
-import { icoEntries, imageInfo, pixelAt } from '../helpers/image-helpers'
+import { encodedImage, fileBytes, icoEntries, imageInfo, pixelAt } from '../helpers/image-helpers'
 import { heightField, widthField } from '../helpers/output-size-helpers'
 import { saveDialogOptions, stubSaveDialog } from '../helpers/save-dialog-helpers'
 import { chooseOption } from '../helpers/select-field-helpers'
@@ -68,6 +74,39 @@ test('accept as jpeg flattens transparency', async ({ app, window, fakeImageApi,
   expect(Math.max(red, green)).toBeLessThan(120)
   expect(blue).toBeGreaterThan(160)
 })
+
+for (const [label, extension, encode] of [
+  ['JPEG', 'jpg', (i: Sharp) => i.flatten({ background: '#ffffff' }).jpeg({ quality: 90 })],
+  ['WebP', 'webp', (i: Sharp) => i.webp({ quality: 90, smartSubsample: true })],
+] as const) {
+  for (const transparent of [false, true]) {
+    test(`accept encodes ${transparent ? 'transparent ' : ''}${label} at quality 90`, async ({
+      app,
+      window,
+      fakeImageApi,
+      userDataDir,
+    }) => {
+      const filePath = path.join(userDataDir, `accepted.${extension}`)
+      await stubSaveDialog(app, filePath)
+      if (transparent) {
+        fakeImageApi.serveTransparentImages()
+      }
+
+      await openMainView(window, fakeImageApi)
+      await generate(window, samplePrompt)
+      await chooseOption(window, 'Output format', label)
+
+      await window.getByRole('button', { name: 'Accept' }).click()
+
+      const expected = await encodedImage(
+        transparent ? transparentImagePath : fixtureImagePaths[0],
+        encode,
+      )
+
+      await expect.poll(() => fileBytes(filePath)).toEqual(expected)
+    })
+  }
+}
 
 test('choose jpeg for a transparent candidate shows the hint', async ({ window, fakeImageApi }) => {
   const hint = window.getByText('JPEG has no transparency')

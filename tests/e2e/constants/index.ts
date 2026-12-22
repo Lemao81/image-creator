@@ -5,9 +5,13 @@ export const rotatingImageNames = ['candidate.png', 'other-candidate.png']
 
 export const transparentImageName = 'transparent-candidate.png'
 
-export const fixtureImagePaths = [...rotatingImageNames, transparentImageName].map((n) =>
-  path.join(__dirname, '..', '..', '..', 'fixtures', 'images', n),
-)
+function fixtureImagePath(imageName: string): string {
+  return path.join(__dirname, '..', '..', '..', 'fixtures', 'images', imageName)
+}
+
+export const fixtureImagePaths = [...rotatingImageNames, transparentImageName].map(fixtureImagePath)
+
+export const transparentImagePath = fixtureImagePath(transparentImageName)
 
 export const fakeApiKey = 'sk-test'
 

@@ -6,8 +6,8 @@
 
 **Status:** ready-for-agent
 
-- [ ] A JPEG Output file is written at quality 90, still flattened onto white.
-- [ ] A WebP Output file is written at quality 90 with smart chroma subsampling when Lossless is unticked.
+- [x] A JPEG Output file is written at quality 90, still flattened onto white.
+- [x] A WebP Output file is written at quality 90 with smart chroma subsampling when Lossless is unticked.
 - [ ] The Lossless checkbox stands right after Output format, and is unticked on a fresh install and when the settings file has no Lossless choice.
 - [ ] With Lossless ticked, a WebP Output file has exactly the pixels of the cropped and resized Candidate, transparency included.
 - [ ] For PNG, JPEG and ICO the checkbox is disabled but keeps its tick, the tick does not affect the Output file, and it is enabled again on return to WebP.

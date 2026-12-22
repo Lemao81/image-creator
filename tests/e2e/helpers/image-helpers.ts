@@ -1,5 +1,5 @@
 import { readFile } from 'node:fs/promises'
-import sharp from 'sharp'
+import sharp, { type Sharp } from 'sharp'
 
 export type ImageInfo = {
   format: string | undefined
@@ -37,6 +37,19 @@ async function icoFileEntries(file: Buffer): Promise<IcoEntry[]> {
       return { size: file.readUInt8(entry) || 256, ...info }
     }),
   )
+}
+
+export function fileBytes(filePath: string): Promise<Buffer | null> {
+  return readFile(filePath).catch(() => null)
+}
+
+export async function encodedImage(
+  filePath: string,
+  encode: (image: Sharp) => Sharp,
+): Promise<Buffer> {
+  const file = await readFile(filePath)
+
+  return encode(sharp(file)).toBuffer()
 }
 
 export function imagePixels(filePath: string): Promise<Buffer | null> {

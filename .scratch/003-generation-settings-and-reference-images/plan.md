@@ -12,7 +12,7 @@
 
 ## [03 Better JPEG and WebP Output files](issues/03-jpeg-and-webp-output-files.md)
 
-- [ ] 3.1 Write JPEG and WebP Output files at quality 90, with end-to-end tests
+- [x] 3.1 Write JPEG and WebP Output files at quality 90, with end-to-end tests
 - [ ] 3.2 Add the Lossless checkbox for WebP Output files and remember it, with end-to-end tests
 
 ## [04 Generate with Reference images](issues/04-generate-with-reference-images.md)
