@@ -2,7 +2,7 @@ import { readFile } from 'node:fs/promises'
 import { createServer, type IncomingMessage, type ServerResponse } from 'node:http'
 import type { AddressInfo } from 'node:net'
 import path from 'node:path'
-import { json } from 'node:stream/consumers'
+import { buffer, json } from 'node:stream/consumers'
 import {
   defaultTokenUsage,
   fakeApiKey,
@@ -11,9 +11,15 @@ import {
   rotatingImageNames,
   transparentImageName,
 } from './constants'
-import type { FakeImageApi, FakeTokenUsage, RecordedGenerationRequest } from './types'
+import type { FakeImageApi, FakeTokenUsage, RecordedFile, RecordedGenerationRequest } from './types'
+
+type RequestContent = Pick<RecordedGenerationRequest, 'body' | 'files'>
 
 const fixtureImageRoute = '/files/'
+
+const generationEndpoint = '/images/generations'
+
+const editEndpoint = '/images/edits'
 
 function sendBody(
   response: ServerResponse,
@@ -45,6 +51,36 @@ async function readFixtureImages(): Promise<Map<string, Buffer>> {
   )
 
   return new Map(entries)
+}
+
+async function readJsonContent(request: IncomingMessage): Promise<RequestContent> {
+  const body = (await json(request)) as Record<string, unknown>
+
+  return { body, files: [] }
+}
+
+async function readFormContent(request: IncomingMessage): Promise<RequestContent> {
+  const form = await buffer(request)
+  const headers = { 'Content-Type': request.headers['content-type'] ?? '' }
+  const formData = await new Response(form, { headers }).formData()
+  const body: Record<string, unknown> = {}
+  const files: RecordedFile[] = []
+
+  for (const [field, value] of formData) {
+    if (typeof value === 'string') {
+      body[field] = value
+    } else {
+      const content = await value.arrayBuffer()
+      files.push({
+        field,
+        filename: value.name,
+        contentType: value.type,
+        content: Buffer.from(content),
+      })
+    }
+  }
+
+  return { body, files }
 }
 
 export async function startFakeImageApi(): Promise<FakeImageApi> {
@@ -87,11 +123,19 @@ export async function startFakeImageApi(): Promise<FakeImageApi> {
   }
 
   async function handleGeneration(
+    endpoint: string,
     request: IncomingMessage,
     response: ServerResponse,
   ): Promise<void> {
-    const body = (await json(request)) as Record<string, unknown>
-    const generationRequest = { authorization: request.headers.authorization, body }
+    const readContent = endpoint === editEndpoint ? readFormContent : readJsonContent
+    const { body, files } = await readContent(request)
+    const generationRequest = {
+      endpoint,
+      authorization: request.headers.authorization,
+      body,
+      files,
+    }
+
     const imageName = nextImageName()
     recordGenerationRequest(generationRequest, response)
 
@@ -146,8 +190,11 @@ export async function startFakeImageApi(): Promise<FakeImageApi> {
   }
 
   async function handle(request: IncomingMessage, response: ServerResponse): Promise<void> {
-    if (request.method === 'POST' && request.url === '/images/generations') {
-      await handleGeneration(request, response)
+    if (
+      request.method === 'POST' &&
+      (request.url === generationEndpoint || request.url === editEndpoint)
+    ) {
+      await handleGeneration(request.url, request, response)
 
       return
     }

@@ -73,6 +73,7 @@ export function MainView({ session, onOpenSettings }: MainViewProps): JSX.Elemen
     if (outputSize.size) {
       await generation.generate({
         prompt: generationPrompt,
+        referenceImages,
         outputSize: outputSize.size,
         generationQuality: generationQuality.value ?? defaultGenerationQuality,
         transparentBackground: transparentBackground.value ?? false,

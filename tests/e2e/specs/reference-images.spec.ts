@@ -1,13 +1,29 @@
-import { fixtureImagePaths, otherSamplePrompt, samplePrompt } from '../constants'
+import { copyFile, readFile, writeFile } from 'node:fs/promises'
+import path from 'node:path'
+import {
+  fakeApiKey,
+  fakeModel,
+  fixtureImagePaths,
+  otherSamplePrompt,
+  samplePrompt,
+} from '../constants'
 import { expect, test } from '../fixtures'
-import { generate, openMainView, promptField } from '../helpers/generation-helpers'
+import {
+  generate,
+  openMainView,
+  promptField,
+  startHeldGeneration,
+} from '../helpers/generation-helpers'
+import { encodedImage } from '../helpers/image-helpers'
 import { openDialogOptions } from '../helpers/open-dialog-helpers'
+import { heightField, widthField } from '../helpers/output-size-helpers'
 import {
   clearReferenceImagesButton,
   pickReferenceImages,
   referenceImageEntries,
   referenceImageList,
 } from '../helpers/reference-image-helpers'
+import { chooseOption } from '../helpers/select-field-helpers'
 import { closeSettings, openSettings } from '../helpers/settings-helpers'
 
 const [candidatePath, otherCandidatePath, transparentCandidatePath] = fixtureImagePaths
@@ -118,4 +134,180 @@ test('relaunch forgets the reference images', async ({ app, window, fakeImageApi
 
   await expect(relaunched.getByRole('button', { name: 'Add reference images' })).toBeVisible()
   await expect(referenceImageList(relaunched)).toBeHidden()
+})
+
+test('generate sends the files to the edit endpoint', async ({
+  app,
+  window,
+  fakeImageApi,
+  userDataDir,
+}) => {
+  const jpegPath = path.join(userDataDir, 'Füchse im Schnee.JPG')
+  const webpPath = path.join(userDataDir, 'lighthouse.webp')
+  const jpeg = await encodedImage(candidatePath, (i) => i.jpeg())
+  const webp = await encodedImage(candidatePath, (i) => i.webp())
+  await writeFile(jpegPath, jpeg)
+  await writeFile(webpPath, webp)
+  await openMainView(window, fakeImageApi)
+  await pickReferenceImages(app, window, [webpPath, otherCandidatePath, jpegPath])
+
+  await generate(window, samplePrompt)
+
+  expect(fakeImageApi.generationRequests).toEqual([
+    {
+      endpoint: '/images/edits',
+      authorization: `Bearer ${fakeApiKey}`,
+      body: {
+        model: fakeModel,
+        prompt: samplePrompt,
+        n: '1',
+        size: '1024x1024',
+      },
+      files: [
+        {
+          field: 'image[]',
+          filename: 'lighthouse.webp',
+          contentType: 'image/webp',
+          content: webp,
+        },
+        {
+          field: 'image[]',
+          filename: 'other-candidate.png',
+          contentType: 'image/png',
+          content: await readFile(otherCandidatePath),
+        },
+        {
+          field: 'image[]',
+          filename: 'Füchse im Schnee.JPG',
+          contentType: 'image/jpeg',
+          content: jpeg,
+        },
+      ],
+    },
+  ])
+})
+
+test('clear returns to the generation endpoint', async ({ app, window, fakeImageApi }) => {
+  await openMainView(window, fakeImageApi)
+  await pickReferenceImages(app, window, [candidatePath])
+  await clearReferenceImagesButton(window).click()
+
+  await generate(window, samplePrompt)
+
+  expect(fakeImageApi.generationRequests).toEqual([
+    {
+      endpoint: '/images/generations',
+      authorization: `Bearer ${fakeApiKey}`,
+      body: {
+        model: fakeModel,
+        prompt: samplePrompt,
+        n: 1,
+        size: '1024x1024',
+      },
+      files: [],
+    },
+  ])
+})
+
+test('edit endpoint receives the chosen settings', async ({ app, window, fakeImageApi }) => {
+  await openMainView(window, fakeImageApi)
+  await pickReferenceImages(app, window, [candidatePath])
+  await widthField(window).fill('1920')
+  await heightField(window).fill('1080')
+  await chooseOption(window, 'Quality', 'Extra high')
+  await window.getByRole('checkbox', { name: 'Transparent background' }).check()
+
+  await generate(window, samplePrompt)
+
+  expect(fakeImageApi.generationRequests).toMatchObject([
+    {
+      endpoint: '/images/edits',
+      body: {
+        size: '1936x1088',
+        quality: 'xhigh',
+        background: 'transparent',
+      },
+    },
+  ])
+})
+
+test('edit response shows the cost estimate', async ({ app, window, fakeImageApi }) => {
+  fakeImageApi.serveTokenUsage({
+    textInput: 1200,
+    imageInput: 500,
+    imageOutput: 4000,
+  })
+
+  await openMainView(window, fakeImageApi)
+  await pickReferenceImages(app, window, [candidatePath])
+
+  await generate(window, samplePrompt)
+
+  await expect(window.getByText('≈ $0.130')).toBeVisible()
+})
+
+test('edit endpoint error shows the api message', async ({ app, window, fakeImageApi }) => {
+  await openMainView(window, fakeImageApi)
+  await pickReferenceImages(app, window, [candidatePath])
+  fakeImageApi.failNextGeneration(400, 'Invalid image file')
+
+  await promptField(window).fill(samplePrompt)
+  await window.getByRole('button', { name: 'Generate' }).click()
+
+  const banner = window.getByRole('alert')
+  await expect(banner).toContainText('Generation failed')
+  await expect(banner).toContainText('400: Invalid image file')
+  await expect(referenceImageEntries(window)).toHaveText(['candidate.png'])
+})
+
+test('cancel aborts the edit request', async ({ app, window, fakeImageApi }) => {
+  await openMainView(window, fakeImageApi)
+  await pickReferenceImages(app, window, [candidatePath])
+  const release = await startHeldGeneration(window, fakeImageApi, samplePrompt)
+  await expect.poll(() => fakeImageApi.generationRequests).toHaveLength(1)
+
+  await window.getByRole('button', { name: 'Cancel' }).click()
+
+  await expect(window.getByRole('status')).toBeHidden()
+  await expect
+    .poll(() => fakeImageApi.abortedGenerationRequests)
+    .toMatchObject([{ endpoint: '/images/edits', body: { prompt: samplePrompt } }])
+
+  release()
+
+  await expect(window.getByText('No Candidate yet')).toBeVisible()
+})
+
+test('changed file is sent with its new content', async ({
+  app,
+  window,
+  fakeImageApi,
+  userDataDir,
+}) => {
+  const filePath = path.join(userDataDir, 'reference.png')
+  await copyFile(candidatePath, filePath)
+  await openMainView(window, fakeImageApi)
+  await pickReferenceImages(app, window, [filePath])
+  await generate(window, samplePrompt)
+
+  await copyFile(otherCandidatePath, filePath)
+  await generate(window, otherSamplePrompt)
+
+  const sentContents = fakeImageApi.generationRequests.map((r) => r.files[0].content)
+  expect(sentContents).toEqual([await readFile(candidatePath), await readFile(otherCandidatePath)])
+})
+
+test('pick during a generation affects only the next', async ({ app, window, fakeImageApi }) => {
+  await openMainView(window, fakeImageApi)
+  await pickReferenceImages(app, window, [candidatePath])
+  const release = await startHeldGeneration(window, fakeImageApi, samplePrompt)
+
+  await pickReferenceImages(app, window, [otherCandidatePath])
+  await expect(referenceImageEntries(window)).toHaveCount(2)
+  release()
+  await expect(window.getByRole('img', { name: samplePrompt })).toBeVisible()
+  await generate(window, otherSamplePrompt)
+
+  const sentFilenames = fakeImageApi.generationRequests.map((r) => r.files.map((f) => f.filename))
+  expect(sentFilenames).toEqual([['candidate.png'], ['candidate.png', 'other-candidate.png']])
 })

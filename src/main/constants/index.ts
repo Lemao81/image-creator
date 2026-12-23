@@ -46,7 +46,12 @@ export const modelPricesCheckedOn = '2026-12-01'
 
 export const defaultGenerationSize: GenerationSize = { width: 1024, height: 1024 }
 
-export const referenceImageExtensions = ['png', 'jpg', 'jpeg', 'webp']
+export const referenceImageContentTypes = new Map([
+  ['png', 'image/png'],
+  ['jpg', 'image/jpeg'],
+  ['jpeg', 'image/jpeg'],
+  ['webp', 'image/webp'],
+])
 
 export const icoStandardSizes = [16, 32, 48, 256]
 

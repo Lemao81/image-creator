@@ -82,6 +82,7 @@ export type RememberedSettingKey = keyof RememberedSettings
 
 export type GenerationRequest = {
   prompt: string
+  referenceImages: string[]
   outputSize: OutputSize
   generationQuality: GenerationQuality
   transparentBackground: boolean

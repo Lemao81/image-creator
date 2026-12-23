@@ -1,6 +1,15 @@
+export type RecordedFile = {
+  field: string
+  filename: string
+  contentType: string
+  content: Buffer
+}
+
 export type RecordedGenerationRequest = {
+  endpoint: string
   authorization: string | undefined
   body: Record<string, unknown>
+  files: RecordedFile[]
 }
 
 export type FakeListedModel = {

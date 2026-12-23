@@ -1,4 +1,10 @@
-import type { DecryptedProviderSettings, GeneratedImage, ImageProvider, ListedModel } from '#/types'
+import type {
+  DecryptedProviderSettings,
+  GeneratedImage,
+  ImageProvider,
+  ListedModel,
+  ProviderGenerationRequest,
+} from '#/types'
 import type { ResponseImage } from '#/types/api-types'
 import {
   errorResponseMessage,
@@ -8,7 +14,8 @@ import {
 import { tokenUsage } from '#/utils/cost-estimate-helpers'
 import { generationSize } from '#/utils/generation-size-helpers'
 import { endpoint } from '#/utils/helpers'
-import type { GenerationRequest } from '~/types'
+
+type RequestFields = Record<string, string | number>
 
 async function apiError(response: Response): Promise<Error> {
   const message = await errorResponseMessage(response)
@@ -43,29 +50,70 @@ async function imageBytes(
   throw new Error('Image API returned no image')
 }
 
+function editForm(fields: RequestFields, referenceImages: File[]): FormData {
+  const form = new FormData()
+  for (const [name, value] of Object.entries(fields)) {
+    form.append(name, String(value))
+  }
+
+  for (const referenceImage of referenceImages) {
+    form.append('image[]', referenceImage)
+  }
+
+  return form
+}
+
 export function createOpenAiCompatibleProvider({
   baseUrl,
   model,
   apiKey,
 }: DecryptedProviderSettings): ImageProvider {
+  function sendGeneration(fields: RequestFields, signal: AbortSignal): Promise<Response> {
+    return fetch(endpoint(baseUrl, '/images/generations'), {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${apiKey}` },
+      body: JSON.stringify(fields),
+      signal,
+    })
+  }
+
+  function sendEdit(
+    fields: RequestFields,
+    referenceImages: File[],
+    signal: AbortSignal,
+  ): Promise<Response> {
+    return fetch(endpoint(baseUrl, '/images/edits'), {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${apiKey}` },
+      body: editForm(fields, referenceImages),
+      signal,
+    })
+  }
+
   async function generate(
-    { prompt, outputSize, generationQuality, transparentBackground }: GenerationRequest,
+    {
+      prompt,
+      referenceImages,
+      outputSize,
+      generationQuality,
+      transparentBackground,
+    }: ProviderGenerationRequest,
     signal: AbortSignal,
   ): Promise<GeneratedImage> {
     const { width, height } = generationSize(model, outputSize)
-    const response = await fetch(endpoint(baseUrl, '/images/generations'), {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${apiKey}` },
-      body: JSON.stringify({
-        model,
-        prompt,
-        n: 1,
-        size: `${width}x${height}`,
-        ...(generationQuality !== 'auto' && { quality: generationQuality }),
-        ...(transparentBackground && { background: 'transparent' }),
-      }),
-      signal,
-    })
+    const fields = {
+      model,
+      prompt,
+      n: 1,
+      size: `${width}x${height}`,
+      ...(generationQuality !== 'auto' && { quality: generationQuality }),
+      ...(transparentBackground && { background: 'transparent' }),
+    }
+
+    const response =
+      referenceImages.length > 0
+        ? await sendEdit(fields, referenceImages, signal)
+        : await sendGeneration(fields, signal)
 
     if (!response.ok) {
       throw await apiError(response)

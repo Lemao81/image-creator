@@ -1,6 +1,11 @@
 import { setTimeout } from 'node:timers/promises'
-import type { GeneratedImage, ImageProvider, ListedModel, TokenUsage } from '#/types'
-import type { GenerationRequest } from '~/types'
+import type {
+  GeneratedImage,
+  ImageProvider,
+  ListedModel,
+  ProviderGenerationRequest,
+  TokenUsage,
+} from '#/types'
 import candidateImage from '../../../fixtures/images/candidate.png?inline'
 import otherCandidateImage from '../../../fixtures/images/other-candidate.png?inline'
 import transparentCandidateImage from '../../../fixtures/images/transparent-candidate.png?inline'
@@ -48,7 +53,7 @@ function nextImage(transparentBackground: boolean): Buffer<ArrayBuffer> {
 
 export function createFakeProvider(): ImageProvider {
   async function generate(
-    { transparentBackground }: GenerationRequest,
+    { transparentBackground }: ProviderGenerationRequest,
     signal: AbortSignal,
   ): Promise<GeneratedImage> {
     await setTimeout(generationDelayMs, undefined, { signal })

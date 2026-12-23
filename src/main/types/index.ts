@@ -48,8 +48,12 @@ export type GeneratedImage = {
   usage?: TokenUsage
 }
 
+export type ProviderGenerationRequest = Omit<GenerationRequest, 'referenceImages'> & {
+  referenceImages: File[]
+}
+
 export type ImageProvider = {
-  generate: (request: GenerationRequest, signal: AbortSignal) => Promise<GeneratedImage>
+  generate: (request: ProviderGenerationRequest, signal: AbortSignal) => Promise<GeneratedImage>
   testConnection: () => Promise<void>
   listModels: () => Promise<ListedModel[]>
 }
