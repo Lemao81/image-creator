@@ -68,6 +68,11 @@ export type AcceptRequest = {
   lossless: boolean
 }
 
+export type PickedReferenceImage = {
+  filePath: string
+  size: number
+}
+
 export type GenerationQuality = 'auto' | 'low' | 'medium' | 'high' | 'xhigh' | 'max'
 
 export type RememberedSettings = {

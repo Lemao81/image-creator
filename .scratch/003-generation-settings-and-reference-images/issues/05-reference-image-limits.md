@@ -13,7 +13,7 @@
 - [ ] Files that fit are attached in the order picked, also when others in the same pick are left out.
 - [ ] A duplicate is skipped without a hint and does not count towards the limit.
 - [ ] The hint names every file left out with its reason, survives a visit to the settings view, and disappears with the next pick or when the Reference images are cleared.
-- [ ] Vitest unit tests cover each extension in upper and lower case, an unsupported type, sizes just below and exactly at the limit, reaching and passing 16, duplicates at the limit, order, and several reasons in one pick.
+- [x] Vitest unit tests cover each extension in upper and lower case, an unsupported type, sizes just below and exactly at the limit, reaching and passing 16, duplicates at the limit, order, and several reasons in one pick.
 - [ ] End-to-end tests cover removing one with renumbering, and the hint appearing and disappearing.
 
 ## Steps

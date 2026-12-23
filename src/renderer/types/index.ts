@@ -6,6 +6,18 @@ export type CandidateHistory = {
   shown: number
 }
 
+export type LeftOutReason = 'unsupported-type' | 'too-large' | 'limit-reached'
+
+export type LeftOutReferenceImage = {
+  filePath: string
+  reason: LeftOutReason
+}
+
+export type ReferenceImageSelection = {
+  referenceImages: string[]
+  leftOut: LeftOutReferenceImage[]
+}
+
 export type GenerationState = {
   startedAt: number | null
   error: string | null

@@ -1,6 +1,6 @@
 import path from 'node:path'
 import { type BrowserWindow, dialog, type OpenDialogOptions } from 'electron'
-import { referenceImageContentTypes } from '#/constants'
+import { referenceImageContentTypes } from '~/constants'
 import { loadReferenceImageFolder, storeReferenceImageFolder } from './settings-store'
 
 export async function pickReferenceImages(window: BrowserWindow | null): Promise<string[]> {

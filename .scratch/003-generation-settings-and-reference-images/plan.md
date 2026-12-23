@@ -27,5 +27,5 @@
 ## [05 Reference image limits and removing single images](issues/05-reference-image-limits.md)
 
 - [x] 5.1 Remove a single Reference image from the list, with end-to-end tests
-- [ ] 5.2 Decide which picked files to attach by type, size and count, with unit tests
+- [x] 5.2 Decide which picked files to attach by type, size and count, with unit tests
 - [ ] 5.3 Leave out picked files that break the limits and name them in a hint, with end-to-end tests

@@ -44,3 +44,14 @@ export const generationQualityLabels: Record<GenerationQuality, string> = {
 }
 
 export const defaultGenerationQuality: GenerationQuality = 'auto'
+
+export const referenceImageContentTypes = new Map([
+  ['png', 'image/png'],
+  ['jpg', 'image/jpeg'],
+  ['jpeg', 'image/jpeg'],
+  ['webp', 'image/webp'],
+])
+
+export const referenceImageSizeLimit = 50_000_000
+
+export const maxReferenceImageCount = 16

@@ -1,6 +1,6 @@
 import { readFile } from 'node:fs/promises'
 import path from 'node:path'
-import { referenceImageContentTypes } from '#/constants'
+import { referenceImageContentTypes } from '~/constants'
 
 async function readReferenceImage(filePath: string, signal: AbortSignal): Promise<File> {
   const filename = path.basename(filePath)
