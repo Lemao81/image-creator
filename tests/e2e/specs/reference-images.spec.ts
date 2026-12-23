@@ -217,6 +217,7 @@ test('generate sends the files to the edit endpoint', async ({
   const webpPath = path.join(userDataDir, 'lighthouse.webp')
   const jpeg = await encodedImage(candidatePath, (i) => i.jpeg())
   const webp = await encodedImage(candidatePath, (i) => i.webp())
+  const png = await readFile(otherCandidatePath)
   await writeFile(jpegPath, jpeg)
   await writeFile(webpPath, webp)
   await openMainView(window, fakeImageApi)
@@ -245,7 +246,7 @@ test('generate sends the files to the edit endpoint', async ({
           field: 'image[]',
           filename: 'other-candidate.png',
           contentType: 'image/png',
-          content: await readFile(otherCandidatePath),
+          content: png,
         },
         {
           field: 'image[]',
@@ -364,8 +365,10 @@ test('changed file is sent with its new content', async ({
   await copyFile(otherCandidatePath, filePath)
   await generate(window, otherSamplePrompt)
 
+  const originalContent = await readFile(candidatePath)
+  const changedContent = await readFile(otherCandidatePath)
   const sentContents = fakeImageApi.generationRequests.map((r) => r.files[0].content)
-  expect(sentContents).toEqual([await readFile(candidatePath), await readFile(otherCandidatePath)])
+  expect(sentContents).toEqual([originalContent, changedContent])
 })
 
 test('missing file fails the generation by name', async ({

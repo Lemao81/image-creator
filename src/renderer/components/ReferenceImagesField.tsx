@@ -18,7 +18,7 @@ export function ReferenceImagesField({
 
   async function handleAdd(): Promise<void> {
     const picked = await window.bridge.pickReferenceImages()
-    onReferenceImagesChange((r) => appendReferenceImages(r, picked))
+    onReferenceImagesChange((i) => appendReferenceImages(i, picked))
   }
 
   return (
