@@ -16,7 +16,7 @@ This file is shared across projects: a rule naming a technology applies only whe
 
 - Use pnpm as frontend package manager, and run project CLIs with `pnpm exec` (`pnpm exec expo export`).
 - When adding or bumping a package, pick its newest version published longer ago than `minimumReleaseAge` in `pnpm-workspace.yaml` (dates from `pnpm view <package> time`).
-- In a local sandbox, install only with `pnpm install --frozen-lockfile`. To change dependencies, edit `package.json` and tell the user to run the install on the host; run the frozen install here too whenever the user reports an install on the host, or `[ pnpm-lock.yaml -nt node_modules/.modules.yaml ]` holds before a tool run.
+- In a local sandbox, install only with `pnpm install --frozen-lockfile`. To change dependencies, edit `package.json` and tell the user to run the install on the host; run the frozen install here too whenever the user reports an install on the host, or `[ pnpm-lock.yaml -nt node_modules/.pnpm-workspace-state-v1.json ]` holds before a tool run.
 
 ## Editing
 
