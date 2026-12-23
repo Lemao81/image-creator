@@ -68,12 +68,23 @@ export function createOpenAiCompatibleProvider({
   model,
   apiKey,
 }: DecryptedProviderSettings): ImageProvider {
-  function sendGeneration(fields: RequestFields, signal: AbortSignal): Promise<Response> {
-    return fetch(endpoint(baseUrl, '/images/generations'), {
+  function post(
+    path: string,
+    body: string | FormData,
+    signal: AbortSignal,
+    headers?: Record<string, string>,
+  ): Promise<Response> {
+    return fetch(endpoint(baseUrl, path), {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${apiKey}` },
-      body: JSON.stringify(fields),
+      headers: { ...headers, Authorization: `Bearer ${apiKey}` },
+      body,
       signal,
+    })
+  }
+
+  function sendGeneration(fields: RequestFields, signal: AbortSignal): Promise<Response> {
+    return post('/images/generations', JSON.stringify(fields), signal, {
+      'Content-Type': 'application/json',
     })
   }
 
@@ -82,12 +93,7 @@ export function createOpenAiCompatibleProvider({
     referenceImages: File[],
     signal: AbortSignal,
   ): Promise<Response> {
-    return fetch(endpoint(baseUrl, '/images/edits'), {
-      method: 'POST',
-      headers: { Authorization: `Bearer ${apiKey}` },
-      body: editForm(fields, referenceImages),
-      signal,
-    })
+    return post('/images/edits', editForm(fields, referenceImages), signal)
   }
 
   async function generate(
