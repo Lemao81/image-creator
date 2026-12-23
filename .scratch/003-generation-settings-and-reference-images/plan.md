@@ -22,7 +22,7 @@
 - [x] 4.2 Send a Generation with Reference images to the image edit endpoint, with end-to-end tests
 - [x] 4.3 Fail a Generation with a message naming the Reference image that cannot be read, with an end-to-end test
 - [x] 4.4 Report image input tokens for Reference images from the Fake Provider, with an end-to-end test
-- [ ] 4.5 Open the file selector in the folder of the last picked Reference images, also after a relaunch, with end-to-end tests
+- [x] 4.5 Open the file selector in the folder of the last picked Reference images, also after a relaunch, with end-to-end tests
 
 ## [05 Reference image limits and removing single images](issues/05-reference-image-limits.md)
 

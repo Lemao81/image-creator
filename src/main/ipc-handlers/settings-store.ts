@@ -195,6 +195,16 @@ export async function storeSaveFolder(saveFolder: string): Promise<void> {
   await updateSettings((s) => ({ ...s, saveFolder }))
 }
 
+export async function loadReferenceImageFolder(): Promise<string | undefined> {
+  const { referenceImageFolder } = await readSettings()
+
+  return referenceImageFolder
+}
+
+export async function storeReferenceImageFolder(referenceImageFolder: string): Promise<void> {
+  await updateSettings((s) => ({ ...s, referenceImageFolder }))
+}
+
 export async function loadRememberedSetting<Key extends RememberedSettingKey>(
   key: Key,
 ): Promise<RememberedSettings[Key] | null> {

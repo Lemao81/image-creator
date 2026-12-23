@@ -11,6 +11,7 @@ export type StoredSettings = Partial<RememberedSettings> & {
   provider?: StoredProviderSettings
   modelList?: ModelListEntry[]
   saveFolder?: string
+  referenceImageFolder?: string
   windowBounds?: Rectangle
 }
 

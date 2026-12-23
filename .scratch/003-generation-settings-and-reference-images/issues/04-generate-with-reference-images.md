@@ -4,7 +4,7 @@
 
 **Blocked by:** 01 Keep the session when visiting the settings view, 02 Generation quality
 
-**Status:** ready-for-agent
+**Status:** resolved
 
 - [x] "Add reference images", between the Prompt field and the Generate button, opens a file selector that allows several files and filters for PNG, JPEG and WebP; cancelling it changes nothing.
 - [x] The attached Reference images appear as a numbered list of filenames, each showing its full path on hover; without any, neither the list nor the clear button is shown.
@@ -17,9 +17,9 @@
 - [x] When a file cannot be read, the Generation fails with a message naming it, and no request is sent.
 - [x] Changing the attached Reference images during a Generation affects only the next one.
 - [x] The Fake Provider accepts Reference images and reports a fixed number of image input tokens for each, which raises the Cost estimate; without any, its Cost estimate is unchanged.
-- [ ] The file selector opens in the folder of the last picked Reference images, also after a relaunch; cancelling it keeps the remembered folder, and the Save folder stays independent of it.
+- [x] The file selector opens in the folder of the last picked Reference images, also after a relaunch; cancelling it keeps the remembered folder, and the Save folder stays independent of it.
 - [x] Vitest unit tests cover appending in order and skipping duplicates, among the attached files and within one pick.
-- [ ] The fake image API answers the image edit endpoint, recording the endpoint, the text fields and the uploaded files, and a stub stands in for the file selector; end-to-end tests cover the behaviours above.
+- [x] The fake image API answers the image edit endpoint, recording the endpoint, the text fields and the uploaded files, and a stub stands in for the file selector; end-to-end tests cover the behaviours above.
 
 ## Steps
 

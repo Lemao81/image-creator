@@ -1,4 +1,4 @@
-import { copyFile, readFile, rm, writeFile } from 'node:fs/promises'
+import { copyFile, mkdtemp, readdir, readFile, rm, writeFile } from 'node:fs/promises'
 import path from 'node:path'
 import {
   fakeApiKey,
@@ -6,6 +6,7 @@ import {
   fixtureImagePaths,
   otherSamplePrompt,
   samplePrompt,
+  samplePromptSlug,
 } from '../constants'
 import { expect, test } from '../fixtures'
 import {
@@ -23,6 +24,7 @@ import {
   referenceImageEntries,
   referenceImageList,
 } from '../helpers/reference-image-helpers'
+import { saveDialogOptions, stubSaveDialog } from '../helpers/save-dialog-helpers'
 import { chooseOption } from '../helpers/select-field-helpers'
 import { closeSettings, openSettings } from '../helpers/settings-helpers'
 
@@ -134,6 +136,75 @@ test('relaunch forgets the reference images', async ({ app, window, fakeImageApi
 
   await expect(relaunched.getByRole('button', { name: 'Add reference images' })).toBeVisible()
   await expect(referenceImageList(relaunched)).toBeHidden()
+})
+
+test('add opens in the last picked folder', async ({ app, window, fakeImageApi, userDataDir }) => {
+  const otherFolder = await mkdtemp(path.join(userDataDir, 'references-'))
+  const otherFolderPath = path.join(otherFolder, 'reference.png')
+  await copyFile(candidatePath, otherFolderPath)
+  await openMainView(window, fakeImageApi)
+
+  await pickReferenceImages(app, window, [candidatePath])
+  expect((await openDialogOptions(app))?.defaultPath).toBeUndefined()
+  await expect(referenceImageEntries(window)).toHaveCount(1)
+
+  await pickReferenceImages(app, window, [otherFolderPath])
+  expect(await openDialogOptions(app)).toMatchObject({ defaultPath: path.dirname(candidatePath) })
+  await expect(referenceImageEntries(window)).toHaveCount(2)
+
+  await pickReferenceImages(app, window, [])
+  expect(await openDialogOptions(app)).toMatchObject({ defaultPath: otherFolder })
+})
+
+test('cancelled pick keeps the remembered folder', async ({ app, window, fakeImageApi }) => {
+  await openMainView(window, fakeImageApi)
+  await pickReferenceImages(app, window, [candidatePath])
+  await expect(referenceImageEntries(window)).toHaveCount(1)
+
+  await pickReferenceImages(app, window, [])
+  await pickReferenceImages(app, window, [])
+
+  expect(await openDialogOptions(app)).toMatchObject({ defaultPath: path.dirname(candidatePath) })
+})
+
+test('relaunch restores the picked folder', async ({ app, window, fakeImageApi, relaunch }) => {
+  await openMainView(window, fakeImageApi)
+  await pickReferenceImages(app, window, [candidatePath])
+  await expect(referenceImageEntries(window)).toHaveCount(1)
+
+  const relaunched = await relaunch()
+  await pickReferenceImages(relaunched.app, relaunched.window, [])
+
+  expect(await openDialogOptions(relaunched.app)).toMatchObject({
+    defaultPath: path.dirname(candidatePath),
+  })
+})
+
+test('picked folder and save folder stay independent', async ({
+  app,
+  window,
+  fakeImageApi,
+  userDataDir,
+}) => {
+  const saveFolder = await mkdtemp(path.join(userDataDir, 'outputs-'))
+  await stubSaveDialog(app, path.join(saveFolder, 'first.png'))
+  await openMainView(window, fakeImageApi)
+  await pickReferenceImages(app, window, [candidatePath])
+  await generate(window, samplePrompt)
+  await window.getByRole('button', { name: 'Accept' }).click()
+  await expect.poll(() => readdir(saveFolder)).toEqual(['first.png'])
+
+  await pickReferenceImages(app, window, [otherCandidatePath])
+  expect(await openDialogOptions(app)).toMatchObject({ defaultPath: path.dirname(candidatePath) })
+  await expect(referenceImageEntries(window)).toHaveCount(2)
+
+  await stubSaveDialog(app, undefined)
+  await window.getByRole('button', { name: 'Accept' }).click()
+  await expect
+    .poll(() => saveDialogOptions(app))
+    .toMatchObject({
+      defaultPath: path.join(saveFolder, `${samplePromptSlug}.png`),
+    })
 })
 
 test('generate sends the files to the edit endpoint', async ({
