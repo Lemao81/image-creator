@@ -21,6 +21,10 @@ export function ReferenceImagesField({
     onReferenceImagesChange((i) => appendReferenceImages(i, picked))
   }
 
+  function handleRemove(filePath: string): void {
+    onReferenceImagesChange((i) => i.filter((p) => p !== filePath))
+  }
+
   return (
     <Field>
       <div className="flex items-center gap-2">
@@ -45,7 +49,7 @@ export function ReferenceImagesField({
           </Button>
         )}
       </div>
-      {attached && <ReferenceImageList referenceImages={referenceImages} />}
+      {attached && <ReferenceImageList referenceImages={referenceImages} onRemove={handleRemove} />}
     </Field>
   )
 }

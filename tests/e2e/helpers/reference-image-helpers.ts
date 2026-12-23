@@ -14,6 +14,10 @@ export function clearReferenceImagesButton(window: Page): Locator {
   return window.getByRole('button', { name: 'Clear reference images' })
 }
 
+export function removeReferenceImageButton(window: Page, filename: string): Locator {
+  return window.getByRole('button', { name: `Remove ${filename}`, exact: true })
+}
+
 export async function pickReferenceImages(
   app: ElectronApplication,
   window: Page,

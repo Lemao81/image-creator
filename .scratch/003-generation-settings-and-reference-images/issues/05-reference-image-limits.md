@@ -6,7 +6,7 @@
 
 **Status:** ready-for-agent
 
-- [ ] Each Reference image has a remove button that names its file; removing one keeps the order of the others, renumbers them, and the next Generation sends only those.
+- [x] Each Reference image has a remove button that names its file; removing one keeps the order of the others, renumbers them, and the next Generation sends only those.
 - [ ] A file whose extension is not `.png`, `.jpg`, `.jpeg` or `.webp`, compared without regard to case, is left out as an unsupported type.
 - [ ] A file of 50,000,000 bytes or more is left out as too large.
 - [ ] Files beyond the 16th Reference image are left out because the limit is reached.

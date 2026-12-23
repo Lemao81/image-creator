@@ -23,6 +23,7 @@ import {
   pickReferenceImages,
   referenceImageEntries,
   referenceImageList,
+  removeReferenceImageButton,
 } from '../helpers/reference-image-helpers'
 import { saveDialogOptions, stubSaveDialog } from '../helpers/save-dialog-helpers'
 import { chooseOption } from '../helpers/select-field-helpers'
@@ -100,6 +101,57 @@ test('clear removes all reference images', async ({ app, window, fakeImageApi })
   await expect(referenceImageEntries(window)).toHaveCount(2)
 
   await clearReferenceImagesButton(window).click()
+
+  await expect(referenceImageList(window)).toBeHidden()
+  await expect(clearReferenceImagesButton(window)).toBeHidden()
+})
+
+test('remove sends only the remaining images in order', async ({ app, window, fakeImageApi }) => {
+  await openMainView(window, fakeImageApi)
+  await pickReferenceImages(app, window, [
+    otherCandidatePath,
+    candidatePath,
+    transparentCandidatePath,
+  ])
+
+  await removeReferenceImageButton(window, 'candidate.png').click()
+
+  await expect(referenceImageEntries(window)).toHaveText([
+    'other-candidate.png',
+    'transparent-candidate.png',
+  ])
+
+  await expect(referenceImageList(window)).toHaveCSS('list-style-type', 'decimal')
+
+  await generate(window, samplePrompt)
+
+  const sentFilenames = fakeImageApi.generationRequests.map((r) => r.files.map((f) => f.filename))
+  expect(sentFilenames).toEqual([['other-candidate.png', 'transparent-candidate.png']])
+})
+
+test('remove tells files with the same name apart', async ({
+  app,
+  window,
+  fakeImageApi,
+  userDataDir,
+}) => {
+  const sameNamePath = path.join(userDataDir, 'candidate.png')
+  await copyFile(otherCandidatePath, sameNamePath)
+  await openMainView(window, fakeImageApi)
+  await pickReferenceImages(app, window, [candidatePath, sameNamePath])
+
+  await removeReferenceImageButton(window, 'candidate.png').first().click()
+  await expect(referenceImageEntries(window)).toHaveText(['candidate.png'])
+  await window.getByText('candidate.png', { exact: true }).hover()
+
+  await expect(window.getByText(sameNamePath, { exact: true })).toBeVisible()
+})
+
+test('remove last image hides the list', async ({ app, window, fakeImageApi }) => {
+  await openMainView(window, fakeImageApi)
+  await pickReferenceImages(app, window, [candidatePath])
+
+  await removeReferenceImageButton(window, 'candidate.png').click()
 
   await expect(referenceImageList(window)).toBeHidden()
   await expect(clearReferenceImagesButton(window)).toBeHidden()
