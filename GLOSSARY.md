@@ -79,5 +79,5 @@ The per-token prices of a model built into the app, with the date they were last
 _Avoid_: Pricing, rates, price list
 
 **Fake Provider**:
-A stand-in for the image API, switched on at app start for manual testing: every Generation succeeds with a stock image, whatever the Prompt and Provider settings.
+A stand-in for the image API, switched on at app start for manual testing: every Generation whose Reference images can be read succeeds with a stock image, whatever the Prompt and Provider settings.
 _Avoid_: Demo mode, mock mode, offline mode

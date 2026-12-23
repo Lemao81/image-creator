@@ -140,15 +140,15 @@ test('relaunch forgets the reference images', async ({ app, window, fakeImageApi
 
 test('add opens in the last picked folder', async ({ app, window, fakeImageApi, userDataDir }) => {
   const otherFolder = await mkdtemp(path.join(userDataDir, 'references-'))
-  const otherFolderPath = path.join(otherFolder, 'reference.png')
-  await copyFile(candidatePath, otherFolderPath)
+  const otherFolderImagePath = path.join(otherFolder, 'reference.png')
+  await copyFile(candidatePath, otherFolderImagePath)
   await openMainView(window, fakeImageApi)
 
   await pickReferenceImages(app, window, [candidatePath])
   expect((await openDialogOptions(app))?.defaultPath).toBeUndefined()
   await expect(referenceImageEntries(window)).toHaveCount(1)
 
-  await pickReferenceImages(app, window, [otherFolderPath])
+  await pickReferenceImages(app, window, [otherFolderImagePath])
   expect(await openDialogOptions(app)).toMatchObject({ defaultPath: path.dirname(candidatePath) })
   await expect(referenceImageEntries(window)).toHaveCount(2)
 
