@@ -75,7 +75,7 @@ export async function accept(window: BrowserWindow | null, request: AcceptReques
     return
   }
 
-  await storeSaveFolder(path.dirname(filePath))
+  await storeSaveFolder(path.dirname(filePath)).catch(console.error)
   const output = await outputImage(request)
   await writeFile(filePath, output)
 }

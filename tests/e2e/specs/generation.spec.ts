@@ -1,4 +1,4 @@
-import { mkdtemp, readdir } from 'node:fs/promises'
+import { mkdir, mkdtemp, readdir } from 'node:fs/promises'
 import path from 'node:path'
 import type { Page } from '@playwright/test'
 import {
@@ -149,6 +149,23 @@ test('relaunch restores the save folder', async ({
     .toMatchObject({
       defaultPath: path.join(saveFolder, `${otherSamplePromptSlug}.png`),
     })
+})
+
+test('failed folder write still writes the file', async ({
+  app,
+  window,
+  fakeImageApi,
+  userDataDir,
+}) => {
+  const saveFolder = await mkdtemp(path.join(userDataDir, 'outputs-'))
+  await stubSaveDialog(app, path.join(saveFolder, 'first.png'))
+  await openMainView(window, fakeImageApi)
+  await generate(window, samplePrompt)
+  await mkdir(path.join(userDataDir, 'settings.json.tmp'))
+
+  await window.getByRole('button', { name: 'Accept' }).click()
+
+  await expect.poll(() => readdir(saveFolder)).toEqual(['first.png'])
 })
 
 test('running generation shows progress', async ({ window, fakeImageApi }) => {

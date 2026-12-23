@@ -1,4 +1,4 @@
-import { copyFile, mkdtemp, readdir, readFile, rm, writeFile } from 'node:fs/promises'
+import { copyFile, mkdir, mkdtemp, readdir, readFile, rm, writeFile } from 'node:fs/promises'
 import path from 'node:path'
 import {
   fakeApiKey,
@@ -165,6 +165,20 @@ test('cancelled pick keeps the remembered folder', async ({ app, window, fakeIma
   await pickReferenceImages(app, window, [])
 
   expect(await openDialogOptions(app)).toMatchObject({ defaultPath: path.dirname(candidatePath) })
+})
+
+test('failed folder write still lists the files', async ({
+  app,
+  window,
+  fakeImageApi,
+  userDataDir,
+}) => {
+  await openMainView(window, fakeImageApi)
+  await mkdir(path.join(userDataDir, 'settings.json.tmp'))
+
+  await pickReferenceImages(app, window, [candidatePath])
+
+  await expect(referenceImageEntries(window)).toHaveText(['candidate.png'])
 })
 
 test('relaunch restores the picked folder', async ({ app, window, fakeImageApi, relaunch }) => {

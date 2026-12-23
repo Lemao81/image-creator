@@ -24,7 +24,7 @@ export async function pickReferenceImages(window: BrowserWindow | null): Promise
     return []
   }
 
-  await storeReferenceImageFolder(path.dirname(filePaths[0]))
+  await storeReferenceImageFolder(path.dirname(filePaths[0])).catch(console.error)
 
   return filePaths
 }
