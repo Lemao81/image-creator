@@ -1,4 +1,4 @@
-import { copyFile, readFile, writeFile } from 'node:fs/promises'
+import { copyFile, readFile, rm, writeFile } from 'node:fs/promises'
 import path from 'node:path'
 import {
   fakeApiKey,
@@ -295,6 +295,28 @@ test('changed file is sent with its new content', async ({
 
   const sentContents = fakeImageApi.generationRequests.map((r) => r.files[0].content)
   expect(sentContents).toEqual([await readFile(candidatePath), await readFile(otherCandidatePath)])
+})
+
+test('missing file fails the generation by name', async ({
+  app,
+  window,
+  fakeImageApi,
+  userDataDir,
+}) => {
+  const filePath = path.join(userDataDir, 'lighthouse.png')
+  await copyFile(candidatePath, filePath)
+  await openMainView(window, fakeImageApi)
+  await pickReferenceImages(app, window, [otherCandidatePath, filePath])
+  await rm(filePath)
+
+  await promptField(window).fill(samplePrompt)
+  await window.getByRole('button', { name: 'Generate' }).click()
+
+  const banner = window.getByRole('alert')
+  await expect(banner).toContainText('Generation failed')
+  await expect(banner).toContainText('Reference image "lighthouse.png" cannot be read')
+  await expect(referenceImageEntries(window)).toHaveText(['other-candidate.png', 'lighthouse.png'])
+  expect(fakeImageApi.generationRequests).toEqual([])
 })
 
 test('pick during a generation affects only the next', async ({ app, window, fakeImageApi }) => {

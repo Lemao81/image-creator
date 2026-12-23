@@ -3,12 +3,16 @@ import path from 'node:path'
 import { referenceImageContentTypes } from '#/constants'
 
 async function readReferenceImage(filePath: string, signal: AbortSignal): Promise<File> {
-  const content = await readFile(filePath, { signal })
+  const filename = path.basename(filePath)
   const extension = path.extname(filePath).slice(1).toLowerCase()
 
-  return new File([content], path.basename(filePath), {
-    type: referenceImageContentTypes.get(extension),
-  })
+  try {
+    const content = await readFile(filePath, { signal })
+
+    return new File([content], filename, { type: referenceImageContentTypes.get(extension) })
+  } catch (error) {
+    throw new Error(`Reference image "${filename}" cannot be read`, { cause: error })
+  }
 }
 
 export function readReferenceImages(filePaths: string[], signal: AbortSignal): Promise<File[]> {

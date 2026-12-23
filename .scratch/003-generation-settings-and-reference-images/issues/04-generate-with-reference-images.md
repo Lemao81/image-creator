@@ -14,7 +14,7 @@
 - [x] A Generation with Reference images is sent to the image edit endpoint as multipart form data, each file as an `image[]` part with its filename, content type and unchanged content, in list order; without any, the request to the generation endpoint is the same as before.
 - [x] Model, Prompt, generation size, Generation quality and transparent background follow the same rules on both endpoints, and so do the Candidate, its Cost estimate, API errors and Cancel.
 - [x] Each Generation reads the files afresh, so a file changed on disk is sent with its new content.
-- [ ] When a file cannot be read, the Generation fails with a message naming it, and no request is sent.
+- [x] When a file cannot be read, the Generation fails with a message naming it, and no request is sent.
 - [x] Changing the attached Reference images during a Generation affects only the next one.
 - [ ] The Fake Provider accepts Reference images and reports a fixed number of image input tokens for each, which raises the Cost estimate; without any, its Cost estimate is unchanged.
 - [ ] The file selector opens in the folder of the last picked Reference images, also after a relaunch; cancelling it keeps the remembered folder, and the Save folder stays independent of it.
