@@ -30,12 +30,17 @@ import { closeSettings, openSettings } from '../helpers/settings-helpers'
 
 const [candidatePath, otherCandidatePath, transparentCandidatePath] = fixtureImagePaths
 
-test('open main view shows add before generate', async ({ window, fakeImageApi }) => {
+test('open main view shows add between prompt and generate', async ({ window, fakeImageApi }) => {
   await openMainView(window, fakeImageApi)
 
-  const formButtons = window.locator('form').getByRole('button')
+  const formControls = promptField(window)
+    .or(window.getByRole('button', { name: 'Add reference images' }))
+    .or(window.getByRole('button', { name: 'Generate' }))
 
-  await expect(formButtons).toContainText(['Add reference images', 'Generate'])
+  await expect(formControls).toHaveCount(3)
+  await expect(formControls.nth(0)).toHaveAccessibleName('Prompt')
+  await expect(formControls.nth(1)).toHaveAccessibleName('Add reference images')
+  await expect(formControls.nth(2)).toHaveAccessibleName('Generate')
   await expect(referenceImageList(window)).toBeHidden()
   await expect(clearReferenceImagesButton(window)).toBeHidden()
 })
@@ -85,7 +90,8 @@ test('cancelled pick changes nothing', async ({ app, window, fakeImageApi }) => 
   await expect(referenceImageEntries(window)).toHaveText(['candidate.png'])
 
   await pickReferenceImages(app, window, [])
-  await expect(referenceImageEntries(window)).toHaveText(['candidate.png'])
+  await pickReferenceImages(app, window, [otherCandidatePath])
+  await expect(referenceImageEntries(window)).toHaveText(['candidate.png', 'other-candidate.png'])
 })
 
 test('clear removes all reference images', async ({ app, window, fakeImageApi }) => {
@@ -156,15 +162,23 @@ test('add opens in the last picked folder', async ({ app, window, fakeImageApi, 
   expect(await openDialogOptions(app)).toMatchObject({ defaultPath: otherFolder })
 })
 
-test('cancelled pick keeps the remembered folder', async ({ app, window, fakeImageApi }) => {
+test('cancelled pick keeps the remembered folder', async ({
+  app,
+  window,
+  fakeImageApi,
+  relaunch,
+}) => {
   await openMainView(window, fakeImageApi)
   await pickReferenceImages(app, window, [candidatePath])
   await expect(referenceImageEntries(window)).toHaveCount(1)
 
   await pickReferenceImages(app, window, [])
-  await pickReferenceImages(app, window, [])
+  const relaunched = await relaunch()
+  await pickReferenceImages(relaunched.app, relaunched.window, [])
 
-  expect(await openDialogOptions(app)).toMatchObject({ defaultPath: path.dirname(candidatePath) })
+  expect(await openDialogOptions(relaunched.app)).toMatchObject({
+    defaultPath: path.dirname(candidatePath),
+  })
 })
 
 test('failed folder write still lists the files', async ({
