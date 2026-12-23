@@ -1,24 +1,29 @@
-import type { JSX, KeyboardEvent, SubmitEvent } from 'react'
+import type { Dispatch, JSX, KeyboardEvent, SetStateAction, SubmitEvent } from 'react'
 import { CopyPromptButton } from '@/components/CopyPromptButton'
 import { GenerationProgress } from '@/components/GenerationProgress'
+import { ReferenceImagesField } from '@/components/ReferenceImagesField'
 import { Button } from '@/components/ui/button'
 import { Field, FieldGroup, FieldLabel } from '@/components/ui/field'
 import { Textarea } from '@/components/ui/textarea'
 
 type PromptFormProps = {
   prompt: string
+  referenceImages: string[]
   startedAt: number | null
   hasOutputSize: boolean
   onPromptChange: (prompt: string) => void
+  onReferenceImagesChange: Dispatch<SetStateAction<string[]>>
   onGenerate: (prompt: string) => Promise<void>
   onCancel: () => Promise<void>
 }
 
 export function PromptForm({
   prompt,
+  referenceImages,
   startedAt,
   hasOutputSize,
   onPromptChange,
+  onReferenceImagesChange,
   onGenerate,
   onCancel,
 }: PromptFormProps): JSX.Element {
@@ -56,6 +61,10 @@ export function PromptForm({
             onKeyDown={handlePromptKeyDown}
           />
         </Field>
+        <ReferenceImagesField
+          referenceImages={referenceImages}
+          onReferenceImagesChange={onReferenceImagesChange}
+        />
         <Field orientation="horizontal">
           <Button type="submit" disabled={!canGenerate}>
             Generate

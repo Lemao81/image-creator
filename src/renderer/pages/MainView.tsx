@@ -34,7 +34,16 @@ function isTextField(target: EventTarget | null): boolean {
 }
 
 export function MainView({ session, onOpenSettings }: MainViewProps): JSX.Element {
-  const { prompt, setPrompt, candidateHistory, setCandidateHistory, generation } = session
+  const {
+    prompt,
+    setPrompt,
+    referenceImages,
+    setReferenceImages,
+    candidateHistory,
+    setCandidateHistory,
+    generation,
+  } = session
+
   const outputFormat = useRememberedSetting('outputFormat', defaultOutputFormat)
   const outputSize = useOutputSize(outputFormat.value)
   const generationQuality = useRememberedSetting('generationQuality', defaultGenerationQuality)
@@ -95,9 +104,11 @@ export function MainView({ session, onOpenSettings }: MainViewProps): JSX.Elemen
       <div className="flex flex-col gap-6 px-6 py-4">
         <PromptForm
           prompt={prompt}
+          referenceImages={referenceImages}
           startedAt={generation.startedAt}
           hasOutputSize={outputSize.size !== null}
           onPromptChange={setPrompt}
+          onReferenceImagesChange={setReferenceImages}
           onGenerate={handleGenerate}
           onCancel={generation.cancel}
         />

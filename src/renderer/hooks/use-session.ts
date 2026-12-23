@@ -4,6 +4,7 @@ import { useGeneration } from './use-generation'
 
 export function useSession(): SessionState {
   const [prompt, setPrompt] = useState('')
+  const [referenceImages, setReferenceImages] = useState<string[]>([])
   const [candidateHistory, setCandidateHistory] = useState<CandidateHistory>({
     candidates: [],
     shown: 0,
@@ -14,6 +15,8 @@ export function useSession(): SessionState {
   return {
     prompt,
     setPrompt,
+    referenceImages,
+    setReferenceImages,
     candidateHistory,
     setCandidateHistory,
     generation,

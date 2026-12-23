@@ -94,6 +94,10 @@ The Prompt, Reference images and Candidate history stay in place when the user v
 57. As a user, I want a running Generation to keep the model it started with, so that saving another model only affects the next one.
 58. As a user, I want the arrow keys to browse the Candidate history only in the main view, so that the shown Candidate does not change unseen.
 
+### Folder of the Reference images
+
+59. As a user, I want the file selector to open in the folder I last picked Reference images from, including after a restart, so that I do not have to navigate there again.
+
 ## Implementation Decisions
 
 - **Settings row**: the fields appear in the order Width, Height, Output format, Lossless, Quality, Transparent background, which keeps the settings for the Output file together and the settings for the Generation together.
@@ -102,7 +106,7 @@ The Prompt, Reference images and Candidate history stay in place when the user v
 - **Remembered settings**: the Generation quality and the Lossless choice become new entries in the app's settings file, written through the existing serialised settings update, with load and store operations on the preload bridge like the other output settings. A settings file without them yields Auto and unticked, so existing installs need no migration.
 - **Choosing the endpoint**: the OpenAI-compatible provider sends a Generation with at least one Reference image to the image edit endpoint and any other to the image generation endpoint. Model, Prompt, count of one, generation size, Generation quality and transparent background follow the same rules on both. Responses and errors are handled the same way, including token usage and images returned by URL.
 - **Edit request**: it is sent as multipart form data, with each Reference image as an `image[]` file part carrying its filename and content type, in the order shown. OpenAI's own SDK uses multipart as well, and so does Azure's example, so gateways are more likely to support it than the JSON form; it also avoids the JSON form's 20 MB limit per image.
-- **Picking Reference images**: the main process opens the system's file selector, with multiple selection and a filter for PNG, JPEG and WebP. The renderer holds the attached Reference images as an ordered list of file paths, in memory only.
+- **Picking Reference images**: the main process opens the system's file selector, with multiple selection and a filter for PNG, JPEG and WebP. The renderer holds the attached Reference images as an ordered list of file paths, in memory only. The folder of the last picked files is a new entry in the app's settings file, separate from the Save folder, and the file selector opens there; cancelling keeps it.
 - **Rules for picked files**: a pure function takes the attached paths and the picked files with their sizes and returns the new list plus the files left out, each with its reason. It goes through the picked files in order:
   1. A path that is already attached is skipped without a hint and does not count towards the limit.
   2. A file whose extension is not `.png`, `.jpg`, `.jpeg` or `.webp`, compared without regard to case, is left out as an unsupported type.
@@ -126,7 +130,7 @@ The Prompt, Reference images and Candidate history stay in place when the user v
   - A stub for the system's file selector, modelled on the existing stub for the Save dialog, returns chosen paths or a cancellation and records the options it was given.
 - **Covered through the main seam**:
   - Generation quality: `quality` is absent for Auto and sent for another level, on both endpoints; the choice survives a relaunch; an API refusal is shown.
-  - Reference images: the endpoint with and without them; content, names and order of the uploaded files; size, transparent background and model on the edit endpoint; adding in several picks, skipping duplicates, removing one with renumbering, clearing all, cancelling the selector; the hint for a left-out file; a changed file sent with its new content; the error naming a missing file, with no request sent; staying attached after a Generation; Cancel.
+  - Reference images: the endpoint with and without them; content, names and order of the uploaded files; size, transparent background and model on the edit endpoint; adding in several picks, skipping duplicates, removing one with renumbering, clearing all, cancelling the selector; the selector opening in the last folder, also after a relaunch; the hint for a left-out file; a changed file sent with its new content; the error naming a missing file, with no request sent; staying attached after a Generation; Cancel.
   - Output files: JPEG and WebP Output files are byte-identical to the served fixture encoded with the settings in this spec; a lossless WebP has the same pixels as the fixture, also for the transparent one; a greyed-out tick leaves the other formats unchanged; the checkbox state per Output format and after a relaunch.
   - Visiting the settings view: Prompt, Reference images, Candidate history and shown position are kept; a Generation finishing or failing meanwhile shows its Candidate or error on return; one still running can be cancelled on return; arrow keys in the settings view change nothing.
   - Fake Provider: a Generation with Reference images shows a higher Cost estimate.

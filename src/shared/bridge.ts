@@ -20,6 +20,7 @@ export type Bridge = {
   addModelListEntry: (entry: ModelListEntry) => Promise<ModelListAddResult>
   removeModelListEntry: (name: string) => Promise<ModelListEntry[]>
   fetchLatestModels: (update: ProviderSettingsUpdate) => Promise<ModelListFetchResult>
+  pickReferenceImages: () => Promise<string[]>
   generate: (request: GenerationRequest) => Promise<GenerationResult>
   cancelGeneration: () => Promise<void>
   accept: (request: AcceptRequest) => Promise<void>

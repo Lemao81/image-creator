@@ -12,6 +12,7 @@ import { accept } from './ipc-handlers/acceptance'
 import { testConnection } from './ipc-handlers/connection-test'
 import { cancelGeneration, generate } from './ipc-handlers/generation'
 import { fetchLatestModels } from './ipc-handlers/model-list-fetch'
+import { pickReferenceImages } from './ipc-handlers/reference-images'
 import {
   addModelListEntry,
   loadModelList,
@@ -39,6 +40,10 @@ export function registerIpcHandlers(fakeProvider: boolean): void {
 
   ipcMain.handle(IpcChannel.fetchLatestModels, (_, u: ProviderSettingsUpdate) =>
     fetchLatestModels(u, fakeProvider),
+  )
+
+  ipcMain.handle(IpcChannel.pickReferenceImages, (e) =>
+    pickReferenceImages(BrowserWindow.fromWebContents(e.sender)),
   )
 
   ipcMain.handle(IpcChannel.generate, (_, r: GenerationRequest) => generate(r, fakeProvider))
