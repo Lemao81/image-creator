@@ -14,11 +14,7 @@ const generationDelayMs = 1500
 
 const pricedModel = 'gpt-image-2.6-flare'
 
-const usage: TokenUsage = {
-  textInput: 20,
-  imageInput: 0,
-  imageOutput: 1056,
-}
+const tokensPerReferenceImage = 500
 
 const listedModels: ListedModel[] = [
   { id: 'gpt-5.5' },
@@ -51,9 +47,17 @@ function nextImage(transparentBackground: boolean): Buffer<ArrayBuffer> {
   return image
 }
 
+function tokenUsage(referenceImageCount: number): TokenUsage {
+  return {
+    textInput: 20,
+    imageInput: referenceImageCount * tokensPerReferenceImage,
+    imageOutput: 1056,
+  }
+}
+
 export function createFakeProvider(): ImageProvider {
   async function generate(
-    { transparentBackground }: ProviderGenerationRequest,
+    { transparentBackground, referenceImages }: ProviderGenerationRequest,
     signal: AbortSignal,
   ): Promise<GeneratedImage> {
     await setTimeout(generationDelayMs, undefined, { signal })
@@ -61,7 +65,7 @@ export function createFakeProvider(): ImageProvider {
     return {
       image: nextImage(transparentBackground),
       model: pricedModel,
-      usage,
+      usage: tokenUsage(referenceImages.length),
     }
   }
 

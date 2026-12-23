@@ -1,8 +1,9 @@
 import type { Page } from '@playwright/test'
-import { fakeApiKey, otherSamplePrompt, samplePrompt } from '../constants'
+import { fakeApiKey, fixtureImagePaths, otherSamplePrompt, samplePrompt } from '../constants'
 import { expect, test } from '../fixtures'
 import { generate, promptField } from '../helpers/generation-helpers'
 import { closedPortBaseUrl } from '../helpers/network-helpers'
+import { pickReferenceImages } from '../helpers/reference-image-helpers'
 import {
   closeSettings,
   fetchLatestModels,
@@ -42,6 +43,17 @@ test('generate with the fake provider shows the cost estimate', async ({ window 
   await generate(window, samplePrompt)
 
   await expect(window.getByText('≈ $0.032')).toBeVisible()
+})
+
+test('reference images raise the fake provider cost estimate', async ({ app, window }) => {
+  const [candidatePath, otherCandidatePath] = fixtureImagePaths
+  await openMainViewWithUnusableSettings(window)
+  await pickReferenceImages(app, window, [candidatePath, otherCandidatePath])
+
+  await generate(window, samplePrompt)
+  await window.getByRole('button', { name: '≈ $0.040' }).hover()
+
+  await expect(window.getByText('Image input: 1,000 tokens × $8 / 1M = $0.008')).toBeVisible()
 })
 
 test('test connection with the fake provider always works', async ({ window }) => {

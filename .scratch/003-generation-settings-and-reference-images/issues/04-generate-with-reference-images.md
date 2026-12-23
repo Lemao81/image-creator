@@ -16,7 +16,7 @@
 - [x] Each Generation reads the files afresh, so a file changed on disk is sent with its new content.
 - [x] When a file cannot be read, the Generation fails with a message naming it, and no request is sent.
 - [x] Changing the attached Reference images during a Generation affects only the next one.
-- [ ] The Fake Provider accepts Reference images and reports a fixed number of image input tokens for each, which raises the Cost estimate; without any, its Cost estimate is unchanged.
+- [x] The Fake Provider accepts Reference images and reports a fixed number of image input tokens for each, which raises the Cost estimate; without any, its Cost estimate is unchanged.
 - [ ] The file selector opens in the folder of the last picked Reference images, also after a relaunch; cancelling it keeps the remembered folder, and the Save folder stays independent of it.
 - [x] Vitest unit tests cover appending in order and skipping duplicates, among the attached files and within one pick.
 - [ ] The fake image API answers the image edit endpoint, recording the endpoint, the text fields and the uploaded files, and a stub stands in for the file selector; end-to-end tests cover the behaviours above.
