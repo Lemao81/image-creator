@@ -24,15 +24,19 @@ export function SelectField<T extends string>({
   value,
   onValueChange,
 }: SelectFieldProps<T>): JSX.Element {
-  const items = (Object.entries(optionLabels) as [T, string][]).map(([v, l]) => ({
-    value: v,
-    label: l,
+  const items = (Object.entries(optionLabels) as [T, string][]).map(([option, optionLabel]) => ({
+    value: option,
+    label: optionLabel,
   }))
 
   return (
     <Field className="w-36">
       <FieldLabel htmlFor={id}>{label}</FieldLabel>
-      <Select items={items} value={value} onValueChange={(v) => v && onValueChange(v)}>
+      <Select
+        items={items}
+        value={value}
+        onValueChange={(selected) => selected && onValueChange(selected)}
+      >
         <SelectTrigger id={id} className="w-full">
           <SelectValue />
         </SelectTrigger>

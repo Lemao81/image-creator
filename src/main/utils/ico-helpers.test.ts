@@ -16,7 +16,7 @@ test.each([
 })
 
 test('build ico writes the header', () => {
-  const file = icoFile([16, 32].map((s) => ({ size: s, png: fakePng(s) })))
+  const file = icoFile([16, 32].map((size) => ({ size, png: fakePng(size) })))
 
   expect(file.readUInt16LE(0)).toBe(0)
   expect(file.readUInt16LE(2)).toBe(1)
@@ -25,7 +25,7 @@ test('build ico writes the header', () => {
 
 test('build ico writes the directory entries', () => {
   const sizes = [16, 48, 100, 256]
-  const file = icoFile(sizes.map((s) => ({ size: s, png: fakePng(s) })))
+  const file = icoFile(sizes.map((size) => ({ size, png: fakePng(size) })))
 
   let offset = 6 + 16 * sizes.length
   for (const [index, size] of sizes.entries()) {

@@ -146,7 +146,10 @@ export function createOpenAiCompatibleProvider({
 
     const { data } = await parseModelsResponse(response)
 
-    return data.map((m) => ({ id: m.id, shutdownDate: m.shutdown_date ?? undefined }))
+    return data.map((listed) => ({
+      id: listed.id,
+      shutdownDate: listed.shutdown_date ?? undefined,
+    }))
   }
 
   async function testConnection(): Promise<void> {

@@ -54,7 +54,7 @@ export async function encodedImage(
 
 export function imagePixels(filePath: string): Promise<Buffer | null> {
   return readFile(filePath)
-    .then((f) => sharp(f).raw().toBuffer())
+    .then((file) => sharp(file).raw().toBuffer())
     .catch(() => null)
 }
 

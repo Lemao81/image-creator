@@ -24,14 +24,14 @@ export function ReferenceImagesField({
     const picked = await window.bridge.pickReferenceImages()
 
     if (picked.length > 0) {
-      onSelectionChange((s) => attachReferenceImages(s.referenceImages, picked))
+      onSelectionChange((current) => attachReferenceImages(current.referenceImages, picked))
     }
   }
 
   function handleRemove(filePath: string): void {
     onSelectionChange((current) => ({
       ...current,
-      referenceImages: current.referenceImages.filter((p) => p !== filePath),
+      referenceImages: current.referenceImages.filter((attachedPath) => attachedPath !== filePath),
     }))
   }
 

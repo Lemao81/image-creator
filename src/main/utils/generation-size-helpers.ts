@@ -40,7 +40,7 @@ function customSizes(outputSize: OutputSize): GenerationSize[] {
 function customGenerationSize(outputSize: OutputSize): GenerationSize {
   const sizes = customSizes(outputSize).filter(withinCustomSizeRules)
 
-  return sizes.find((s) => covers(s, outputSize)) ?? sizes[sizes.length - 1]
+  return sizes.find((size) => covers(size, outputSize)) ?? sizes[sizes.length - 1]
 }
 
 export function generationSize(model: string, outputSize: OutputSize): GenerationSize {

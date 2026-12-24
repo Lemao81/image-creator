@@ -5,7 +5,7 @@ import type { Rectangle } from 'electron'
 
 export function moveWindow(app: ElectronApplication, bounds: Rectangle): Promise<void> {
   return app.evaluate(
-    ({ BrowserWindow }, b) => BrowserWindow.getAllWindows()[0].setBounds(b),
+    ({ BrowserWindow }, newBounds) => BrowserWindow.getAllWindows()[0].setBounds(newBounds),
     bounds,
   )
 }

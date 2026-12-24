@@ -7,11 +7,11 @@ import {
 } from './reference-image-helpers'
 
 function smallFiles(...filePaths: string[]): PickedFile[] {
-  return filePaths.map((p) => ({ filePath: p, size: 1 }))
+  return filePaths.map((filePath) => ({ filePath, size: 1 }))
 }
 
 function numberedPaths(count: number): string[] {
-  return Array.from({ length: count }, (_, i) => `/${i + 1}.png`)
+  return Array.from({ length: count }, (_, index) => `/${index + 1}.png`)
 }
 
 test('windows path yields the filename', () => {

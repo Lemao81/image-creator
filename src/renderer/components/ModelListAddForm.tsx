@@ -27,13 +27,13 @@ export function ModelListAddForm({ onAdded, onError }: ModelListAddFormProps): J
       onAdded(result.modelList)
       setName('')
       setNote('')
-    } catch (e) {
-      onError(e)
+    } catch (error) {
+      onError(error)
     }
   }
 
   return (
-    <form onSubmit={(e) => void handleSubmit(e)}>
+    <form onSubmit={(event) => void handleSubmit(event)}>
       <FieldGroup className="gap-3">
         <Field data-invalid={hint !== null}>
           <FieldLabel htmlFor="model-list-name">Model name</FieldLabel>
@@ -55,7 +55,7 @@ export function ModelListAddForm({ onAdded, onError }: ModelListAddFormProps): J
             id="model-list-note"
             type="text"
             value={note}
-            onChange={(e) => setNote(e.target.value)}
+            onChange={(event) => setNote(event.target.value)}
           />
         </Field>
         <Field orientation="horizontal">

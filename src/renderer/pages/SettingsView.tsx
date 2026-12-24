@@ -48,8 +48,8 @@ export function SettingsView({ onBack }: SettingsViewProps): JSX.Element {
         }
 
         setLoaded(true)
-      } catch (e) {
-        setError(errorMessage(e))
+      } catch (error) {
+        setError(errorMessage(error))
       }
     }
 
@@ -80,8 +80,8 @@ export function SettingsView({ onBack }: SettingsViewProps): JSX.Element {
       setHasApiKey(settings.hasApiKey)
       setApiKey('')
       setSaved(true)
-    } catch (e) {
-      setError(errorMessage(e))
+    } catch (error) {
+      setError(errorMessage(error))
     }
   }
 
@@ -95,7 +95,7 @@ export function SettingsView({ onBack }: SettingsViewProps): JSX.Element {
       </header>
       <div className="flex max-w-md flex-col gap-6 px-6 py-4">
         {loaded && (
-          <form onSubmit={(e) => void handleSubmit(e)}>
+          <form onSubmit={(event) => void handleSubmit(event)}>
             <FieldGroup>
               <Field>
                 <FieldLabel htmlFor="base-url">Base URL</FieldLabel>
@@ -104,7 +104,7 @@ export function SettingsView({ onBack }: SettingsViewProps): JSX.Element {
                   type="url"
                   value={baseUrl}
                   placeholder="https://api.openai.com/v1"
-                  onChange={(e) => edit(setBaseUrl, e.target.value)}
+                  onChange={(event) => edit(setBaseUrl, event.target.value)}
                 />
               </Field>
               <Field>
@@ -115,7 +115,7 @@ export function SettingsView({ onBack }: SettingsViewProps): JSX.Element {
                   value={apiKey}
                   autoComplete="off"
                   placeholder={hasApiKey ? 'Leave empty to keep the stored key' : undefined}
-                  onChange={(e) => edit(setApiKey, e.target.value)}
+                  onChange={(event) => edit(setApiKey, event.target.value)}
                 />
                 <FieldDescription>
                   {hasApiKey ? 'An API key is set' : 'No API key set'}
@@ -124,7 +124,7 @@ export function SettingsView({ onBack }: SettingsViewProps): JSX.Element {
               <ModelField
                 value={model}
                 modelList={modelList}
-                onValueChange={(m) => edit(setModel, m)}
+                onValueChange={(value) => edit(setModel, value)}
               />
               <Field orientation="horizontal">
                 <Button type="submit">Save</Button>
@@ -161,7 +161,7 @@ export function SettingsView({ onBack }: SettingsViewProps): JSX.Element {
             fetchResult={modelListFetch.result}
             onFetch={() => void modelListFetch.send()}
             onEntriesChange={setModelList}
-            onError={(e) => setError(errorMessage(e))}
+            onError={(error) => setError(errorMessage(error))}
           />
         )}
       </div>

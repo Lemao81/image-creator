@@ -54,7 +54,7 @@ function SizeField({
           inputMode="numeric"
           disabled={disabled}
           aria-invalid={invalid}
-          onChange={(e) => onValueChange(e.target.value)}
+          onChange={(event) => onValueChange(event.target.value)}
         />
         <InputGroupAddon align="inline-end">
           <DropdownMenu>
@@ -65,9 +65,12 @@ function SizeField({
               <ChevronDownIcon />
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end">
-              <DropdownMenuRadioGroup value={value} onValueChange={(v) => onValueChange(String(v))}>
+              <DropdownMenuRadioGroup
+                value={value}
+                onValueChange={(selected) => onValueChange(String(selected))}
+              >
                 {outputSizePresets
-                  .filter((p) => p <= limit)
+                  .filter((preset) => preset <= limit)
                   .map((preset) => (
                     <DropdownMenuRadioItem key={preset} value={String(preset)} closeOnClick>
                       {preset}
@@ -97,7 +100,7 @@ export function OutputSizeFields({
         label="Width"
         value={size.width}
         limit={limit}
-        onValueChange={(w) => onSizeChange({ width: w, height: w })}
+        onValueChange={(width) => onSizeChange({ width, height: width })}
       />
       <SizeField
         id="output-height"
@@ -105,7 +108,7 @@ export function OutputSizeFields({
         value={size.height}
         limit={limit}
         disabled={format === 'ico'}
-        onValueChange={(h) => onSizeChange({ ...size, height: h })}
+        onValueChange={(height) => onSizeChange({ ...size, height })}
       />
     </>
   )

@@ -39,7 +39,7 @@ export function estimateCost(model: string, usage: TokenUsage | undefined): Cost
     imageOutput: tokenCost(usage.imageOutput, prices.imageOutput),
   }
 
-  const total = Object.values(breakdown).reduce((s, c) => s + c.amount, 0)
+  const total = Object.values(breakdown).reduce((sum, cost) => sum + cost.amount, 0)
 
   return {
     ok: true,

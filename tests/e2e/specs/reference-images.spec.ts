@@ -136,7 +136,10 @@ test('remove sends only the remaining images in order', async ({ app, window, fa
 
   await generate(window, samplePrompt)
 
-  const sentFilenames = fakeImageApi.generationRequests.map((r) => r.files.map((f) => f.filename))
+  const sentFilenames = fakeImageApi.generationRequests.map((request) =>
+    request.files.map((file) => file.filename),
+  )
+
   expect(sentFilenames).toEqual([['other-candidate.png', 'transparent-candidate.png']])
 })
 
@@ -200,9 +203,9 @@ test('pick beyond 16 images names the extra file', async ({
   fakeImageApi,
   userDataDir,
 }) => {
-  const filenames = Array.from({ length: 17 }, (_, i) => `reference-${i + 1}.png`)
-  const filePaths = filenames.map((f) => path.join(userDataDir, f))
-  await Promise.all(filePaths.map((p) => copyFile(candidatePath, p)))
+  const filenames = Array.from({ length: 17 }, (_, index) => `reference-${index + 1}.png`)
+  const filePaths = filenames.map((filename) => path.join(userDataDir, filename))
+  await Promise.all(filePaths.map((filePath) => copyFile(candidatePath, filePath)))
   await openMainView(window, fakeImageApi)
 
   await pickReferenceImages(app, window, filePaths)
@@ -388,8 +391,8 @@ test('generate sends the files to the edit endpoint', async ({
 }) => {
   const jpegPath = path.join(userDataDir, 'Füchse im Schnee.JPG')
   const webpPath = path.join(userDataDir, 'lighthouse.webp')
-  const jpeg = await encodedImage(candidatePath, (i) => i.jpeg())
-  const webp = await encodedImage(candidatePath, (i) => i.webp())
+  const jpeg = await encodedImage(candidatePath, (image) => image.jpeg())
+  const webp = await encodedImage(candidatePath, (image) => image.webp())
   const png = await readFile(otherCandidatePath)
   await writeFile(jpegPath, jpeg)
   await writeFile(webpPath, webp)
@@ -540,7 +543,7 @@ test('changed file is sent with its new content', async ({
 
   const originalContent = await readFile(candidatePath)
   const changedContent = await readFile(otherCandidatePath)
-  const sentContents = fakeImageApi.generationRequests.map((r) => r.files[0].content)
+  const sentContents = fakeImageApi.generationRequests.map((request) => request.files[0].content)
   expect(sentContents).toEqual([originalContent, changedContent])
 })
 
@@ -577,6 +580,9 @@ test('pick during a generation affects only the next', async ({ app, window, fak
   await expect(window.getByRole('img', { name: samplePrompt })).toBeVisible()
   await generate(window, otherSamplePrompt)
 
-  const sentFilenames = fakeImageApi.generationRequests.map((r) => r.files.map((f) => f.filename))
+  const sentFilenames = fakeImageApi.generationRequests.map((request) =>
+    request.files.map((file) => file.filename),
+  )
+
   expect(sentFilenames).toEqual([['candidate.png'], ['candidate.png', 'other-candidate.png']])
 })

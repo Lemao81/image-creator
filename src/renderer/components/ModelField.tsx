@@ -35,7 +35,7 @@ export function ModelField({ value, modelList, onValueChange }: ModelFieldProps)
           type="text"
           value={value}
           placeholder="gpt-image-2.6-flare"
-          onChange={(e) => onValueChange(e.target.value)}
+          onChange={(event) => onValueChange(event.target.value)}
         />
         <InputGroupAddon align="inline-end">
           <DropdownMenu>
@@ -45,7 +45,10 @@ export function ModelField({ value, modelList, onValueChange }: ModelFieldProps)
               <ChevronDownIcon />
             </DropdownMenuTrigger>
             <DropdownMenuContent anchor={fieldRef} align="end">
-              <DropdownMenuRadioGroup value={value} onValueChange={(v) => onValueChange(String(v))}>
+              <DropdownMenuRadioGroup
+                value={value}
+                onValueChange={(selected) => onValueChange(String(selected))}
+              >
                 {modelList.map((entry) => (
                   <DropdownMenuRadioItem key={entry.name} value={entry.name} closeOnClick>
                     <ModelListEntryLabel entry={entry} />

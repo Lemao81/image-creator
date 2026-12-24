@@ -20,8 +20,8 @@ export function useRequest<Result>(
     try {
       const received = await request()
       setResult(received)
-    } catch (e) {
-      onErrorChange(errorMessage(e))
+    } catch (error) {
+      onErrorChange(errorMessage(error))
     } finally {
       setPending(false)
     }

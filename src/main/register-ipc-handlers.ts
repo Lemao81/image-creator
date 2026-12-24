@@ -25,43 +25,47 @@ import {
 
 export function registerIpcHandlers(fakeProvider: boolean): void {
   ipcMain.handle(IpcChannel.loadProviderSettings, () => loadProviderSettings())
-  ipcMain.handle(IpcChannel.saveProviderSettings, (_, u: ProviderSettingsUpdate) =>
-    saveProviderSettings(u),
+  ipcMain.handle(IpcChannel.saveProviderSettings, (_, update: ProviderSettingsUpdate) =>
+    saveProviderSettings(update),
   )
 
-  ipcMain.handle(IpcChannel.testConnection, (_, u: ProviderSettingsUpdate) =>
-    testConnection(u, fakeProvider),
+  ipcMain.handle(IpcChannel.testConnection, (_, update: ProviderSettingsUpdate) =>
+    testConnection(update, fakeProvider),
   )
 
   ipcMain.handle(IpcChannel.loadModelList, () => loadModelList())
-  ipcMain.handle(IpcChannel.addModelListEntry, (_, e: ModelListEntry) => addModelListEntry(e))
-
-  ipcMain.handle(IpcChannel.removeModelListEntry, (_, n: string) => removeModelListEntry(n))
-
-  ipcMain.handle(IpcChannel.fetchLatestModels, (_, u: ProviderSettingsUpdate) =>
-    fetchLatestModels(u, fakeProvider),
+  ipcMain.handle(IpcChannel.addModelListEntry, (_, entry: ModelListEntry) =>
+    addModelListEntry(entry),
   )
 
-  ipcMain.handle(IpcChannel.pickReferenceImages, (e) =>
-    pickReferenceImages(BrowserWindow.fromWebContents(e.sender)),
+  ipcMain.handle(IpcChannel.removeModelListEntry, (_, name: string) => removeModelListEntry(name))
+
+  ipcMain.handle(IpcChannel.fetchLatestModels, (_, update: ProviderSettingsUpdate) =>
+    fetchLatestModels(update, fakeProvider),
   )
 
-  ipcMain.handle(IpcChannel.generate, (_, r: GenerationRequest) => generate(r, fakeProvider))
+  ipcMain.handle(IpcChannel.pickReferenceImages, (event) =>
+    pickReferenceImages(BrowserWindow.fromWebContents(event.sender)),
+  )
+
+  ipcMain.handle(IpcChannel.generate, (_, request: GenerationRequest) =>
+    generate(request, fakeProvider),
+  )
 
   ipcMain.handle(IpcChannel.cancelGeneration, () => cancelGeneration())
-  ipcMain.handle(IpcChannel.accept, (e, r: AcceptRequest) =>
-    accept(BrowserWindow.fromWebContents(e.sender), r),
+  ipcMain.handle(IpcChannel.accept, (event, request: AcceptRequest) =>
+    accept(BrowserWindow.fromWebContents(event.sender), request),
   )
 
   ipcMain.handle(IpcChannel.isFakeProvider, () => fakeProvider)
 
-  ipcMain.handle(IpcChannel.loadRememberedSetting, (_, k: RememberedSettingKey) =>
-    loadRememberedSetting(k),
+  ipcMain.handle(IpcChannel.loadRememberedSetting, (_, key: RememberedSettingKey) =>
+    loadRememberedSetting(key),
   )
 
   ipcMain.handle(
     IpcChannel.storeRememberedSetting,
-    (_, k: RememberedSettingKey, v: RememberedSettings[RememberedSettingKey]) =>
-      storeRememberedSetting(k, v),
+    (_, key: RememberedSettingKey, value: RememberedSettings[RememberedSettingKey]) =>
+      storeRememberedSetting(key, value),
   )
 }

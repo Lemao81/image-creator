@@ -4,19 +4,20 @@ import { IpcChannel } from '~/constants'
 
 const bridge: Bridge = {
   loadProviderSettings: () => ipcRenderer.invoke(IpcChannel.loadProviderSettings),
-  saveProviderSettings: (u) => ipcRenderer.invoke(IpcChannel.saveProviderSettings, u),
-  testConnection: (u) => ipcRenderer.invoke(IpcChannel.testConnection, u),
+  saveProviderSettings: (update) => ipcRenderer.invoke(IpcChannel.saveProviderSettings, update),
+  testConnection: (update) => ipcRenderer.invoke(IpcChannel.testConnection, update),
   loadModelList: () => ipcRenderer.invoke(IpcChannel.loadModelList),
-  addModelListEntry: (e) => ipcRenderer.invoke(IpcChannel.addModelListEntry, e),
-  removeModelListEntry: (n) => ipcRenderer.invoke(IpcChannel.removeModelListEntry, n),
-  fetchLatestModels: (u) => ipcRenderer.invoke(IpcChannel.fetchLatestModels, u),
+  addModelListEntry: (entry) => ipcRenderer.invoke(IpcChannel.addModelListEntry, entry),
+  removeModelListEntry: (name) => ipcRenderer.invoke(IpcChannel.removeModelListEntry, name),
+  fetchLatestModels: (update) => ipcRenderer.invoke(IpcChannel.fetchLatestModels, update),
   pickReferenceImages: () => ipcRenderer.invoke(IpcChannel.pickReferenceImages),
-  generate: (r) => ipcRenderer.invoke(IpcChannel.generate, r),
+  generate: (request) => ipcRenderer.invoke(IpcChannel.generate, request),
   cancelGeneration: () => ipcRenderer.invoke(IpcChannel.cancelGeneration),
-  accept: (r) => ipcRenderer.invoke(IpcChannel.accept, r),
+  accept: (request) => ipcRenderer.invoke(IpcChannel.accept, request),
   isFakeProvider: () => ipcRenderer.invoke(IpcChannel.isFakeProvider),
-  loadRememberedSetting: (k) => ipcRenderer.invoke(IpcChannel.loadRememberedSetting, k),
-  storeRememberedSetting: (k, v) => ipcRenderer.invoke(IpcChannel.storeRememberedSetting, k, v),
+  loadRememberedSetting: (key) => ipcRenderer.invoke(IpcChannel.loadRememberedSetting, key),
+  storeRememberedSetting: (key, value) =>
+    ipcRenderer.invoke(IpcChannel.storeRememberedSetting, key, value),
 }
 
 contextBridge.exposeInMainWorld('bridge', bridge)

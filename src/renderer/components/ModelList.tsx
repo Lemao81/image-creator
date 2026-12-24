@@ -28,8 +28,8 @@ export function ModelList({
     try {
       const remaining = await window.bridge.removeModelListEntry(name)
       onEntriesChange(remaining)
-    } catch (e) {
-      onError(e)
+    } catch (error) {
+      onError(error)
     }
   }
 
@@ -39,7 +39,7 @@ export function ModelList({
       <ModelListEntries
         labelId={legendId}
         entries={entries}
-        onRemove={(n) => void handleRemove(n)}
+        onRemove={(name) => void handleRemove(name)}
       />
       <ModelListFetch fetching={fetching} result={fetchResult} onFetch={onFetch} />
       <ModelListAddForm onAdded={onEntriesChange} onError={onError} />

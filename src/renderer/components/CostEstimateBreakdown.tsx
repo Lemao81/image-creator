@@ -11,8 +11,8 @@ type CostEstimateBreakdownProps = {
 export function CostEstimateBreakdown({ estimate }: CostEstimateBreakdownProps): JSX.Element {
   return (
     <div className="flex flex-col gap-1">
-      {tokenKinds.map((k) => (
-        <p key={k}>{formatTokenCost(k, estimate.breakdown[k])}</p>
+      {tokenKinds.map((kind) => (
+        <p key={kind}>{formatTokenCost(kind, estimate.breakdown[kind])}</p>
       ))}
       <p>Prices as of {estimate.pricesCheckedOn}</p>
     </div>

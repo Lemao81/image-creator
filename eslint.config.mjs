@@ -8,6 +8,14 @@ export default defineConfig([
     files: ['**/*.ts', '**/*.tsx', '**/*.mts', '**/*.cts', '**/*.mjs'],
     plugins: { '@stylistic': stylistic },
     rules: {
+      'id-length': [
+        'error',
+        {
+          min: 2,
+          properties: 'never',
+          exceptions: ['_', 'i', 'x', 'y'],
+        },
+      ],
       '@stylistic/object-curly-newline': [
         'error',
         {

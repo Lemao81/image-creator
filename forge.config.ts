@@ -34,7 +34,7 @@ function installedDependencyClosure(names: string[]): Set<string> {
 }
 
 const packagedModuleDirs = [...installedDependencyClosure(externalModules)].map(
-  (n) => `/node_modules/${n}`,
+  (name) => `/node_modules/${name}`,
 )
 
 function isPackaged(file: string): boolean {
@@ -42,7 +42,8 @@ function isPackaged(file: string): boolean {
     file === '' ||
     file.startsWith('/.vite') ||
     packagedModuleDirs.some(
-      (d) => file === d || file.startsWith(`${d}/`) || d.startsWith(`${file}/`),
+      (directory) =>
+        file === directory || file.startsWith(`${directory}/`) || directory.startsWith(`${file}/`),
     )
   )
 }

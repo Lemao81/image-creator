@@ -47,7 +47,9 @@ function responseUsage({ textInput, imageInput, imageOutput }: FakeTokenUsage): 
 
 async function readFixtureImages(): Promise<Map<string, Buffer>> {
   const entries = await Promise.all(
-    fixtureImagePaths.map(async (p) => [path.basename(p), await readFile(p)] as const),
+    fixtureImagePaths.map(
+      async (imagePath) => [path.basename(imagePath), await readFile(imagePath)] as const,
+    ),
   )
 
   return new Map(entries)
@@ -174,7 +176,7 @@ export async function startFakeImageApi(): Promise<FakeImageApi> {
 
     sendJson(response, {
       object: 'list',
-      data: models.map((m) => ({ ...m, object: 'model' })),
+      data: models.map((model) => ({ ...model, object: 'model' })),
     })
   }
 

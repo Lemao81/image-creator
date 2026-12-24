@@ -25,7 +25,7 @@ export function useGeneration(
 
       if (result.ok) {
         const { candidate } = result
-        setCandidateHistory((h) => appendCandidate(h, candidate))
+        setCandidateHistory((current) => appendCandidate(current, candidate))
       } else {
         setError(result.message)
       }

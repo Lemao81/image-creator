@@ -150,7 +150,7 @@ export async function addModelListEntry(entry: ModelListEntry): Promise<ModelLis
   let duplicate = false
   const { modelList } = await updateSettings((settings) => {
     const current = modelListFrom(settings)
-    duplicate = current.some((e) => e.name === name)
+    duplicate = current.some((listed) => listed.name === name)
 
     return { ...settings, modelList: duplicate ? current : [...current, added] }
   })
@@ -166,7 +166,7 @@ export async function addLatestModels(latest: ListedModel[]): Promise<ModelListF
     const current = modelListFrom(settings)
     added = missingModelNames(latest, current)
 
-    return { ...settings, modelList: [...current, ...added.map((n) => ({ name: n }))] }
+    return { ...settings, modelList: [...current, ...added.map((name) => ({ name }))] }
   })
 
   return {
@@ -179,7 +179,7 @@ export async function addLatestModels(latest: ListedModel[]): Promise<ModelListF
 export async function removeModelListEntry(name: string): Promise<ModelListEntry[]> {
   const { modelList } = await updateSettings((settings) => ({
     ...settings,
-    modelList: modelListFrom(settings).filter((e) => e.name !== name),
+    modelList: modelListFrom(settings).filter((entry) => entry.name !== name),
   }))
 
   return modelList
@@ -192,7 +192,7 @@ export async function loadSaveFolder(): Promise<string | undefined> {
 }
 
 export async function storeSaveFolder(saveFolder: string): Promise<void> {
-  await updateSettings((s) => ({ ...s, saveFolder }))
+  await updateSettings((settings) => ({ ...settings, saveFolder }))
 }
 
 export async function loadReferenceImageFolder(): Promise<string | undefined> {
@@ -202,7 +202,7 @@ export async function loadReferenceImageFolder(): Promise<string | undefined> {
 }
 
 export async function storeReferenceImageFolder(referenceImageFolder: string): Promise<void> {
-  await updateSettings((s) => ({ ...s, referenceImageFolder }))
+  await updateSettings((settings) => ({ ...settings, referenceImageFolder }))
 }
 
 export async function loadRememberedSetting<Key extends RememberedSettingKey>(
@@ -219,7 +219,7 @@ export async function storeRememberedSetting<Key extends RememberedSettingKey>(
   value: RememberedSettings[Key],
 ): Promise<void> {
   assertRememberedSettingKey(key)
-  await updateSettings((s) => ({ ...s, [key]: value }))
+  await updateSettings((settings) => ({ ...settings, [key]: value }))
 }
 
 export async function loadWindowBounds(): Promise<Rectangle | null> {
@@ -229,5 +229,5 @@ export async function loadWindowBounds(): Promise<Rectangle | null> {
 }
 
 export async function storeWindowBounds(windowBounds: Rectangle): Promise<void> {
-  await updateSettings((s) => ({ ...s, windowBounds }))
+  await updateSettings((settings) => ({ ...settings, windowBounds }))
 }

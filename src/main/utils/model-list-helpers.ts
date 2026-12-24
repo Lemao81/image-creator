@@ -11,27 +11,27 @@ function versionParts(id: string): number[] {
 
 function compareVersions(left: number[], right: number[]): number {
   const length = Math.max(left.length, right.length)
-  const differences = Array.from({ length }, (_, i) => (left[i] ?? 0) - (right[i] ?? 0))
+  const differences = Array.from({ length }, (_, index) => (left[index] ?? 0) - (right[index] ?? 0))
 
-  return differences.find((d) => d !== 0) ?? 0
+  return differences.find((difference) => difference !== 0) ?? 0
 }
 
 export function latestModels(models: ListedModel[]): ListedModel[] {
   const eligible = models
-    .filter((m) => versionedImageModel.test(m.id))
-    .filter((m) => !datedSnapshot.test(m.id))
-    .filter((m) => !m.shutdownDate)
+    .filter((model) => versionedImageModel.test(model.id))
+    .filter((model) => !datedSnapshot.test(model.id))
+    .filter((model) => !model.shutdownDate)
 
   const [highestVersion] = eligible
-    .map((m) => versionParts(m.id))
-    .sort((l, r) => compareVersions(r, l))
+    .map((model) => versionParts(model.id))
+    .sort((left, right) => compareVersions(right, left))
 
-  return eligible.filter((m) => compareVersions(versionParts(m.id), highestVersion) === 0)
+  return eligible.filter((model) => compareVersions(versionParts(model.id), highestVersion) === 0)
 }
 
 export function missingModelNames(models: ListedModel[], modelList: ModelListEntry[]): string[] {
-  const listedNames = new Set(modelList.map((e) => e.name))
-  const uniqueIds = [...new Set(models.map((m) => m.id))]
+  const listedNames = new Set(modelList.map((entry) => entry.name))
+  const uniqueIds = [...new Set(models.map((model) => model.id))]
 
-  return uniqueIds.filter((i) => !listedNames.has(i))
+  return uniqueIds.filter((id) => !listedNames.has(id))
 }

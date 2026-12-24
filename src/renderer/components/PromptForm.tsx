@@ -58,7 +58,7 @@ export function PromptForm({
             id="prompt"
             value={prompt}
             placeholder="A watercolour fox in a snowy forest"
-            onChange={(e) => onPromptChange(e.target.value)}
+            onChange={(event) => onPromptChange(event.target.value)}
             onKeyDown={handlePromptKeyDown}
           />
         </Field>

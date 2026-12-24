@@ -85,7 +85,7 @@ test('cancel save dialog writes no file', async ({ app, window, fakeImageApi, us
 
   await expect.poll(() => saveDialogShown(app)).toBe(true)
   const files = await readdir(userDataDir)
-  expect(files.filter((f) => path.extname(f) === '.png')).toEqual([])
+  expect(files.filter((file) => path.extname(file) === '.png')).toEqual([])
 })
 
 for (const [name, candidatePrompt, defaultPath] of [

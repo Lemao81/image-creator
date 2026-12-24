@@ -9,7 +9,7 @@ type IcoImage = {
 }
 
 export function icoSizes(outputSize: number): number[] {
-  return [...icoStandardSizes.filter((s) => s < outputSize), outputSize]
+  return [...icoStandardSizes.filter((size) => size < outputSize), outputSize]
 }
 
 export function icoFile(images: IcoImage[]): Buffer {
@@ -29,5 +29,5 @@ export function icoFile(images: IcoImage[]): Buffer {
     offset += png.length
   }
 
-  return Buffer.concat([directory, ...images.map((i) => i.png)])
+  return Buffer.concat([directory, ...images.map((image) => image.png)])
 }

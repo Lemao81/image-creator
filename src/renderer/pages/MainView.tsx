@@ -58,9 +58,9 @@ export function MainView({ session, onOpenSettings }: MainViewProps): JSX.Elemen
       }
 
       if (event.key === 'ArrowLeft') {
-        setCandidateHistory((h) => showOffset(h, -1))
+        setCandidateHistory((current) => showOffset(current, -1))
       } else if (event.key === 'ArrowRight') {
-        setCandidateHistory((h) => showOffset(h, 1))
+        setCandidateHistory((current) => showOffset(current, 1))
       }
     }
 
@@ -169,7 +169,7 @@ export function MainView({ session, onOpenSettings }: MainViewProps): JSX.Elemen
             count={candidateHistory.candidates.length}
             outputSize={outputSize.size}
             outputFormat={outputFormat.value}
-            onShow={(o) => setCandidateHistory((h) => showOffset(h, o))}
+            onShow={(offset) => setCandidateHistory((current) => showOffset(current, offset))}
             onUsePrompt={setPrompt}
             onAccept={handleAccept}
           />

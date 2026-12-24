@@ -31,5 +31,5 @@ export function withFileSizes(filePaths: string[]): Promise<PickedFile[]> {
 }
 
 export function readReferenceImages(filePaths: string[], signal: AbortSignal): Promise<File[]> {
-  return Promise.all(filePaths.map((p) => readReferenceImage(p, signal)))
+  return Promise.all(filePaths.map((filePath) => readReferenceImage(filePath, signal)))
 }

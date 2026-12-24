@@ -42,7 +42,7 @@ test('choose quality sends the level', async ({ window, fakeImageApi }) => {
 
   const [autoRequest, ...levelRequests] = fakeImageApi.generationRequests
   expect(autoRequest.body).not.toHaveProperty('quality')
-  expect(levelRequests.map((r) => r.body.quality)).toEqual([
+  expect(levelRequests.map((request) => request.body.quality)).toEqual([
     'low',
     'medium',
     'high',
