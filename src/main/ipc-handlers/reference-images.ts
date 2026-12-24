@@ -2,12 +2,10 @@ import path from 'node:path'
 import { type BrowserWindow, dialog, type OpenDialogOptions } from 'electron'
 import { withFileSizes } from '#/utils/reference-image-helpers'
 import { referenceImageContentTypes } from '~/constants'
-import type { PickedReferenceImage } from '~/types'
+import type { PickedFile } from '~/types'
 import { loadReferenceImageFolder, storeReferenceImageFolder } from './settings-store'
 
-export async function pickReferenceImages(
-  window: BrowserWindow | null,
-): Promise<PickedReferenceImage[]> {
+export async function pickReferenceImages(window: BrowserWindow | null): Promise<PickedFile[]> {
   const referenceImageFolder = await loadReferenceImageFolder()
   const options: OpenDialogOptions = {
     defaultPath: referenceImageFolder,

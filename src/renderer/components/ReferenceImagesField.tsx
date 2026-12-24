@@ -4,6 +4,7 @@ import { LeftOutFilesHint } from '@/components/LeftOutFilesHint'
 import { ReferenceImageList } from '@/components/ReferenceImageList'
 import { Button } from '@/components/ui/button'
 import { Field } from '@/components/ui/field'
+import { emptyReferenceImageSelection } from '@/constants'
 import type { ReferenceImageSelection } from '@/types'
 import { attachReferenceImages } from '@/utils/reference-image-helpers'
 
@@ -52,7 +53,7 @@ export function ReferenceImagesField({
             variant="ghost"
             size="icon-sm"
             aria-label="Clear reference images"
-            onClick={() => onSelectionChange({ referenceImages: [], leftOut: [] })}
+            onClick={() => onSelectionChange(emptyReferenceImageSelection)}
           >
             <XIcon />
           </Button>

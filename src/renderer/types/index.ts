@@ -8,14 +8,14 @@ export type CandidateHistory = {
 
 export type LeftOutReason = 'unsupported-type' | 'too-large' | 'limit-reached'
 
-export type LeftOutReferenceImage = {
+export type LeftOutFile = {
   filePath: string
   reason: LeftOutReason
 }
 
 export type ReferenceImageSelection = {
   referenceImages: string[]
-  leftOut: LeftOutReferenceImage[]
+  leftOut: LeftOutFile[]
 }
 
 export type GenerationState = {

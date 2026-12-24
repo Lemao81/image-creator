@@ -26,13 +26,13 @@ test('picked files get their sizes in order', async () => {
   ])
 })
 
-test('unreadable file keeps its place with size 0', async () => {
+test('unreadable file keeps its place without a size', async () => {
   const missingPath = path.join(folder, 'missing.png')
   const foxPath = path.join(folder, 'fox.png')
   await writeFile(foxPath, 'fox')
 
   expect(await withFileSizes([missingPath, foxPath])).toEqual([
-    { filePath: missingPath, size: 0 },
+    { filePath: missingPath, size: null },
     { filePath: foxPath, size: 3 },
   ])
 })

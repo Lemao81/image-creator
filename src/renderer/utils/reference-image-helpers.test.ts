@@ -1,17 +1,17 @@
 import { expect, test } from 'vitest'
-import type { PickedReferenceImage } from '~/types'
+import type { PickedFile } from '~/types'
 import {
   attachReferenceImages,
-  formatLeftOutReferenceImage,
+  formatLeftOutFile,
   referenceImageFilename,
 } from './reference-image-helpers'
 
-function smallFiles(...filePaths: string[]): PickedReferenceImage[] {
+function smallFiles(...filePaths: string[]): PickedFile[] {
   return filePaths.map((p) => ({ filePath: p, size: 1 }))
 }
 
 function numberedPaths(count: number): string[] {
-  return Array.from({ length: count }, (_, index) => `/${index + 1}.png`)
+  return Array.from({ length: count }, (_, i) => `/${i + 1}.png`)
 }
 
 test('windows path yields the filename', () => {
@@ -90,6 +90,13 @@ test('file of exactly 50 MB is left out as too large', () => {
   })
 })
 
+test('file of unknown size is attached', () => {
+  expect(attachReferenceImages([], [{ filePath: '/fox.png', size: null }])).toEqual({
+    referenceImages: ['/fox.png'],
+    leftOut: [],
+  })
+})
+
 test('16th file is attached', () => {
   expect(attachReferenceImages(numberedPaths(15), smallFiles('/fox.png'))).toEqual({
     referenceImages: [...numberedPaths(15), '/fox.png'],
@@ -163,5 +170,5 @@ test.each([
   ['too-large', 'fox.png: 50 MB or larger'],
   ['limit-reached', 'fox.png: limit of 16 Reference images reached'],
 ] as const)('%s hint names the file and the reason', (reason, hint) => {
-  expect(formatLeftOutReferenceImage({ filePath: 'C:\\Pictures\\fox.png', reason })).toBe(hint)
+  expect(formatLeftOutFile({ filePath: 'C:\\Pictures\\fox.png', reason })).toBe(hint)
 })

@@ -1,11 +1,11 @@
 import { leftOutReasonLabels } from '@/constants'
-import type { LeftOutReason, LeftOutReferenceImage, ReferenceImageSelection } from '@/types'
+import type { LeftOutFile, LeftOutReason, ReferenceImageSelection } from '@/types'
 import {
   maxReferenceImageCount,
   referenceImageContentTypes,
   referenceImageSizeLimit,
 } from '~/constants'
-import type { PickedReferenceImage } from '~/types'
+import type { PickedFile } from '~/types'
 
 function hasSupportedType(filePath: string): boolean {
   const extension = /.\.([^.]+)$/.exec(referenceImageFilename(filePath))?.[1] ?? ''
@@ -14,14 +14,14 @@ function hasSupportedType(filePath: string): boolean {
 }
 
 function leftOutReason(
-  { filePath, size }: PickedReferenceImage,
+  { filePath, size }: PickedFile,
   attachedCount: number,
 ): LeftOutReason | null {
   if (!hasSupportedType(filePath)) {
     return 'unsupported-type'
   }
 
-  if (size >= referenceImageSizeLimit) {
+  if (size !== null && size >= referenceImageSizeLimit) {
     return 'too-large'
   }
 
@@ -34,10 +34,10 @@ export function referenceImageFilename(filePath: string): string {
 
 export function attachReferenceImages(
   attached: string[],
-  picked: PickedReferenceImage[],
+  picked: PickedFile[],
 ): ReferenceImageSelection {
   const referenceImages = [...attached]
-  const leftOut: LeftOutReferenceImage[] = []
+  const leftOut: LeftOutFile[] = []
 
   for (const file of picked) {
     const { filePath } = file
@@ -58,6 +58,6 @@ export function attachReferenceImages(
   return { referenceImages, leftOut }
 }
 
-export function formatLeftOutReferenceImage({ filePath, reason }: LeftOutReferenceImage): string {
+export function formatLeftOutFile({ filePath, reason }: LeftOutFile): string {
   return `${referenceImageFilename(filePath)}: ${leftOutReasonLabels[reason]}`
 }

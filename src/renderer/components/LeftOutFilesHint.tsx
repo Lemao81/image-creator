@@ -1,10 +1,10 @@
 import type { JSX } from 'react'
 import { MessageAlert } from '@/components/MessageAlert'
-import type { LeftOutReferenceImage } from '@/types'
-import { formatLeftOutReferenceImage } from '@/utils/reference-image-helpers'
+import type { LeftOutFile } from '@/types'
+import { formatLeftOutFile } from '@/utils/reference-image-helpers'
 
 type LeftOutFilesHintProps = {
-  leftOut: LeftOutReferenceImage[]
+  leftOut: LeftOutFile[]
 }
 
 export function LeftOutFilesHint({ leftOut }: LeftOutFilesHintProps): JSX.Element {
@@ -13,7 +13,7 @@ export function LeftOutFilesHint({ leftOut }: LeftOutFilesHintProps): JSX.Elemen
       <ul aria-label="Left-out files" className="flex list-disc flex-col gap-1 pl-4">
         {leftOut.map((file) => (
           <li key={file.filePath} className="wrap-anywhere">
-            {formatLeftOutReferenceImage(file)}
+            {formatLeftOutFile(file)}
           </li>
         ))}
       </ul>

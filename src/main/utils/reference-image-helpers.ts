@@ -1,7 +1,7 @@
 import { readFile, stat } from 'node:fs/promises'
 import path from 'node:path'
 import { referenceImageContentTypes } from '~/constants'
-import type { PickedReferenceImage } from '~/types'
+import type { PickedFile } from '~/types'
 
 async function readReferenceImage(filePath: string, signal: AbortSignal): Promise<File> {
   const filename = path.basename(filePath)
@@ -16,17 +16,17 @@ async function readReferenceImage(filePath: string, signal: AbortSignal): Promis
   }
 }
 
-async function withFileSize(filePath: string): Promise<PickedReferenceImage> {
+async function withFileSize(filePath: string): Promise<PickedFile> {
   try {
     const { size } = await stat(filePath)
 
     return { filePath, size }
   } catch {
-    return { filePath, size: 0 }
+    return { filePath, size: null }
   }
 }
 
-export function withFileSizes(filePaths: string[]): Promise<PickedReferenceImage[]> {
+export function withFileSizes(filePaths: string[]): Promise<PickedFile[]> {
   return Promise.all(filePaths.map(withFileSize))
 }
 

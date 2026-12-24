@@ -68,9 +68,9 @@ export type AcceptRequest = {
   lossless: boolean
 }
 
-export type PickedReferenceImage = {
+export type PickedFile = {
   filePath: string
-  size: number
+  size: number | null
 }
 
 export type GenerationQuality = 'auto' | 'low' | 'medium' | 'high' | 'xhigh' | 'max'

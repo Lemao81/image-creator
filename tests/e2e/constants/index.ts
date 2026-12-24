@@ -15,6 +15,8 @@ export const firstServedImagePath = fixtureImagePath(rotatingImageNames[0])
 
 export const transparentImagePath = fixtureImagePath(transparentImageName)
 
+export const unsupportedFilePath = path.join(__dirname, '..', 'files', 'notes.txt')
+
 export const fakeApiKey = 'sk-test'
 
 export const wrongApiKey = 'sk-wrong'

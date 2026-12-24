@@ -6,7 +6,7 @@ import type {
   ModelListAddResult,
   ModelListEntry,
   ModelListFetchResult,
-  PickedReferenceImage,
+  PickedFile,
   ProviderSettings,
   ProviderSettingsUpdate,
   RememberedSettingKey,
@@ -21,7 +21,7 @@ export type Bridge = {
   addModelListEntry: (entry: ModelListEntry) => Promise<ModelListAddResult>
   removeModelListEntry: (name: string) => Promise<ModelListEntry[]>
   fetchLatestModels: (update: ProviderSettingsUpdate) => Promise<ModelListFetchResult>
-  pickReferenceImages: () => Promise<PickedReferenceImage[]>
+  pickReferenceImages: () => Promise<PickedFile[]>
   generate: (request: GenerationRequest) => Promise<GenerationResult>
   cancelGeneration: () => Promise<void>
   accept: (request: AcceptRequest) => Promise<void>
