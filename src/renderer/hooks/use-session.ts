@@ -1,10 +1,14 @@
 import { useState } from 'react'
-import type { CandidateHistory, SessionState } from '@/types'
+import type { CandidateHistory, ReferenceImageSelection, SessionState } from '@/types'
 import { useGeneration } from './use-generation'
 
 export function useSession(): SessionState {
   const [prompt, setPrompt] = useState('')
-  const [referenceImages, setReferenceImages] = useState<string[]>([])
+  const [referenceImageSelection, setReferenceImageSelection] = useState<ReferenceImageSelection>({
+    referenceImages: [],
+    leftOut: [],
+  })
+
   const [candidateHistory, setCandidateHistory] = useState<CandidateHistory>({
     candidates: [],
     shown: 0,
@@ -15,8 +19,8 @@ export function useSession(): SessionState {
   return {
     prompt,
     setPrompt,
-    referenceImages,
-    setReferenceImages,
+    referenceImageSelection,
+    setReferenceImageSelection,
     candidateHistory,
     setCandidateHistory,
     generation,

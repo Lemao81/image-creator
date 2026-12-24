@@ -1,28 +1,37 @@
 import { ImagePlusIcon, XIcon } from 'lucide-react'
 import type { Dispatch, JSX, SetStateAction } from 'react'
+import { LeftOutFilesHint } from '@/components/LeftOutFilesHint'
 import { ReferenceImageList } from '@/components/ReferenceImageList'
 import { Button } from '@/components/ui/button'
 import { Field } from '@/components/ui/field'
-import { appendReferenceImages } from '@/utils/reference-image-helpers'
+import type { ReferenceImageSelection } from '@/types'
+import { attachReferenceImages } from '@/utils/reference-image-helpers'
 
 type ReferenceImagesFieldProps = {
-  referenceImages: string[]
-  onReferenceImagesChange: Dispatch<SetStateAction<string[]>>
+  selection: ReferenceImageSelection
+  onSelectionChange: Dispatch<SetStateAction<ReferenceImageSelection>>
 }
 
 export function ReferenceImagesField({
-  referenceImages,
-  onReferenceImagesChange,
+  selection,
+  onSelectionChange,
 }: ReferenceImagesFieldProps): JSX.Element {
+  const { referenceImages, leftOut } = selection
   const attached = referenceImages.length > 0
 
   async function handleAdd(): Promise<void> {
     const picked = await window.bridge.pickReferenceImages()
-    onReferenceImagesChange((i) => appendReferenceImages(i, picked))
+
+    if (picked.length > 0) {
+      onSelectionChange((s) => attachReferenceImages(s.referenceImages, picked))
+    }
   }
 
   function handleRemove(filePath: string): void {
-    onReferenceImagesChange((i) => i.filter((p) => p !== filePath))
+    onSelectionChange((current) => ({
+      ...current,
+      referenceImages: current.referenceImages.filter((p) => p !== filePath),
+    }))
   }
 
   return (
@@ -43,13 +52,14 @@ export function ReferenceImagesField({
             variant="ghost"
             size="icon-sm"
             aria-label="Clear reference images"
-            onClick={() => onReferenceImagesChange([])}
+            onClick={() => onSelectionChange({ referenceImages: [], leftOut: [] })}
           >
             <XIcon />
           </Button>
         )}
       </div>
       {attached && <ReferenceImageList referenceImages={referenceImages} onRemove={handleRemove} />}
+      {leftOut.length > 0 && <LeftOutFilesHint leftOut={leftOut} />}
     </Field>
   )
 }

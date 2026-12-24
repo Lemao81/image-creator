@@ -1,3 +1,4 @@
+import { leftOutReasonLabels } from '@/constants'
 import type { LeftOutReason, LeftOutReferenceImage, ReferenceImageSelection } from '@/types'
 import {
   maxReferenceImageCount,
@@ -25,10 +26,6 @@ function leftOutReason(
   }
 
   return attachedCount >= maxReferenceImageCount ? 'limit-reached' : null
-}
-
-export function appendReferenceImages(attached: string[], picked: string[]): string[] {
-  return [...new Set([...attached, ...picked])]
 }
 
 export function referenceImageFilename(filePath: string): string {
@@ -59,4 +56,8 @@ export function attachReferenceImages(
   }
 
   return { referenceImages, leftOut }
+}
+
+export function formatLeftOutReferenceImage({ filePath, reason }: LeftOutReferenceImage): string {
+  return `${referenceImageFilename(filePath)}: ${leftOutReasonLabels[reason]}`
 }

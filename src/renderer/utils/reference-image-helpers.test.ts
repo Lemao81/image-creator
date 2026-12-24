@@ -1,8 +1,8 @@
 import { expect, test } from 'vitest'
 import type { PickedReferenceImage } from '~/types'
 import {
-  appendReferenceImages,
   attachReferenceImages,
+  formatLeftOutReferenceImage,
   referenceImageFilename,
 } from './reference-image-helpers'
 
@@ -12,34 +12,6 @@ function smallFiles(...filePaths: string[]): PickedReferenceImage[] {
 
 function numberedPaths(count: number): string[] {
   return Array.from({ length: count }, (_, index) => `/${index + 1}.png`)
-}
-
-for (const [name, attached, picked, expected] of [
-  ['first pick keeps its order', [], ['/b.png', '/a.png'], ['/b.png', '/a.png']],
-  ['later pick goes to the end', ['/b.png'], ['/c.png', '/a.png'], ['/b.png', '/c.png', '/a.png']],
-  [
-    'attached file keeps its place',
-    ['/a.png', '/b.png'],
-    ['/c.png', '/a.png'],
-    ['/a.png', '/b.png', '/c.png'],
-  ],
-  [
-    'file repeated in one pick is added once',
-    [],
-    ['/a.png', '/b.png', '/a.png'],
-    ['/a.png', '/b.png'],
-  ],
-  [
-    'same filename in another folder is added',
-    ['/one/a.png'],
-    ['/two/a.png'],
-    ['/one/a.png', '/two/a.png'],
-  ],
-  ['empty pick changes nothing', ['/a.png'], [], ['/a.png']],
-] as [string, string[], string[], string[]][]) {
-  test(name, () => {
-    expect(appendReferenceImages(attached, picked)).toEqual(expected)
-  })
 }
 
 test('windows path yields the filename', () => {
@@ -67,6 +39,13 @@ test('attached file is skipped without a hint', () => {
 test('file repeated in one pick is attached once', () => {
   expect(attachReferenceImages([], smallFiles('/a.png', '/b.png', '/a.png'))).toEqual({
     referenceImages: ['/a.png', '/b.png'],
+    leftOut: [],
+  })
+})
+
+test('same filename in another folder is attached', () => {
+  expect(attachReferenceImages(['/one/a.png'], smallFiles('/two/a.png'))).toEqual({
+    referenceImages: ['/one/a.png', '/two/a.png'],
     leftOut: [],
   })
 })
@@ -177,4 +156,12 @@ test('one pick leaves out files for several reasons', () => {
       { filePath: '/dog.png', reason: 'too-large' },
     ],
   })
+})
+
+test.each([
+  ['unsupported-type', 'fox.png: not a PNG, JPEG or WebP file'],
+  ['too-large', 'fox.png: 50 MB or larger'],
+  ['limit-reached', 'fox.png: limit of 16 Reference images reached'],
+] as const)('%s hint names the file and the reason', (reason, hint) => {
+  expect(formatLeftOutReferenceImage({ filePath: 'C:\\Pictures\\fox.png', reason })).toBe(hint)
 })

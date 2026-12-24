@@ -4,17 +4,17 @@
 
 **Blocked by:** 04 Generate with Reference images
 
-**Status:** ready-for-agent
+**Status:** resolved
 
 - [x] Each Reference image has a remove button that names its file; removing one keeps the order of the others, renumbers them, and the next Generation sends only those.
-- [ ] A file whose extension is not `.png`, `.jpg`, `.jpeg` or `.webp`, compared without regard to case, is left out as an unsupported type.
-- [ ] A file of 50,000,000 bytes or more is left out as too large.
-- [ ] Files beyond the 16th Reference image are left out because the limit is reached.
-- [ ] Files that fit are attached in the order picked, also when others in the same pick are left out.
-- [ ] A duplicate is skipped without a hint and does not count towards the limit.
-- [ ] The hint names every file left out with its reason, survives a visit to the settings view, and disappears with the next pick or when the Reference images are cleared.
+- [x] A file whose extension is not `.png`, `.jpg`, `.jpeg` or `.webp`, compared without regard to case, is left out as an unsupported type.
+- [x] A file of 50,000,000 bytes or more is left out as too large.
+- [x] Files beyond the 16th Reference image are left out because the limit is reached.
+- [x] Files that fit are attached in the order picked, also when others in the same pick are left out.
+- [x] A duplicate is skipped without a hint and does not count towards the limit.
+- [x] The hint names every file left out with its reason, survives a visit to the settings view, and disappears with the next pick or when the Reference images are cleared.
 - [x] Vitest unit tests cover each extension in upper and lower case, an unsupported type, sizes just below and exactly at the limit, reaching and passing 16, duplicates at the limit, order, and several reasons in one pick.
-- [ ] End-to-end tests cover removing one with renumbering, and the hint appearing and disappearing.
+- [x] End-to-end tests cover removing one with renumbering, and the hint appearing and disappearing.
 
 ## Steps
 

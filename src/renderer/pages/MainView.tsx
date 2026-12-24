@@ -37,8 +37,8 @@ export function MainView({ session, onOpenSettings }: MainViewProps): JSX.Elemen
   const {
     prompt,
     setPrompt,
-    referenceImages,
-    setReferenceImages,
+    referenceImageSelection,
+    setReferenceImageSelection,
     candidateHistory,
     setCandidateHistory,
     generation,
@@ -73,7 +73,7 @@ export function MainView({ session, onOpenSettings }: MainViewProps): JSX.Elemen
     if (outputSize.size) {
       await generation.generate({
         prompt: generationPrompt,
-        referenceImages,
+        referenceImages: referenceImageSelection.referenceImages,
         outputSize: outputSize.size,
         generationQuality: generationQuality.value ?? defaultGenerationQuality,
         transparentBackground: transparentBackground.value ?? false,
@@ -105,11 +105,11 @@ export function MainView({ session, onOpenSettings }: MainViewProps): JSX.Elemen
       <div className="flex flex-col gap-6 px-6 py-4">
         <PromptForm
           prompt={prompt}
-          referenceImages={referenceImages}
+          referenceImageSelection={referenceImageSelection}
           startedAt={generation.startedAt}
           hasOutputSize={outputSize.size !== null}
           onPromptChange={setPrompt}
-          onReferenceImagesChange={setReferenceImages}
+          onReferenceImageSelectionChange={setReferenceImageSelection}
           onGenerate={handleGenerate}
           onCancel={generation.cancel}
         />

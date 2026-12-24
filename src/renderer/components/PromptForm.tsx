@@ -5,25 +5,26 @@ import { ReferenceImagesField } from '@/components/ReferenceImagesField'
 import { Button } from '@/components/ui/button'
 import { Field, FieldGroup, FieldLabel } from '@/components/ui/field'
 import { Textarea } from '@/components/ui/textarea'
+import type { ReferenceImageSelection } from '@/types'
 
 type PromptFormProps = {
   prompt: string
-  referenceImages: string[]
+  referenceImageSelection: ReferenceImageSelection
   startedAt: number | null
   hasOutputSize: boolean
   onPromptChange: (prompt: string) => void
-  onReferenceImagesChange: Dispatch<SetStateAction<string[]>>
+  onReferenceImageSelectionChange: Dispatch<SetStateAction<ReferenceImageSelection>>
   onGenerate: (prompt: string) => Promise<void>
   onCancel: () => Promise<void>
 }
 
 export function PromptForm({
   prompt,
-  referenceImages,
+  referenceImageSelection,
   startedAt,
   hasOutputSize,
   onPromptChange,
-  onReferenceImagesChange,
+  onReferenceImageSelectionChange,
   onGenerate,
   onCancel,
 }: PromptFormProps): JSX.Element {
@@ -62,8 +63,8 @@ export function PromptForm({
           />
         </Field>
         <ReferenceImagesField
-          referenceImages={referenceImages}
-          onReferenceImagesChange={onReferenceImagesChange}
+          selection={referenceImageSelection}
+          onSelectionChange={onReferenceImageSelectionChange}
         />
         <Field orientation="horizontal">
           <Button type="submit" disabled={!canGenerate}>

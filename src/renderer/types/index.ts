@@ -28,8 +28,8 @@ export type GenerationState = {
 export type SessionState = {
   prompt: string
   setPrompt: Dispatch<SetStateAction<string>>
-  referenceImages: string[]
-  setReferenceImages: Dispatch<SetStateAction<string[]>>
+  referenceImageSelection: ReferenceImageSelection
+  setReferenceImageSelection: Dispatch<SetStateAction<ReferenceImageSelection>>
   candidateHistory: CandidateHistory
   setCandidateHistory: Dispatch<SetStateAction<CandidateHistory>>
   generation: GenerationState

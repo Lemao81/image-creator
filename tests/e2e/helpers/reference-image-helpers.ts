@@ -18,6 +18,10 @@ export function removeReferenceImageButton(window: Page, filename: string): Loca
   return window.getByRole('button', { name: `Remove ${filename}`, exact: true })
 }
 
+export function leftOutReferenceImageEntries(window: Page): Locator {
+  return window.getByRole('list', { name: 'Left-out files' }).getByRole('listitem')
+}
+
 export async function pickReferenceImages(
   app: ElectronApplication,
   window: Page,

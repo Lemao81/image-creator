@@ -1,4 +1,13 @@
-import { copyFile, mkdir, mkdtemp, readdir, readFile, rm, writeFile } from 'node:fs/promises'
+import {
+  copyFile,
+  mkdir,
+  mkdtemp,
+  readdir,
+  readFile,
+  rm,
+  truncate,
+  writeFile,
+} from 'node:fs/promises'
 import path from 'node:path'
 import {
   fakeApiKey,
@@ -20,6 +29,7 @@ import { openDialogOptions } from '../helpers/open-dialog-helpers'
 import { heightField, widthField } from '../helpers/output-size-helpers'
 import {
   clearReferenceImagesButton,
+  leftOutReferenceImageEntries,
   pickReferenceImages,
   referenceImageEntries,
   referenceImageList,
@@ -30,6 +40,8 @@ import { chooseOption } from '../helpers/select-field-helpers'
 import { closeSettings, openSettings } from '../helpers/settings-helpers'
 
 const [candidatePath, otherCandidatePath, transparentCandidatePath] = fixtureImagePaths
+
+const unsupportedPath = path.join(path.dirname(candidatePath), 'notes.txt')
 
 test('open main view shows add between prompt and generate', async ({ window, fakeImageApi }) => {
   await openMainView(window, fakeImageApi)
@@ -155,6 +167,90 @@ test('remove last image hides the list', async ({ app, window, fakeImageApi }) =
 
   await expect(referenceImageList(window)).toBeHidden()
   await expect(clearReferenceImagesButton(window)).toBeHidden()
+})
+
+test('hint names each left-out file with its reason', async ({
+  app,
+  window,
+  fakeImageApi,
+  userDataDir,
+}) => {
+  const tooLargePath = path.join(userDataDir, 'poster.png')
+  await writeFile(tooLargePath, '')
+  await truncate(tooLargePath, 50_000_000)
+  await openMainView(window, fakeImageApi)
+
+  await pickReferenceImages(app, window, [
+    unsupportedPath,
+    otherCandidatePath,
+    tooLargePath,
+    candidatePath,
+  ])
+
+  await expect(leftOutReferenceImageEntries(window)).toHaveText([
+    'notes.txt: not a PNG, JPEG or WebP file',
+    'poster.png: 50 MB or larger',
+  ])
+
+  await expect(referenceImageEntries(window)).toHaveText(['other-candidate.png', 'candidate.png'])
+})
+
+test('pick beyond 16 images names the extra file', async ({
+  app,
+  window,
+  fakeImageApi,
+  userDataDir,
+}) => {
+  const filenames = Array.from({ length: 17 }, (_, index) => `reference-${index + 1}.png`)
+  const filePaths = filenames.map((f) => path.join(userDataDir, f))
+  await Promise.all(filePaths.map((p) => copyFile(candidatePath, p)))
+  await openMainView(window, fakeImageApi)
+
+  await pickReferenceImages(app, window, filePaths)
+
+  await expect(leftOutReferenceImageEntries(window)).toHaveText([
+    'reference-17.png: limit of 16 Reference images reached',
+  ])
+
+  await expect(referenceImageEntries(window)).toHaveText(filenames.slice(0, 16))
+})
+
+test('next pick hides the hint', async ({ app, window, fakeImageApi }) => {
+  await openMainView(window, fakeImageApi)
+  await pickReferenceImages(app, window, [unsupportedPath])
+  await expect(leftOutReferenceImageEntries(window)).toHaveCount(1)
+
+  await pickReferenceImages(app, window, [candidatePath])
+
+  await expect(referenceImageEntries(window)).toHaveText(['candidate.png'])
+  await expect(leftOutReferenceImageEntries(window)).toHaveCount(0)
+})
+
+test('cancelled pick and settings visit keep the hint', async ({ app, window, fakeImageApi }) => {
+  await openMainView(window, fakeImageApi)
+  await pickReferenceImages(app, window, [unsupportedPath])
+  await expect(leftOutReferenceImageEntries(window)).toHaveCount(1)
+
+  await pickReferenceImages(app, window, [])
+  await openSettings(window)
+  await closeSettings(window)
+
+  await expect(leftOutReferenceImageEntries(window)).toHaveText([
+    'notes.txt: not a PNG, JPEG or WebP file',
+  ])
+})
+
+test('clear hides the hint but remove keeps it', async ({ app, window, fakeImageApi }) => {
+  await openMainView(window, fakeImageApi)
+  await pickReferenceImages(app, window, [candidatePath, otherCandidatePath, unsupportedPath])
+
+  await removeReferenceImageButton(window, 'candidate.png').click()
+  await expect(referenceImageEntries(window)).toHaveText(['other-candidate.png'])
+  await expect(leftOutReferenceImageEntries(window)).toHaveCount(1)
+
+  await clearReferenceImagesButton(window).click()
+  await expect(referenceImageList(window)).toBeHidden()
+  await expect(leftOutReferenceImageEntries(window)).toHaveCount(0)
 })
 
 test('generation and prompt reuse keep the reference images', async ({
