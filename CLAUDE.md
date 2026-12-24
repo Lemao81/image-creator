@@ -45,7 +45,7 @@ This file is shared across projects: a rule naming a technology applies only whe
 - Writing C# → read `docs/references/csharp-code-style.md` first.
 - Writing Cypress tests → read `docs/references/cypress-tests.md` first.
 - Writing Playwright tests → read `docs/references/playwright-tests.md` first.
-- Running Maestro E2E flows or diagnosing a failed run → read `docs/references/maestro-e2e.md` first.
+- Writing or running Maestro E2E flows, or diagnosing a failed run → read `docs/references/maestro-e2e.md` first.
 - Writing JSX with shadcn components → read `docs/references/shadcn.md` first.
 - Writing or changing a GitHub Actions workflow or action → read `docs/references/github-actions.md` first.
 - Adding or changing an API endpoint → read `docs/references/api-endpoints.md` first.
