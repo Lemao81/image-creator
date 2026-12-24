@@ -4,7 +4,7 @@ A feature moves through four stages. Stages 1 to 3 are user-invoked skills: only
 
 1. `/grill-with-docs <idea>`: answer the numbered question rounds until every decision is settled; in an Expo project, these include asking for the **upgrade path**: migrate or guard an older install's state, or assume a fresh install. Resolved terms go into `GLOSSARY.md`, decisions that are hard to reverse into `docs/adr/`. Once the frontier is empty, ask the user to confirm the shared understanding. Done when they confirm. Hand-off: `/to-spec`.
 2. `/to-spec`: confirm the proposed test seams; the conversation becomes `.scratch/NNN-<feature>/spec.md`. Done when `spec.md` is written and `GLOSSARY.md` holds a term for each domain concept it names. Hand-off: `/to-tickets`.
-3. `/to-tickets`: approve the tracer-bullet breakdown; it becomes one issue file per ticket with its blockers. Done when the issue files are written. Continue with stage 4.
+3. `/to-tickets`: approve the tracer-bullet breakdown; it becomes one issue file per ticket with its blockers. Done when every approved ticket has an issue file and every user story in `spec.md` is covered by an acceptance criterion. Continue with stage 4.
 4. **Plan**: add `## Steps` to each issue and write `plan.md` (format below). Done when `plan.md` lists every issue's steps. Hand-off: "move on with the plan".
 
 # Issue tracker
