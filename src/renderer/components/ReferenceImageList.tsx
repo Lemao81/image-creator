@@ -1,7 +1,7 @@
 import { XIcon } from 'lucide-react'
 import type { JSX } from 'react'
+import { ReferenceImageLabel } from '@/components/ReferenceImageLabel'
 import { Button } from '@/components/ui/button'
-import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import { referenceImageFilename } from '@/utils/reference-image-helpers'
 
 type ReferenceImageListProps = {
@@ -18,14 +18,7 @@ export function ReferenceImageList({
       {referenceImages.map((filePath) => (
         <li key={filePath}>
           <div className="flex items-center justify-between gap-2">
-            <Tooltip>
-              <TooltipTrigger type="button" className="text-left break-all">
-                {referenceImageFilename(filePath)}
-              </TooltipTrigger>
-              <TooltipContent>
-                <span className="break-all">{filePath}</span>
-              </TooltipContent>
-            </Tooltip>
+            <ReferenceImageLabel filePath={filePath} />
             <Button
               type="button"
               variant="ghost"
