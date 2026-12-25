@@ -13,7 +13,7 @@ Issues, specs and plans live as local markdown files under `.scratch/NNN-<featur
 - `NNN` numbers features in the order they were started: three digits, one above the highest prefix already in `.scratch/` (`001-steadychime`, `002-chime-volume`). This numbered folder name replaces the plain `<feature-slug>` folder in `docs/agents/issue-tracker.md` and in the skills.
 - Design features **test-first**, from the spec to each issue's steps. Choose unit or end-to-end for each test by the behaviour it proves, regardless of which the agent can run.
 - Design a feature's input rules (normalise, refuse, fall back to a default) as a **functional core**: pure functions. The code that receives the input, such as a request or event handler, only loads, calls them and stores the result.
-- Issues are sized by feature, never shrunk to fit one commit. Each has acceptance criteria and lists its work as numbered `## Steps`; one step is exactly one commit.
+- Issues are sized by feature, however many commits that takes. Each has acceptance criteria and lists its work as numbered `## Steps`; one step is exactly one commit.
 - `.scratch/NNN-<feature>/plan.md` has one `## [NN Issue title](issues/NN-slug.md)` heading per issue, with its steps below as checkboxes (`- [ ] 1.1 Step title`) in execution order. 📦 marks a step that edits `package.json`. In an Expo project, 🔧 marks one that changes native config (`app.json` plugins or permissions, `modules/`).
 - Decisions that must wait until work starts go under `## Open decisions (ask the user before starting)`.
 - Documentation an issue asks for goes where its reader looks: instructions for people in `README.md` or `docs/`, and in `CLAUDE.md` or `AGENTS.md` only a pointer an agent needs.
