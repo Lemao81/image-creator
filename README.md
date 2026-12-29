@@ -60,11 +60,12 @@ docs/adr/      Architecture decision records
 
 ## Building
 
-```powershell
-pnpm make
-```
+| Command | Output |
+| --- | --- |
+| `pnpm package` | The app folder `out/ImageCreator-win32-x64` with `ImageCreator.exe`; to move the app, copy the whole folder |
+| `pnpm make` | Everything `pnpm package` builds, plus an installer in `out/make` |
 
-The installer is written to `out/make`.
+The app keeps its settings in `%APPDATA%\ImageCreator\settings.json`, or in `%APPDATA%\ImageCreator\fake-provider\settings.json` when started with the fake provider.
 
 ## Tech stack
 
